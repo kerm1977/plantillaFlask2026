@@ -184,13 +184,21 @@
               <div id="realizadaProv{{ loop.index }}" class="collapse" data-bs-parent="#realizadasProvincias">
               <div class="list-group list-group-flush">
                 {% for ev in grupo.walks %}
-                <a href="{{ url_for(detail_endpoint | default('main.ver_caminata_2027'), event_id=ev.id) }}" class="list-group-item list-group-item-action bg-transparent">
-                  {% set _largo = ev.nombre_lugar|length %}
-                  {% set _dif = (ev.dificultad or '')|lower %}
-                  {% set _color_dif = '#d63384' if 'dificil' in _dif or 'difícil' in _dif or 'avanzado' in _dif or 'técnico' in _dif or 'tecnico' in _dif else ('#c99200' if 'intermedio' in _dif else ('#198754' if 'paseo' in _dif or 'básico' in _dif or 'basico' in _dif or 'fácil' in _dif or 'facil' in _dif else '#6c757d')) %}
-                  <div class="fw-bold text-dark" style="font-size:{% if _largo > 38 %}0.72rem{% elif _largo > 25 %}0.82rem{% else %}0.92rem{% endif %};line-height:1.15;overflow-wrap:anywhere;">{{ loop.index }}. {{ ev.nombre_lugar }}</div>
-                  <div class="small fw-bold" style="color:{{ _color_dif }};">{{ ev.dificultad or 'Dificultad sin definir' }}</div>
-                </a>
+                <div class="list-group-item bg-transparent d-flex align-items-center gap-2">
+                  <a href="{{ url_for(detail_endpoint | default('main.ver_caminata_2027'), event_id=ev.id) }}" class="flex-grow-1 text-decoration-none" style="min-width:0;">
+                    {% set _largo = ev.nombre_lugar|length %}
+                    {% set _dif = (ev.dificultad or '')|lower %}
+                    {% set _color_dif = '#d63384' if 'dificil' in _dif or 'difícil' in _dif or 'avanzado' in _dif or 'técnico' in _dif or 'tecnico' in _dif else ('#c99200' if 'intermedio' in _dif else ('#198754' if 'paseo' in _dif or 'básico' in _dif or 'basico' in _dif or 'fácil' in _dif or 'facil' in _dif else '#6c757d')) %}
+                    <div class="fw-bold text-dark" style="font-size:{% if _largo > 38 %}0.72rem{% elif _largo > 25 %}0.82rem{% else %}0.92rem{% endif %};line-height:1.15;overflow-wrap:anywhere;">{{ loop.index }}. {{ ev.nombre_lugar }}</div>
+                    <div class="small fw-bold" style="color:{{ _color_dif }};">{{ ev.dificultad or 'Dificultad sin definir' }}</div>
+                  </a>
+                  {% if is_super %}
+                  <div class="d-flex flex-column flex-sm-row gap-1 flex-shrink-0">
+                    <button type="button" class="btn btn-sm btn-outline-orange rounded-pill" onclick="editarEvento('{{ ev.id }}')" title="Editar información" aria-label="Editar información"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" onclick="eliminarEvento('{{ ev.id }}')" title="Eliminar caminata" aria-label="Eliminar caminata"><i class="bi bi-trash"></i></button>
+                  </div>
+                  {% endif %}
+                </div>
                 {% endfor %}
               </div>
               </div>
