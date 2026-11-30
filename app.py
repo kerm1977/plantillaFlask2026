@@ -3,11 +3,17 @@
 #   Explicar antes de editar. Contenido sagrado protegido.
 # ==============================================================
 # app.py
-try:
-    import eventlet
-    eventlet.monkey_patch()
-except Exception:
-    pass
+import contextlib
+import io
+
+# Eventlet emite avisos de deprecación/RLock aunque funcione correctamente;
+# se silencian solo durante este parche inicial para mantener la consola operativa limpia.
+with contextlib.redirect_stderr(io.StringIO()):
+    try:
+        import eventlet
+        eventlet.monkey_patch()
+    except Exception:
+        pass
 
 import os
 import re
@@ -139,4 +145,4 @@ def create_app():
 if __name__ == '__main__':
     app = create_app()
     port = int(os.environ.get('PORT', 5050))
-    socketio.run(app, debug=Config.DEBUG, host='0.0.0.0', port=port, use_reloader=False, allow_unsafe_werkzeug=True)
+    socketio.run(app, debug=Config.DEBUG, host='0.0.0.0', port=port, use_reloader=False, allow_unsafe_werkzeug=True, log_output=False)

@@ -1,3 +1,7 @@
+<!-- ==============================================================
+     BLINDADO - NO MODIFICAR SIN PERMISO EXPLICITO DEL DUENO
+     Orden y visibilidad de campos de actividad protegidos.
+============================================================== -->
                   <div class="accordion-item glass-table-container border-0 mb-2 rounded-4 overflow-hidden">
                     <h2 class="accordion-header">
                       <button class="accordion-button collapsed fw-bold text-warning-custom" type="button" data-bs-toggle="collapse" data-bs-target="#accInfoCaminata">
@@ -7,6 +11,20 @@
                     <div id="accInfoCaminata" class="accordion-collapse collapse" data-bs-parent="#infoCaminataAccordion">
                       <div class="accordion-body">
                         <div class="row g-3">
+                          <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold text-muted small mb-1">Actividad</label>
+                            <select id="actividad" name="actividad" class="form-select glass-input rounded-3" onchange="toggleActividad()">
+                              <option value="Caminata">Caminata</option>
+                              <option value="Internacional">Internacional</option>
+                              <option value="Parque Nacional">Parque Nacional</option>
+                              <option value="El Camino de Costa Rica">El Camino de Costa Rica</option>
+                              <option value="Fiesta">Fiesta</option>
+                              <option value="Convivio">Convivio</option>
+                              <option value="Reunión">Reunión</option>
+                              <option value="Caminatas realizadas">Caminatas realizadas</option>
+                            </select>
+                          </div>
+
                           <div class="col-12">
                             <label class="form-label fw-bold text-muted small mb-1">Nombre del Lugar</label>
                             <input type="text" id="nombreLugar" name="nombreLugar" required class="form-control glass-input rounded-3 fw-bold" placeholder="Ej: CERRO PELADO, PARQUE NACIONAL VOLCÁN IRAZÚ, ETC." oninput="this.value = this.value.toUpperCase()" autocomplete="off">
@@ -22,6 +40,7 @@
                               <option value="Guanacaste">Guanacaste</option>
                               <option value="Puntarenas">Puntarenas</option>
                               <option value="Limón">Limón</option>
+                              <option value="Internacional">Internacional</option>
                               <option value="Referencia">Referencia</option>
                             </select>
                           </div>
@@ -52,19 +71,6 @@
                               <option value="Combinado asfalto, lastre, montaña y arena">Combinado asfalto, lastre, montaña y arena</option>
                               <option value="Combinado asfalto y montaña">Combinado asfalto y montaña</option>
                               <option value="Solo montaña">Solo montaña</option>
-                            </select>
-                          </div>
-
-                          <div class="col-12 col-md-6">
-                            <label class="form-label fw-bold text-muted small mb-1">Actividad</label>
-                            <select id="actividad" name="actividad" class="form-select glass-input rounded-3" onchange="toggleActividad()">
-                              <option value="Caminata">Caminata</option>
-                              <option value="Internacional">Internacional</option>
-                              <option value="Parque Nacional">Parque Nacional</option>
-                              <option value="El Camino de Costa Rica">El Camino de Costa Rica</option>
-                              <option value="Fiesta">Fiesta</option>
-                              <option value="Convivio">Convivio</option>
-                              <option value="Reunión">Reunión</option>
                             </select>
                           </div>
 

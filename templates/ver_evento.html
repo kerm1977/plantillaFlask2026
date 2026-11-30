@@ -74,6 +74,9 @@
                 <button type="button" id="btnEditarEventoDetalle" data-evento-id="{{ evento.id }}" class="btn btn-orange rounded-pill px-4 py-2 shadow-sm fw-bold d-inline-flex align-items-center" style="font-size: 0.9rem;" title="Editar esta caminata">
                     <i class="bi bi-pencil-fill me-2"></i>Editar
                 </button>
+                <button type="button" class="btn btn-outline-danger rounded-pill px-4 py-2 shadow-sm fw-bold d-inline-flex align-items-center" style="font-size: 0.9rem;" onclick="eliminarEvento('{{ evento.id }}')" title="Eliminar esta caminata">
+                    <i class="bi bi-trash-fill me-2"></i>Eliminar
+                </button>
                 {% endif %}
             </div>
 
@@ -139,12 +142,24 @@
     </div>
 </div>
 
+{% if is_super %}
+<div class="d-flex justify-content-end pe-3 pb-4">
+    <button type="button" class="btn btn-outline-danger rounded-pill fw-bold d-inline-flex align-items-center" onclick="eliminarEvento('{{ evento.id }}')" title="Eliminar esta caminata">
+        <i class="bi bi-trash-fill me-2"></i>Eliminar
+    </button>
+</div>
+{% endif %}
+
 {% include 'partials/ver_evento_script_flyer.html' %}
 {% include 'partials/ver_evento_script_public.html' %}
 {% include 'partials/ver_evento_poster_modal.html' %}
 {% include 'partials/ver_evento_puntos_modal.html' %}
 
 {% if is_super %}
+{% include 'partials/evento_delete_modals.html' %}
+<script>
+window.afterDeleteEventUrl = {{ url_for('main.caminatas') | tojson }};
+</script>
 <script src="{{ url_for('static', filename='js/wysiwyg.js') }}"></script>
 <script src="{{ url_for('static', filename='js/wysiwyg_media.js') }}"></script>
 {% set sin_flyer_editor = true %}

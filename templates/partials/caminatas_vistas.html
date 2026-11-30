@@ -1,7 +1,11 @@
+<!-- ==============================================================
+     BLINDADO - NO MODIFICAR SIN PERMISO EXPLICITO DEL DUENO
+     Caminatas realizadas: agrupación, numeración, colores y gráfico protegidos.
+============================================================== -->
   {% if is_tribu %}<div id="vistaProvincias" class="caminatas-vista" style="display:none;">{% else %}<div id="vistaProvincias" class="caminatas-vista" style="display:block;">{% endif %}
   <div id="accordionProvincias">
     {% set ns = namespace(divider_2027_shown=false, sec2027_open=false) %}
-    {% for entry in timeline if not (entry.type == 'provincia' and entry.group_label == 'Referencia' and not is_super) and not (entry.group_label == 'Otras Caminatas' and not (mostrar_otras | default(true)) and not is_super) %}
+    {% for entry in timeline if not (entry.type == 'provincia' and entry.group_label == 'Referencia' and not is_super) %}
       {% if entry.type == 'provincia' and '2027' in (entry.group_label or '') and not ns.divider_2027_shown %}
       {% set ns.divider_2027_shown = true %}
       {% set ns.sec2027_open = true %}
@@ -12,59 +16,39 @@
       </div>
       <div id="seccion2027" class="collapse show">
       {% endif %}
-      {% if entry.type == 'provincia' and entry.group_label == 'Otras Caminatas' %}
+      {% if entry.type == 'provincia' and entry.group_label == 'Caminatas Realizadas' %}
       {% if ns.sec2027_open %}
       {% set ns.sec2027_open = false %}
       </div>
       {% endif %}
-      {% set year_values = [] %}
-      {% for ev in entry.walks %}
-        {% if ev.visitado and ev.visitado.isdigit() and ev.visitado|length == 4 and ev.visitado not in year_values %}
-          {% set year_values = year_values + [ev.visitado] %}
-        {% endif %}
-      {% endfor %}
-      {% set year_label = year_values[0] if year_values else '2027' %}
       <div class="d-flex align-items-center gap-3 my-4" data-bs-toggle="collapse" data-bs-target="#seccionOtras" role="button" style="cursor:pointer;" aria-expanded="false">
         <hr class="flex-grow-1 m-0" style="border-top:2px solid #722F37;opacity:1;">
-        <span class="fw-bold fs-4" style="color:#722F37;letter-spacing:3px;">Otras Caminatas</span>
+        <span class="fw-bold fs-4" style="color:#722F37;letter-spacing:3px;">Caminatas Realizadas</span>
         <hr class="flex-grow-1 m-0" style="border-top:2px solid #722F37;opacity:1;">
       </div>
       <div id="seccionOtras" class="collapse">
       <div class="glass-panel rounded-4 mb-3 shadow-sm p-3">
-        <div class="row row-cols-2 g-3">
-          <div class="col">
-            <a href="{{ url_for('main.caminatas_anio') }}" class="estado-bar d-flex align-items-center justify-content-center text-white w-100 p-2" style="background-color:{{ '#6f42c1' if year_label == '2027' else '#ff8c00' }};min-height:100px;">
-              <span class="fs-5 fw-bold">{{ year_label }}</span>
-            </a>
-          </div>
-          <div class="col">
-            <a href="{{ url_for('main.caminatas_visitados') }}" class="estado-bar d-flex align-items-center justify-content-center text-white w-100 p-2" style="background-color:#198754;min-height:100px;">
-              <span class="fs-6 fw-bold">Visitados</span>
-            </a>
-          </div>
-          <div class="col">
-            <a href="{{ url_for('main.caminatas_pendientes') }}" class="estado-bar d-flex align-items-center justify-content-center text-white w-100 p-2" style="background-color:#6c757d;min-height:100px;">
-              <span class="fs-6 fw-bold">Pendiente</span>
-            </a>
-          </div>
-          <div class="col">
-            <a href="{{ url_for('main.caminatas_programados') }}" class="estado-bar d-flex align-items-center justify-content-center text-white w-100 p-2" style="background-color:#6f42c1;min-height:100px;">
-              <span class="fs-6 fw-bold">Programados</span>
-            </a>
-          </div>
-          {% if is_super %}
-          <div class="col">
-            <a href="{{ url_for('main.caminatas_cotizaciones') }}" class="estado-bar d-flex align-items-center justify-content-center text-white w-100 p-2" style="background-color:#d63384;min-height:100px;">
-              <span class="fs-6 fw-bold">Cotizaciones</span>
-            </a>
-          </div>
-          <div class="col">
-            <a href="{{ url_for('main.bitacora_lista') }}" class="estado-bar d-flex align-items-center justify-content-center text-white w-100 p-2" style="background-color:#4527a0;min-height:100px;">
-              <span class="fs-6 fw-bold">Bitácora</span>
-            </a>
-          </div>
-          {% endif %}
+        {% if is_super %}
+        <div class="d-flex justify-content-center mb-3">
+          <label for="importCaminatasRealizadasLista" class="btn btn-outline-danger rounded-pill fw-bold px-4" style="cursor:pointer;">
+            <i class="bi bi-filetype-json me-2"></i>Importar JSON
+          </label>
+          <input type="file" id="importCaminatasRealizadasLista" data-import-realizadas accept=".json,application/json" class="d-none">
         </div>
+        {% endif %}
+        {% for grupo in entry.realizadas_grupos %}
+        <div class="mb-4">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <span class="fw-bold text-uppercase text-dark">{{ grupo.provincia }} ({{ grupo.walks|length }})</span>
+            <hr class="flex-grow-1 m-0 opacity-25">
+          </div>
+          <ul class="list-group list-group-flush">
+            {% for ev in grupo.walks %}
+            {{ caminata_item(ev, is_tribu, is_super, is_share|default(false), meses, detail_endpoint) }}
+            {% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
       </div>
       </div>
       {% elif entry.type == 'provincia' %}
@@ -123,36 +107,111 @@
   </div>
   {% if is_tribu %}
   <div id="vistaPortadas" class="caminatas-vista" style="display:block;">
-    {% for entry in timeline if entry.type == 'provincia' and entry.walks and not (entry.group_label == 'Referencia' and not is_super) and not (entry.group_label == 'Otras Caminatas' and not (mostrar_otras | default(true)) and not is_super) %}
+    {% for entry in timeline if entry.type == 'provincia' and (entry.walks or entry.group_label == 'Caminatas Realizadas') and not (entry.group_label == 'Referencia' and not is_super) %}
       {% set _parts = (entry.group_label or '').split(' ') %}
       {% set _anio = _parts[-1] if _parts and _parts[-1]|length == 4 and _parts[-1]|int(0) > 1900 else '' %}
       {% set _mes = _parts[:-1]|join(' ') if _anio else (entry.group_label or '') %}
-      {% set _otras = entry.group_label == 'Otras Caminatas' %}
-      <div class="d-flex align-items-center gap-3 my-4"{% if _otras %} data-bs-toggle="collapse" data-bs-target="#portadasOtras" role="button" style="cursor:pointer;" aria-expanded="false"{% endif %}>
-        <hr class="flex-grow-1 m-0" style="border-top:2px solid #722F37;opacity:1;">
-        <span class="fw-bold fs-4 text-uppercase" style="color:#722F37;letter-spacing:3px;">{{ _mes }}</span>
-        {% if _anio %}<span class="fw-bold fs-5" style="color:#9aa4c0;letter-spacing:2px;">{{ _anio }}</span>{% endif %}
-        <hr class="flex-grow-1 m-0" style="border-top:2px solid #722F37;opacity:1;">
+      {% set _otras = entry.group_label == 'Caminatas Realizadas' %}
+      {% set _color_sep = '#111111' if _otras else '#722F37' %}
+      {% if _otras %}
+      <div class="text-center my-4" data-bs-toggle="collapse" data-bs-target="#portadasOtras" role="button" style="cursor:pointer;" aria-expanded="false">
+        <hr class="m-0 mb-3" style="border:0;height:2px;background:linear-gradient(90deg,transparent,#555,transparent);opacity:1;">
+        <span class="fw-bold fs-4 text-uppercase" style="color:#111;letter-spacing:3px;">{{ _mes }}</span>
       </div>
+      {% else %}
+      <div class="d-flex align-items-center gap-3 my-4">
+        <hr class="flex-grow-1 m-0" style="border-top:2px solid {{ _color_sep }};opacity:1;">
+        <span class="fw-bold fs-4 text-uppercase" style="color:{{ _color_sep }};letter-spacing:3px;">{{ _mes }}</span>
+        {% if _anio %}<span class="fw-bold fs-5" style="color:#9aa4c0;letter-spacing:2px;">{{ _anio }}</span>{% endif %}
+        <hr class="flex-grow-1 m-0" style="border-top:2px solid {{ _color_sep }};opacity:1;">
+      </div>
+      {% endif %}
       {% if _otras %}<div id="portadasOtras" class="collapse">{% endif %}
+      {% if _otras and is_super %}
+      <div class="d-flex justify-content-center mb-3">
+        <label for="importCaminatasRealizadasPortadas" class="btn btn-outline-danger rounded-pill fw-bold px-4" style="cursor:pointer;">
+          <i class="bi bi-filetype-json me-2"></i>Importar JSON
+        </label>
+        <input type="file" id="importCaminatasRealizadasPortadas" data-import-realizadas accept=".json,application/json" class="d-none">
+      </div>
+      {% endif %}
+      {% if _otras %}
+        {% if not entry.walks %}<p class="text-center text-muted small mb-4">Aún no hay caminatas realizadas registradas.</p>{% endif %}
+        {% if entry.realizadas_total %}
+        <!-- BLINDADO: el pastel SVG y las tarjetas comparten la misma paleta generada en pages_caminatas.py. -->
+        <div class="glass-panel rounded-4 shadow-sm p-3 p-md-4 mb-4">
+          <div class="row align-items-center g-3">
+            <div class="col-12 col-md-5 text-center">
+              <div class="mx-auto" style="width:240px;max-width:86vw;">
+                <svg viewBox="0 0 240 240" class="d-block w-100 h-auto" role="img" aria-label="Distribución de lugares visitados por provincia">
+                  {% for stat in entry.realizadas_stats %}
+                    {% if stat.path %}
+                    <path d="{{ stat.path }}" fill="{{ stat.color }}" stroke="#f5f2eb" stroke-width="1.5"></path>
+                    {% else %}
+                    <circle cx="120" cy="120" r="94" fill="{{ stat.color }}" stroke="#f5f2eb" stroke-width="1.5"></circle>
+                    {% endif %}
+                  {% endfor %}
+                  {% for stat in entry.realizadas_stats %}
+                    <line x1="{{ stat.lx1 }}" y1="{{ stat.ly1 }}" x2="{{ stat.lx2 }}" y2="{{ stat.ly2 }}" stroke="#555" stroke-width="1"></line>
+                    <text x="{{ stat.tx }}" y="{{ stat.ty }}" text-anchor="{{ stat.anchor }}" dominant-baseline="middle" font-size="11" font-weight="700" fill="#333">{{ stat.porcentaje_texto }}%</text>
+                  {% endfor %}
+                </svg>
+              </div>
+            </div>
+            <div class="col-12 col-md-7">
+              <div class="text-center text-md-start mb-3">
+                <div class="fw-bold text-muted small text-uppercase">Lugares visitados</div>
+                <div class="fw-bold text-dark" style="font-size:2.2rem;line-height:1;">{{ entry.realizadas_total }}</div>
+                <div class="small text-muted">caminatas/lugares conocidos en total</div>
+              </div>
+              <ul class="list-unstyled mb-0 small">
+                {% for stat in entry.realizadas_stats %}
+                <li class="d-flex align-items-center justify-content-between border-bottom border-secondary border-opacity-10 py-1">
+                  <span class="d-flex align-items-center gap-2"><span class="rounded-circle d-inline-block" style="width:11px;height:11px;background:{{ stat.color }};"></span><span class="fw-bold">{{ stat.provincia }}</span></span>
+                  <span>{{ stat.cantidad }}</span>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+        <div class="row row-cols-1 row-cols-md-3 g-3 mb-4" id="realizadasProvincias">
+        {% for grupo in entry.realizadas_grupos %}
+          <div class="col">
+            <div class="card h-100 shadow-sm rounded-4 overflow-hidden" style="background:transparent;border:2px solid {{ grupo.color or '#555' }};">
+              <div class="card-header border-0 fw-bold text-uppercase text-center" style="background:{{ grupo.color or '#555' }};color:#fff;cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#realizadaProv{{ loop.index }}" aria-expanded="false">{{ grupo.provincia }} <span style="color:#f5f2eb;">({{ grupo.walks|length }})</span></div>
+              <div id="realizadaProv{{ loop.index }}" class="collapse" data-bs-parent="#realizadasProvincias">
+              <div class="list-group list-group-flush">
+                {% for ev in grupo.walks %}
+                <a href="{{ url_for(detail_endpoint | default('main.ver_caminata_2027'), event_id=ev.id) }}" class="list-group-item list-group-item-action bg-transparent">
+                  {% set _largo = ev.nombre_lugar|length %}
+                  {% set _dif = (ev.dificultad or '')|lower %}
+                  {% set _color_dif = '#d63384' if 'dificil' in _dif or 'difícil' in _dif or 'avanzado' in _dif or 'técnico' in _dif or 'tecnico' in _dif else ('#c99200' if 'intermedio' in _dif else ('#198754' if 'paseo' in _dif or 'básico' in _dif or 'basico' in _dif or 'fácil' in _dif or 'facil' in _dif else '#6c757d')) %}
+                  <div class="fw-bold text-dark" style="font-size:{% if _largo > 38 %}0.72rem{% elif _largo > 25 %}0.82rem{% else %}0.92rem{% endif %};line-height:1.15;overflow-wrap:anywhere;">{{ loop.index }}. {{ ev.nombre_lugar }}</div>
+                  <div class="small fw-bold" style="color:{{ _color_dif }};">{{ ev.dificultad or 'Dificultad sin definir' }}</div>
+                </a>
+                {% endfor %}
+              </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+        </div>
+      {% else %}
       <div class="row row-cols-3 row-cols-sm-4 row-cols-md-5 g-2 mb-4">
         {% for ev in entry.walks %}
         <div class="col">
           <div class="position-relative">
             <a href="{{ url_for(detail_endpoint | default('main.ver_caminata_2027'), event_id=ev.id) }}" title="{{ ev.nombre_lugar }}">
-              <img src="{{ url_for('static', filename='uploads/' + ev.poster) if ev.poster else url_for('static', filename='default.png') }}"
-                   alt="{{ ev.nombre_lugar }}" class="img-fluid rounded-3 shadow-sm w-100"
-                   style="aspect-ratio:9/16; object-fit:cover;" loading="lazy">
+              <img src="{{ url_for('static', filename='uploads/' + ev.poster) if ev.poster else url_for('static', filename='default.png') }}" alt="{{ ev.nombre_lugar }}" class="img-fluid rounded-3 shadow-sm w-100" style="aspect-ratio:9/16; object-fit:cover;" loading="lazy">
             </a>
-            <span class="position-absolute rounded-circle d-flex align-items-center justify-content-center fw-bold shadow"
-                  title="{{ ev.nombre_lugar }}: {{ ev.puntos or 0 }} puntos por participar"
-                  style="left:25%;top:0;transform:translate(-50%,-50%);width:38px;height:38px;font-size:11px;color:#fff;background:linear-gradient(135deg,var(--pastel-salmon,#f4a261),var(--pastel-coral,#ff9a8b));border:2px solid #fff;z-index:2;">
-              {{ ('+' ~ ev.puntos) if ev.puntos else '0' }}
-            </span>
+            <span class="position-absolute rounded-circle d-flex align-items-center justify-content-center fw-bold shadow" title="{{ ev.nombre_lugar }}: {{ ev.puntos or 0 }} puntos por participar" style="left:25%;top:0;transform:translate(-50%,-50%);width:38px;height:38px;font-size:11px;color:#fff;background:linear-gradient(135deg,var(--pastel-salmon,#f4a261),var(--pastel-coral,#ff9a8b));border:2px solid #fff;z-index:2;">{{ ('+' ~ ev.puntos) if ev.puntos else '0' }}</span>
           </div>
         </div>
         {% endfor %}
       </div>
+      {% endif %}
       {% if _otras %}</div>{% endif %}
     {% endfor %}
   </div>

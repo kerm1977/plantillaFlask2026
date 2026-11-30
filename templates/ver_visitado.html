@@ -19,23 +19,31 @@
   </div>
 
   <div id="visitadoCard" class="rounded-4 p-3" style="background:#ffffff;">
+    {% if evento.poster %}
     <div class="row justify-content-center mb-4">
       <div class="col-12 col-md-5 col-lg-4 text-center">
         <img src="{{ poster_url }}" class="rounded-4 shadow" style="width:100%;max-width:320px;aspect-ratio:9/16;object-fit:cover;" alt="{{ evento.nombre_lugar }}" crossorigin="anonymous">
       </div>
     </div>
+    {% endif %}
 
     <div class="row justify-content-center mb-4">
       <div class="col-12 col-lg-8">
         <div class="glass-panel rounded-4 p-4 text-center" style="background: rgba(255,255,255,0.85);">
           <ul class="list-unstyled mb-4 text-start mx-auto" style="max-width: 400px;">
+            {% if is_super %}
+            <!-- BLINDADO: edición en vivo solo superusuario; persiste en SQLite vía /api/update_realizada_inline. -->
+            <li class="mb-2"><span class="fw-bold text-dark">Nombre del lugar:</span> <span contenteditable="true" class="border-bottom" data-detalle-realizada data-campo="nombre_lugar">{{ evento.nombre_lugar }}</span></li>
+            <li class="mb-2"><span class="fw-bold text-dark">Provincia:</span> <select class="form-select form-select-sm d-inline-block w-auto" data-detalle-realizada data-campo="provincia">{% for prov in ['San José','Cartago','Heredia','Alajuela','Guanacaste','Puntarenas','Limón','Internacional'] %}<option value="{{ prov }}" {% if evento.provincia == prov %}selected{% endif %}>{{ prov }}</option>{% endfor %}</select></li>
+            <li class="mb-2"><span class="fw-bold text-dark">Dificultad:</span> <select class="form-select form-select-sm d-inline-block w-auto" data-detalle-realizada data-campo="dificultad">{% for dif in ['Paseo','Básico','Intermedio','Dificil','Avanzado','Técnico'] %}<option value="{{ dif }}" {% if evento.dificultad == dif %}selected{% endif %}>{{ dif }}</option>{% endfor %}</select></li>
+            <li class="mb-2"><span class="fw-bold text-dark">Tipo de terreno:</span> <select class="form-select form-select-sm d-inline-block w-auto" data-detalle-realizada data-campo="tipo_terreno">{% for terreno in ['Asfalto','Lastre','Montaña','Arena','Combinado lastre y montaña','Combinado asfalto y lastre','Combinado lastre, montaña y arena','Combinado asfalto, lastre y arena','Combinado asfalto y montaña','Solo montaña'] %}<option value="{{ terreno }}" {% if evento.tipo_terreno == terreno %}selected{% endif %}>{{ terreno }}</option>{% endfor %}</select></li>
+            {% else %}
             <li class="mb-2"><span class="fw-bold text-dark">Nombre del lugar:</span> {{ evento.nombre_lugar }}</li>
             <li class="mb-2"><span class="fw-bold text-dark">Provincia:</span> {{ evento.provincia or '—' }}</li>
             <li class="mb-2"><span class="fw-bold text-dark">Dificultad:</span> {{ evento.dificultad or '—' }}</li>
             <li class="mb-2"><span class="fw-bold text-dark">Tipo de terreno:</span> {{ evento.tipo_terreno or '—' }}</li>
+            {% endif %}
             <li class="mb-2"><span class="fw-bold text-dark">Actividad:</span> {{ evento.actividad or '—' }}</li>
-            <li class="mb-2"><span class="fw-bold text-dark">Tipo de caminata:</span> {{ evento.tipo_caminata or '—' }}</li>
-            <li class="mb-2"><span class="fw-bold text-dark">Kilómetros:</span> {% if evento.kilometros is not none %}{{ evento.kilometros }} km{% else %}—{% endif %}</li>
           </ul>
           <a href="{{ url_for('main.ver_caminata_2027', event_id=evento.id) }}" class="btn btn-outline-orange rounded-pill fw-bold d-inline-flex align-items-center">
             <i class="bi bi-card-text me-2"></i>Información especial
@@ -46,11 +54,6 @@
   </div>
 
   <div class="text-center mt-4">
-    {% if is_super %}
-    <button type="button" class="btn btn-outline-danger rounded-pill fw-bold d-inline-flex align-items-center me-2" onclick="eliminarEvento('{{ evento.id }}')">
-      <i class="bi bi-trash me-2"></i>Eliminar caminata
-    </button>
-    {% endif %}
     <button type="button" class="btn btn-outline-success rounded-pill fw-bold d-inline-flex align-items-center me-2" onclick="exportarVisitado('png')">
       <i class="bi bi-image me-2"></i>Exportar PNG
     </button>
@@ -87,6 +90,11 @@ async function exportarVisitado(formato) {
 </script>
 
 {% if is_super %}
+<div class="d-flex justify-content-end pe-3 pb-4">
+  <button type="button" class="btn btn-outline-danger rounded-pill fw-bold d-inline-flex align-items-center" onclick="eliminarEvento('{{ evento.id }}')" title="Eliminar esta caminata">
+    <i class="bi bi-trash-fill me-2"></i>Eliminar
+  </button>
+</div>
 {% include 'partials/evento_delete_modals.html' %}
 <script>
 let eventoAEliminar = null;
@@ -104,6 +112,19 @@ document.addEventListener('DOMContentLoaded', function() {
   if (modal2) modalEliminarEvento2 = new bootstrap.Modal(modal2);
   const modal3 = document.getElementById('confirmDeleteEventModal3');
   if (modal3) modalEliminarEvento3 = new bootstrap.Modal(modal3);
+});
+async function guardarDetalleRealizada(el) {
+  const respuesta = await fetch('/api/update_realizada_inline/{{ evento.id }}', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ campo: el.dataset.campo, valor: el.tagName === 'SELECT' ? el.value : el.textContent.trim() })
+  });
+  if (!respuesta.ok) alert('No se pudo guardar el cambio.');
+}
+document.addEventListener('change', e => {
+  if (e.target.matches('select[data-detalle-realizada]')) guardarDetalleRealizada(e.target);
+});
+document.addEventListener('focusout', e => {
+  if (e.target.matches('[contenteditable][data-detalle-realizada]')) guardarDetalleRealizada(e.target);
 });
 </script>
 {% endif %}

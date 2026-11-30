@@ -28,10 +28,12 @@ function validarEventoForm() {
         faltan.push({ el, label });
     };
 
+    const esRealizada = document.getElementById('actividad').value === 'Caminatas realizadas';
+
     chk('nombreLugar', 'Nombre del lugar', el => el.value.trim() !== '');
     chk('capacidad', 'Capacidad', el => el.value !== '');
 
-    if (visitado === 'Programados') {
+    if (!esRealizada && visitado === 'Programados') {
         if (document.getElementById('actividad').value === 'Internacional') {
             chk('fechaIda', 'Fecha del vuelo de ida', el => !!el.value);
             if (!faltan.length && g('fechaIda') < hoyStr)
@@ -174,8 +176,36 @@ function toggleCotizacionFields(val) {
     if (reserva) reserva.required = !esCotizacion;
 }
 
+// BLINDADO: Caminatas realizadas e Internacional simplifican la sección Información.
+// Se ocultan campos visualmente sin borrar valores ni depender de localStorage.
 function toggleActividad() {
     const act = document.getElementById('actividad').value;
+    const esRealizada = act === 'Caminatas realizadas';
+    const esInternacional = act === 'Internacional';
+    const setOcultoRealizadas = (el, ocultar) => {
+        if (!el) return;
+        if (ocultar) {
+            if (!el.classList.contains('d-none')) el.dataset.ocultoRealizadas = '1';
+            el.classList.add('d-none');
+        } else if (el.dataset.ocultoRealizadas === '1') {
+            el.classList.remove('d-none');
+            delete el.dataset.ocultoRealizadas;
+        }
+    };
+
+    document.querySelectorAll('.realizadas-ocultar').forEach(el => setOcultoRealizadas(el, esRealizada));
+    const permitidos = esInternacional
+        ? ['nombreLugar', 'provincia', 'dificultad', 'actividad']
+        : ['nombreLugar', 'provincia', 'dificultad', 'actividad'];
+    document.querySelectorAll('#accInfoCaminata .accordion-body > .row > div').forEach(col => {
+        const esPermitido = permitidos.some(id => col.querySelector('#' + id));
+        setOcultoRealizadas(col, (esRealizada || esInternacional) && !esPermitido);
+    });
+    document.querySelectorAll('#infoCaminataAccordion > .accordion-item').forEach((item, index) => {
+        setOcultoRealizadas(item, esRealizada && index !== 0);
+    });
+
+    if (esInternacional) document.getElementById('provincia').value = 'Internacional';
     document.getElementById('nationalFields').classList.toggle('d-none', act === 'Internacional');
     document.getElementById('internationalFields').classList.toggle('d-none', act !== 'Internacional');
 }

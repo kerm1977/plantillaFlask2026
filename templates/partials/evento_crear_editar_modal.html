@@ -48,7 +48,7 @@
             <div class="glass-panel rounded-5 p-4 p-md-5 position-relative border-0 shadow-lg">
               <h2 class="fw-bold text-dark mb-5 text-center" id="caminata2027Title"><i class="bi bi-calendar-plus text-orange me-2"></i>Crear Nuevo Evento</h2>
               <form id="createEventForm" novalidate enctype="multipart/form-data">
-                <div class="text-center mb-4 no-cotizacion">
+                <div class="text-center mb-4 no-cotizacion realizadas-ocultar">
                   <label class="form-label fw-bold text-secondary d-block mb-3">Póster del Evento</label>
                   <div class="position-relative d-inline-block overflow-hidden rounded-4 border border-4 border-white shadow-sm" style="width: 135px; height: 240px; background: rgba(255,255,255,0.5);">
                     <img id="eventImagePreview" src="{{ url_for('static', filename='default.png') }}" alt="Póster" style="width: 100%; height: 100%; object-fit: contain;">
@@ -59,7 +59,7 @@
                   </div>
                 </div>
 
-                <div class="row g-3 mb-3">
+                <div class="row g-3 mb-3 realizadas-ocultar">
                   <!-- Estado: SIEMPRE PRIMERO, arriba del acordeón -->
                   <div class="col-12 col-md-6">
                     <label class="form-label fw-bold text-muted small mb-1">Estado</label>

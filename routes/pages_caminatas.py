@@ -15,6 +15,7 @@ from routes.pages import _get_site_text
 @bp.route('/caminatas')
 def caminatas():
     from itertools import groupby
+    import math
     is_super = session.get('role') == 'Superusuario'
     meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
     eventos = Event.query.order_by(Event.fecha_unica, Event.fecha_inicio).all()
@@ -22,12 +23,16 @@ def caminatas():
         eventos = [ev for ev in eventos if ev.visitado != 'Cotización']
 
     def mes_key(ev):
+        actividad = (ev.actividad or '').strip().lower()
+        estado = (ev.visitado or '').strip().lower()
+        if actividad == 'caminatas realizadas' or estado in ('visitados', 'visitado', 'sí', 'si'):
+            return '9999-99'  # Grupo fijo final, fuera del calendario.
         fecha = ev.fecha_unica or ev.fecha_inicio or ev.fecha_regreso
         if fecha and len(fecha.split('-')) >= 2:
             return fecha[:7]
         return '9999-99'
 
-    por_definir = 'Otras Caminatas'
+    por_definir = 'Caminatas Realizadas'
 
     def mes_label(key):
         if key == '9999-99':
@@ -44,15 +49,74 @@ def caminatas():
 
     eventos_sorted = sorted(eventos, key=lambda ev: (mes_key(ev), ev.fecha_unica or ev.fecha_inicio or '9999-99-99'))
     timeline = []
+    def es_caminata_realizada(ev):
+        actividad = (ev.actividad or '').strip().lower()
+        estado = (ev.visitado or '').strip().lower()
+        return actividad == 'caminatas realizadas' or estado in ('visitados', 'visitado', 'sí', 'si')
+
+    def provincia_realizada(ev):
+        if (ev.actividad or '').strip().lower() == 'internacional':
+            return 'Internacional'
+        return ev.provincia or 'Sin provincia'
+
     for idx, (key, items) in enumerate(groupby(eventos_sorted, key=mes_key)):
         items = list(items)
-        entry = {'type': 'provincia', 'order': idx, 'group_label': mes_label(key), 'walks': items, 'walks_2027': []}
+        entry = {'type': 'provincia', 'order': idx, 'group_label': mes_label(key), 'walks': items, 'walks_2027': [], 'realizadas_grupos': []}
         if key == '9999-99':
-            walks_2027 = [ev for ev in items if es_caminata_2027(ev)]
-            walks_other = [ev for ev in items if not es_caminata_2027(ev)]
-            entry['walks'] = walks_other
-            entry['walks_2027'] = walks_2027
+            items = [ev for ev in items if es_caminata_realizada(ev)]
+            items = sorted(items, key=lambda ev: (provincia_realizada(ev), ev.nombre_lugar or ''))
+            entry['walks'] = items
+            grupos = []
+            for provincia, prov_items in groupby(items, key=provincia_realizada):
+                grupos.append({'provincia': provincia, 'walks': list(prov_items)})
+            entry['realizadas_grupos'] = grupos
+            # Paleta compartida: cada porción del pastel usa el mismo color que su tarjeta.
+            colores = ['#555555', '#8a6d4f', '#2e7d32', '#c99200', '#7b1f2c', '#3f6f9f', '#6f42c1', '#a0522d']
+            total = len(items)
+            stats = []
+            acumulado = 0.0
+
+            # Coordenadas polares SVG: 0° arriba y avance en sentido horario.
+            def punto(radio, angulo):
+                radianes = math.radians(angulo)
+                return (120 + radio * math.sin(radianes), 120 - radio * math.cos(radianes))
+
+            for i, grupo in enumerate(grupos):
+                cantidad = len(grupo['walks'])
+                porcentaje = (cantidad * 100 / total) if total else 0
+                color = colores[i % len(colores)]
+                inicio = acumulado
+                fin = acumulado + porcentaje
+                angulo_inicio = inicio * 3.6
+                angulo_fin = fin * 3.6
+                angulo_medio = (angulo_inicio + angulo_fin) / 2
+                x1, y1 = punto(94, angulo_inicio)
+                x2, y2 = punto(94, angulo_fin)
+                largo = 1 if porcentaje > 50 else 0
+                path = None if porcentaje >= 99.999 else f'M 120 120 L {x1:.2f} {y1:.2f} A 94 94 0 {largo} 1 {x2:.2f} {y2:.2f} Z'
+                lx1, ly1 = punto(97, angulo_medio)
+                lx2, ly2 = punto(108, angulo_medio)
+                tx, ty = punto(117, angulo_medio)
+                porcentaje_texto = f'{porcentaje:.1f}'.rstrip('0').rstrip('.')
+                grupo['color'] = color
+                stats.append({
+                    'provincia': grupo['provincia'],
+                    'cantidad': cantidad,
+                    'porcentaje_texto': porcentaje_texto,
+                    'color': color,
+                    'path': path,
+                    'lx1': round(lx1, 2), 'ly1': round(ly1, 2),
+                    'lx2': round(lx2, 2), 'ly2': round(ly2, 2),
+                    'tx': round(tx, 2), 'ty': round(ty, 2),
+                    'anchor': 'start' if tx >= 120 else 'end',
+                })
+                acumulado = fin
+            entry['realizadas_stats'] = stats
+            entry['realizadas_total'] = total
         timeline.append(entry)
+
+    if not any(entry.get('group_label') == por_definir for entry in timeline):
+        timeline.append({'type': 'provincia', 'order': 9999, 'group_label': por_definir, 'walks': [], 'walks_2027': [], 'realizadas_grupos': []})
 
     from models import SiteContent
     _otras_row = SiteContent.query.filter_by(key='otras_caminatas_visible').first()

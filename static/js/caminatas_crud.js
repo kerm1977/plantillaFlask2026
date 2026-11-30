@@ -3,6 +3,36 @@
 //   Explicar antes de editar. Contenido sagrado protegido.
 // ==============================================================
 document.addEventListener('DOMContentLoaded', () => {
+    // BLINDADO: importación JSON solo envía el archivo al endpoint SQLite;
+    // nunca persiste histórico en localStorage/IndexedDB del navegador.
+    document.querySelectorAll('[data-import-realizadas]').forEach(importInput => {
+        importInput.addEventListener('change', async () => {
+            const archivo = importInput.files && importInput.files[0];
+            if (!archivo) return;
+            const datos = new FormData();
+            datos.append('archivo', archivo);
+            try {
+                const respuesta = await fetch('/api/import_caminatas_realizadas', { method: 'POST', body: datos });
+                const resultado = await respuesta.json();
+                if (respuesta.ok && resultado.success) {
+                    const mensaje = `Importación completa: ${resultado.creadas} nuevas, ${resultado.duplicadas} duplicadas, ${resultado.omitidas} omitidas.`;
+                    if (typeof mostrarAlerta === 'function') mostrarAlerta(mensaje, 'success');
+                    else alert(mensaje);
+                    window.location.reload();
+                } else {
+                    const mensaje = resultado.error || 'No se pudo importar el JSON.';
+                    if (typeof mostrarAlerta === 'function') mostrarAlerta(mensaje, 'danger');
+                    else alert(mensaje);
+                }
+            } catch (error) {
+                if (typeof mostrarAlerta === 'function') mostrarAlerta('Error de conexión al importar el JSON.', 'danger');
+                else alert('Error de conexión al importar el JSON.');
+            } finally {
+                importInput.value = '';
+            }
+        });
+    });
+
     const form = document.getElementById('createEventForm');
     if (form) {
         form.addEventListener('submit', async (e) => {
@@ -168,3 +198,32 @@ document.addEventListener('DOMContentLoaded', () => {
 // BLINDADO: validación visible del formulario de evento.
 // Devuelve true si todo está completo; si falta algo, muestra qué,
 // abre el accordion que lo contiene y enfoca el campo en rojo.
+
+
+async function guardarRealizadaInline(el) {
+    const datos = { campo: el.dataset.campo, valor: el.tagName === 'SELECT' ? el.value : el.textContent.trim() };
+    const respuesta = await fetch(`/api/update_realizada_inline/${el.dataset.eventoId}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos)
+    });
+    if (!respuesta.ok) {
+        const resultado = await respuesta.json().catch(() => ({}));
+        if (typeof mostrarAlerta === 'function') mostrarAlerta(resultado.error || 'No se pudo guardar.', 'danger');
+        return;
+    }
+    el.classList.add('border-success');
+    setTimeout(() => el.classList.remove('border-success'), 800);
+}
+
+document.addEventListener('change', e => {
+    if (e.target.matches('select[data-inline-realizada]')) guardarRealizadaInline(e.target);
+});
+document.addEventListener('focusout', e => {
+    if (e.target.matches('[contenteditable][data-inline-realizada]')) guardarRealizadaInline(e.target);
+});
+
+// Centrar visualmente la provincia expandida de Caminatas realizadas.
+document.addEventListener('shown.bs.collapse', function realizadoProvinciaCentrada(e) {
+    if (e.target && e.target.id && e.target.id.startsWith('realizadaProv')) {
+        e.target.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    }
+});

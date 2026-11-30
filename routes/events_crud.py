@@ -41,6 +41,7 @@ def create_event():
             file.save(os.path.join(upload_path, filename))
 
         destino_db = request.form.get('destinoInternacional') if request.form.get('actividad') == 'Internacional' else request.form.get('lugarSalida')
+        es_realizada = request.form.get('actividad') == 'Caminatas realizadas'
 
         km_raw = request.form.get('kilometros', '').strip().replace(',', '.')
         try:
@@ -53,7 +54,8 @@ def create_event():
             precio_buseta = None
         new_event = Event(
             poster=filename,
-            nombre_lugar=nombre,
+            # Solo las realizadas se fuerzan a mayúsculas; el resto conserva su escritura.
+            nombre_lugar=nombre.upper() if es_realizada else nombre,
             dificultad=request.form.get('dificultad'),
             tipo_terreno=request.form.get('tipoTerreno'),
             actividad=request.form.get('actividad'),
@@ -70,9 +72,9 @@ def create_event():
             logistica_segura=request.form.get('logistica_segura') == 'true',
             zona_alto_riesgo=request.form.get('zona_alto_riesgo') == 'true',
             dias=int(request.form.get('dias', 1) if request.form.get('dias') else 1),
-            fecha_unica=request.form.get('fechaUnica'),
-            fecha_inicio=request.form.get('fechaInicio'),
-            fecha_regreso=request.form.get('fechaRegreso'),
+            fecha_unica=None if es_realizada else request.form.get('fechaUnica'),
+            fecha_inicio=None if es_realizada else request.form.get('fechaInicio'),
+            fecha_regreso=None if es_realizada else request.form.get('fechaRegreso'),
             hora_salida=request.form.get('horaSalida'),
             lugar_salida=destino_db,
             puntos_recogida=request.form.get('puntosRecogida'),
@@ -80,7 +82,7 @@ def create_event():
             texto_referencia=request.form.get('textoReferencia'),
             incluye=request.form.get('incluye'),
             provincia=request.form.get('provincia'),
-            visitado=(lambda e, a: a if e == 'Año' else e)(request.form.get('visitado', 'Pendiente'), request.form.get('anio', '2027')),
+            visitado='Visitados' if es_realizada else (lambda e, a: a if e == 'Año' else e)(request.form.get('visitado', 'Pendiente'), request.form.get('anio', '2027')),
             enlace_extra=request.form.get('enlaceExtra'),
             puntos=int(request.form.get('puntos', 0) or 0)
         )
@@ -116,8 +118,10 @@ def update_event(event_id):
             evento.flyer_bg = None  # el póster nuevo manda en detalle y generador de flyer
 
         destino_db = request.form.get('destinoInternacional') if request.form.get('actividad') == 'Internacional' else request.form.get('lugarSalida')
+        es_realizada = request.form.get('actividad', evento.actividad) == 'Caminatas realizadas'
 
-        evento.nombre_lugar = request.form.get('nombreLugar', evento.nombre_lugar)
+        nombre_form = (request.form.get('nombreLugar', evento.nombre_lugar) or '').strip()
+        evento.nombre_lugar = nombre_form.upper() if es_realizada else nombre_form
         evento.dificultad = request.form.get('dificultad', evento.dificultad)
         evento.tipo_terreno = request.form.get('tipoTerreno', evento.tipo_terreno)
         evento.tipo_caminata = request.form.get('tipoCaminata', evento.tipo_caminata)
@@ -144,9 +148,14 @@ def update_event(event_id):
         evento.zona_alto_riesgo = request.form.get('zona_alto_riesgo') == 'true'
 
         evento.dias = int(request.form.get('dias', evento.dias) if request.form.get('dias') else 1)
-        evento.fecha_unica = request.form.get('fechaUnica', evento.fecha_unica)
-        evento.fecha_inicio = request.form.get('fechaInicio', evento.fecha_inicio)
-        evento.fecha_regreso = request.form.get('fechaRegreso', evento.fecha_regreso)
+        if es_realizada:
+            evento.fecha_unica = None
+            evento.fecha_inicio = None
+            evento.fecha_regreso = None
+        else:
+            evento.fecha_unica = request.form.get('fechaUnica', evento.fecha_unica)
+            evento.fecha_inicio = request.form.get('fechaInicio', evento.fecha_inicio)
+            evento.fecha_regreso = request.form.get('fechaRegreso', evento.fecha_regreso)
         evento.hora_salida = request.form.get('horaSalida', evento.hora_salida)
         evento.lugar_salida = destino_db if destino_db else evento.lugar_salida
         evento.puntos_recogida = request.form.get('puntosRecogida', evento.puntos_recogida)
@@ -156,7 +165,7 @@ def update_event(event_id):
         evento.provincia = request.form.get('provincia', evento.provincia)
         estado = request.form.get('visitado', evento.visitado)
         anio = request.form.get('anio', '2027')
-        evento.visitado = anio if estado == 'Año' else estado
+        evento.visitado = 'Visitados' if es_realizada else (anio if estado == 'Año' else estado)
         # Si el formulario envió una fecha con estado Pendiente, pasa a Programados
         if (evento.visitado or '') in ('Pendiente', 'No', '') and (request.form.get('fechaUnica') or request.form.get('fechaInicio')):
             evento.visitado = 'Programados'
