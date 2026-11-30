@@ -34,11 +34,14 @@ def _home_context():
 
 @bp.route('/')
 def home():
+    token = request.args.get('token')
+    if not token:
+        return redirect(url_for('main.caminatas'))
+
     home_media = HomeMedia.query.filter_by(is_active=True).order_by(HomeMedia.sort_order.asc(), HomeMedia.id.asc()).all()
 
     public_accion = None
     public_user_id = None
-    token = request.args.get('token')
     if token:
         secret = current_app.config.get('SECRET_KEY') or 'dev-secret-change-me'
         serializer = URLSafeSerializer(secret, salt='public-user-link')

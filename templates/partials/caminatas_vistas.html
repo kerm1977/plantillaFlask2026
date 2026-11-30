@@ -164,7 +164,7 @@
         <li class="list-group-item bg-transparent border-bottom border-white border-opacity-25 py-3 d-flex justify-content-between align-items-center gap-2">
           <a href="{{ url_for(detail_endpoint | default('main.ver_caminata_2027'), event_id=ev.id) }}" class="fw-bold text-dark text-decoration-none">{{ ev.nombre_lugar }}</a>
           <div class="d-flex align-items-center gap-2">
-            <a href="{{ url_for('main.ver_caminata_2027', event_id=ev.id) }}" class="btn btn-sm btn-outline-orange rounded-pill" title="Información Especial"><i class="bi bi-card-text"></i></a>
+            <a href="{{ url_for(detail_endpoint | default('main.ver_caminata_2027'), event_id=ev.id) }}" class="btn btn-sm btn-outline-orange rounded-pill" title="Información Especial"><i class="bi bi-card-text"></i></a>
             <span class="small text-muted text-end">
               {{ ev.provincia }}{% if ev.provincia and (ev.dificultad or ev.actividad) %}<br>{% endif %}
               {% if ev.dificultad %}{{ ev.dificultad }}{% if ev.actividad %} · {{ ev.actividad }}{% endif %}{% elif ev.actividad %}{{ ev.actividad }}{% endif %}
@@ -183,7 +183,7 @@
         <li class="list-group-item bg-transparent border-bottom border-white border-opacity-25 py-3 d-flex justify-content-between align-items-center gap-2">
           <a href="{{ url_for(detail_endpoint | default('main.ver_caminata_2027'), event_id=ev.id) }}" class="fw-bold text-dark text-decoration-none">{{ ev.nombre_lugar }}</a>
           <div class="d-flex align-items-center gap-2">
-            <a href="{{ url_for('main.ver_caminata_2027', event_id=ev.id) }}" class="btn btn-sm btn-outline-orange rounded-pill" title="Información Especial"><i class="bi bi-card-text"></i></a>
+            <a href="{{ url_for(detail_endpoint | default('main.ver_caminata_2027'), event_id=ev.id) }}" class="btn btn-sm btn-outline-orange rounded-pill" title="Información Especial"><i class="bi bi-card-text"></i></a>
             <span class="small text-muted text-end">
               {{ ev.provincia }}{% if ev.provincia and (ev.dificultad or ev.actividad) %}<br>{% endif %}
               {% if ev.dificultad %}{{ ev.dificultad }}{% if ev.actividad %} · {{ ev.actividad }}{% endif %}{% elif ev.actividad %}{{ ev.actividad }}{% endif %}

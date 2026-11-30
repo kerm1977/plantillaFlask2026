@@ -122,6 +122,9 @@ function mostrarConfirmarEliminarEvento(paso) {
     if (paso === 2) {
         if (modalEliminarEvento1) modalEliminarEvento1.hide();
         if (modalEliminarEvento2) modalEliminarEvento2.show();
+    } else if (paso === 3) {
+        if (modalEliminarEvento2) modalEliminarEvento2.hide();
+        if (modalEliminarEvento3) modalEliminarEvento3.show();
     }
 }
 
@@ -130,9 +133,10 @@ async function confirmarEliminarEvento() {
     try {
         const res = await fetch(`/api/delete_event/${eventoAEliminar}`, { method: 'DELETE' });
         const result = await res.json();
-        if (modalEliminarEvento2) modalEliminarEvento2.hide();
+        if (modalEliminarEvento3) modalEliminarEvento3.hide();
         if (res.ok && result.success) {
-            window.location.reload();
+            if (window.afterDeleteEventUrl) window.location.href = window.afterDeleteEventUrl;
+            else window.location.reload();
         } else {
             alert('Error al eliminar: ' + (result.error || 'Desconocido'));
         }

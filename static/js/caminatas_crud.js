@@ -151,6 +151,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modal1) modalEliminarEvento1 = new bootstrap.Modal(modal1);
     const modal2 = document.getElementById('confirmDeleteEventModal2');
     if (modal2) modalEliminarEvento2 = new bootstrap.Modal(modal2);
+    const modal3 = document.getElementById('confirmDeleteEventModal3');
+    if (modal3) modalEliminarEvento3 = new bootstrap.Modal(modal3);
 
     // Abrir automáticamente el formulario de creación si se llega con ?crear=1
     // (usado por el enlace "Crear Caminata" del menú de Herramientas de Admin)

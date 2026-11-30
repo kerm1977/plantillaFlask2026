@@ -111,7 +111,7 @@ def detalles_evento(event_id):
     if evento.visitado == 'Cotización' and session.get('role') != 'Superusuario':
         return redirect(url_for('main.home'))
     if evento.visitado in ('Visitados','Visitado','Sí'):
-        return render_template('ver_visitado.html', evento=evento)
+        return render_template('ver_visitado.html', evento=evento, is_super=session.get('role') == 'Superusuario')
     from modules.points_helpers import get_puntos_password
     return render_template('ver_evento.html', evento=evento, puntos_password=get_puntos_password())
 

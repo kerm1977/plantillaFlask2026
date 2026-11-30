@@ -46,6 +46,11 @@
   </div>
 
   <div class="text-center mt-4">
+    {% if is_super %}
+    <button type="button" class="btn btn-outline-danger rounded-pill fw-bold d-inline-flex align-items-center me-2" onclick="eliminarEvento('{{ evento.id }}')">
+      <i class="bi bi-trash me-2"></i>Eliminar caminata
+    </button>
+    {% endif %}
     <button type="button" class="btn btn-outline-success rounded-pill fw-bold d-inline-flex align-items-center me-2" onclick="exportarVisitado('png')">
       <i class="bi bi-image me-2"></i>Exportar PNG
     </button>
@@ -80,5 +85,27 @@ async function exportarVisitado(formato) {
   }
 }
 </script>
+
+{% if is_super %}
+{% include 'partials/evento_delete_modals.html' %}
+<script>
+let eventoAEliminar = null;
+let modalEliminarEvento1 = null;
+let modalEliminarEvento2 = null;
+let modalEliminarEvento3 = null;
+window.afterDeleteEventUrl = {{ url_for('main.caminatas') | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/caminatas_editar.js') }}?v=3"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const modal1 = document.getElementById('confirmDeleteEventModal1');
+  if (modal1) modalEliminarEvento1 = new bootstrap.Modal(modal1);
+  const modal2 = document.getElementById('confirmDeleteEventModal2');
+  if (modal2) modalEliminarEvento2 = new bootstrap.Modal(modal2);
+  const modal3 = document.getElementById('confirmDeleteEventModal3');
+  if (modal3) modalEliminarEvento3 = new bootstrap.Modal(modal3);
+});
+</script>
+{% endif %}
 
 {% endblock %}
