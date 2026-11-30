@@ -20,7 +20,7 @@ def manifest():
         "short_name": "La Tribu",
         "description": "Gestión de caminatas, eventos y comunidad de La Tribu de Los Libres.",
         "lang": "es",
-        "start_url": "/",
+        "start_url": "/caminatas",
         "scope": "/",
         "display": "standalone",
         "orientation": "portrait",
@@ -44,7 +44,7 @@ def manifest():
         "shortcuts": [
             {
                 "name": "Inicio",
-                "url": "/",
+                "url": "/caminatas",
                 "icons": [{"src": "/static/logo.png", "sizes": "96x96"}]
             }
         ]
@@ -129,7 +129,7 @@ def offline_manifest():
                 })
 
     pages = [
-        '/', '/caminatas', '/caminatas/pendientes', '/caminatas/anio',
+        '/caminatas', '/caminatas/pendientes', '/caminatas/anio',
         '/caminatas/visitados', '/caminatas/programados', '/caminatas/cotizaciones',
         '/cotizaciones/buseta', '/nuestra-historia', '/mision', '/nuestra-oracion',
         '/terminos', '/nuestra-musica', '/caminatas-2027', '/quienes-somos',

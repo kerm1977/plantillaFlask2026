@@ -5,15 +5,15 @@
 // static/sw.js  —  La Tribu PWA Offline v8.0
 // Estrategia: Cache-first (estáticos) + Stale-While-Revalidate (páginas) + Network-first (API)
 
-const CACHE_NAME     = 'la-tribu-v10.55';
-const STATIC_CACHE   = 'la-tribu-static-v10.55';
-const PAGES_CACHE    = 'la-tribu-pages-v10.55';
+const CACHE_NAME     = 'la-tribu-v10.56';
+const STATIC_CACHE   = 'la-tribu-static-v10.56';
+const PAGES_CACHE    = 'la-tribu-pages-v10.56';
 const OFFLINE_DATA_CACHE = 'la-tribu-offline-data-v1';
 const OFFLINE_URL    = '/offline';
 
 // ── Shell completo precacheado al instalar ─────────────────────────────────
 const PRECACHE_SHELL = [
-    '/',
+    '/caminatas',
     OFFLINE_URL,
     '/rifas',
     '/manifest.json',
@@ -145,6 +145,8 @@ self.addEventListener('activate', event => {
     event.waitUntil(
         Promise.all([
             self.clients.claim(),
+            caches.open(PAGES_CACHE).then(cache => cache.delete('/')),
+            caches.open(OFFLINE_DATA_CACHE).then(cache => cache.delete('/')),
             caches.keys().then(keys =>
                 Promise.all(
                     keys
@@ -183,6 +185,14 @@ self.addEventListener('fetch', event => {
                 }).catch(() => null);
                 return cached || await fetchPromise || new Response('', { status: 404 });
             })
+        );
+        return;
+    }
+
+    // La raíz ahora es siempre Caminatas: no usar copias viejas de la portada.
+    if (url.pathname === '/') {
+        event.respondWith(
+            fetch(event.request, { cache: 'no-store' }).catch(() => caches.match('/caminatas'))
         );
         return;
     }

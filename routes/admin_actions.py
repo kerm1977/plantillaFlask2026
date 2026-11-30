@@ -247,5 +247,5 @@ def admin_generar_enlace_publico():
     secret = current_app.config.get('SECRET_KEY') or 'dev-secret-change-me'
     serializer = URLSafeSerializer(secret, salt='public-user-link')
     token = serializer.dumps({'accion': accion, 'user_id': user_id})
-    link_url = url_for('main.home', token=token, _external=True)
+    link_url = url_for('main.inicio', token=token, _external=True)
     return jsonify({'success': True, 'url': link_url})

@@ -34,10 +34,12 @@ def _home_context():
 
 @bp.route('/')
 def home():
-    token = request.args.get('token')
-    if not token:
-        return redirect(url_for('main.caminatas'))
+    return redirect(url_for('main.caminatas'))
 
+
+@bp.route('/inicio')
+def inicio():
+    token = request.args.get('token')
     home_media = HomeMedia.query.filter_by(is_active=True).order_by(HomeMedia.sort_order.asc(), HomeMedia.id.asc()).all()
 
     public_accion = None
@@ -622,4 +624,4 @@ def admin_puntos_import():
 
 @bp.route('/public/usuarios/<token>')
 def public_usuarios(token):
-    return redirect(url_for('main.home', token=token))
+    return redirect(url_for('main.inicio', token=token))
