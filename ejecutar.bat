@@ -8,6 +8,7 @@ cd /d "%~dp0"
 
 if "%~1"=="TRIBU_WATCHER" goto tribu_watcher
 if "%~1"=="CLOUD_WATCHER" goto cloud_watcher
+if "%~1"=="PUENTE_WATCHER" goto puente_watcher
 
 title Lanzador Maestro (La Tribu)
 color 0B
@@ -33,6 +34,7 @@ echo [*] Liberando puertos...
 for /f "tokens=5" %%a in ('netstat -aon ^| findstr :5050 ^| findstr LISTENING') do tasklist /NH /FI "PID eq %%a" | findstr /i "python.exe" >nul && taskkill /F /PID %%a > nul 2>&1
 start "TRIBU_WATCHER" cmd /c "%~f0" TRIBU_WATCHER
 start "CLOUD_WATCHER" cmd /c "%~f0" CLOUD_WATCHER
+start "PUENTE_WATCHER" cmd /c "%~f0" PUENTE_WATCHER
 goto fin
 
 :limpiar_cloudflare
@@ -67,6 +69,23 @@ echo [!] Corriendo La Tribu...
 echo [X] SERVIDOR CAIDO O CERRADO. ¡Reviviendo en 3 segundos!
 timeout /t 3 > nul
 goto tribu_loop
+
+:: ===================================================
+:: BUCLE INFINITO: PUENTE CLOUDFLARE 18000 -> FLASK 5050
+:: Mantiene compatibilidad si el panel remoto del túnel apunta a 18000.
+:: ===================================================
+:puente_watcher
+cd /d "%~dp0"
+title PUENTE_18000_TRIBU
+color 0B
+set PY_CMD=python
+if exist "env\Scripts\python.exe" set PY_CMD=env\Scripts\python.exe
+
+:puente_loop
+%PY_CMD% puente_18000.py
+echo [X] PUENTE 18000 CAIDO O CERRADO. ¡Reviviendo en 3 segundos!
+timeout /t 3 > nul
+goto puente_loop
 
 :: ===================================================
 :: BUCLE INFINITO: CLOUDFLARE TUNNEL
