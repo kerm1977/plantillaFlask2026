@@ -9,8 +9,9 @@ import re
 import time
 import unicodedata
 from urllib.parse import quote
+import urllib.error
+import urllib.request
 
-from curl_cffi import requests
 from flask import Response, redirect, request, session
 from routes import bp
 
@@ -23,6 +24,31 @@ TIPOS_PUBLICOS = {'html', 'web', 'flask'}
 _cache_apps = {'ts': 0.0, 'apps': []}
 
 
+class RespuestaCruda:
+    def __init__(self, cruda):
+        self.status_code = getattr(cruda, 'status', getattr(cruda, 'code', 500))
+        self.headers = cruda.headers
+        self.content = cruda.read()
+        self.encoding = cruda.headers.get_content_charset('utf-8')
+
+
+class SinRedireccion(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_abridor = urllib.request.build_opener(SinRedireccion)
+
+
+def _obtener_crudo(destino, metodo='GET', datos=None, headers=None, timeout=30):
+    # urllib queda verde con eventlet; curl_cffi podia bloquear al worker real.
+    req = urllib.request.Request(destino, data=datos, headers=headers or {}, method=metodo)
+    try:
+        return RespuestaCruda(_abridor.open(req, timeout=timeout))
+    except urllib.error.HTTPError as e:
+        return RespuestaCruda(e)
+
+
 def _slug(valor):
     base = unicodedata.normalize('NFKD', valor or '').encode('ascii', 'ignore').decode('ascii').lower()
     return re.sub(r'[^a-z0-9]+', '-', base).strip('-') or 'app'
@@ -33,11 +59,12 @@ def _apps_matriz():
     if ahora - _cache_apps['ts'] < 15 and _cache_apps['apps']:
         return _cache_apps['apps']
     try:
-        resp = requests.get(MATRIZ_ORIGEN + '/api/apps', timeout=5)
+        resp = _obtener_crudo(MATRIZ_ORIGEN + '/api/apps', timeout=5)
         if resp.status_code == 200:
-            _cache_apps['apps'] = resp.json()
+            import json
+            _cache_apps['apps'] = json.loads(resp.content.decode('utf-8'))
             _cache_apps['ts'] = ahora
-    except requests.RequestsError:
+    except (OSError, ValueError, TimeoutError):
         pass
     return _cache_apps['apps']
 
@@ -60,11 +87,24 @@ def _mapa_apps():
 
 
 def _es_super():
-    return session.get('role') == 'Superusuario'
+    if session.get('role') == 'Superusuario':
+        return True
+    uid = session.get('user_id')
+    if not uid:
+        return False
+    try:
+        from models import User
+        usuario = User.query.get(uid)
+        if usuario and usuario.role == 'Superusuario':
+            session['role'] = 'Superusuario'
+            return True
+    except Exception:
+        pass
+    return False
 
 
 def _headers_entrada(prefijo=''):
-    headers = {k: v for k, v in request.headers if k.lower() not in HOP_HEADERS and k.lower() != 'host'}
+    headers = {k: v for k, v in request.headers if k.lower() not in HOP_HEADERS and k.lower() not in ('host', 'accept-encoding')}
     if prefijo:
         headers['X-Forwarded-Prefix'] = prefijo
     return headers
@@ -98,18 +138,20 @@ def _respuesta(resp, prefijo):
 
 
 def _llamar(destino, prefijo):
+    if request.query_string:
+        destino += '?' + request.query_string.decode('utf-8', 'replace')
+    datos = request.get_data()
+    if not datos and request.method in ('GET', 'HEAD', 'OPTIONS'):
+        datos = None
     try:
-        resp = requests.request(
-            request.method,
+        resp = _obtener_crudo(
             destino,
-            params=request.args,
-            data=request.get_data(),
+            metodo=request.method,
+            datos=datos,
             headers=_headers_entrada(prefijo),
-            cookies=request.cookies,
-            allow_redirects=False,
             timeout=30,
         )
-    except requests.RequestsError:
+    except (OSError, TimeoutError, urllib.error.URLError):
         return Response('La aplicación de La Matriz no está disponible.', status=503, content_type='text/plain; charset=utf-8')
     return _respuesta(resp, prefijo)
 
@@ -141,5 +183,9 @@ def matriz_proxy(subpath=''):
 
     # Fuera de las apps publicas, todo el panel/control de La Matriz queda protegido.
     if not _es_super():
-        return Response('Acceso restringido a Superusuario.', status=403, content_type='text/plain; charset=utf-8')
+        if not session.get('user_id'):
+            mensaje = 'Debe iniciar sesión en latribu.top con una cuenta Superusuario para administrar La Matriz.'
+        else:
+            mensaje = 'Su cuenta está activa, pero no tiene rol Superusuario para administrar La Matriz.'
+        return Response(mensaje, status=403, content_type='text/plain; charset=utf-8')
     return _llamar(MATRIZ_ORIGEN + '/' + quote(subpath, safe='/%'), '/matriz')

@@ -20,7 +20,7 @@ import re
 import html
 from datetime import timedelta
 from markupsafe import Markup
-from flask import Flask, request
+from flask import Flask, request, redirect
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
 from db import db, configure_db_uri
@@ -82,6 +82,15 @@ def create_app():
     # LEYENDA: La Tribu siempre debe servirse por HTTPS. Nunca se deben generar ni usar enlaces HTTP sin la S.
     # ProxyFix (Cloudflare) lee X-Forwarded-Proto para que Flask sepa que el usuario llega por HTTPS.
     app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
+
+    # Dominio canonico: une la sesion de latribu.top y www.latribu.top.
+    # Sin esto, una persona podia iniciar sesion en www y aparecer fuera de sesion en el dominio sin www.
+    @app.before_request
+    def dominio_canonico():
+        host = (request.host or '').split(':')[0].lower()
+        if host == 'www.latribu.top':
+            return redirect('https://latribu.top' + request.full_path.rstrip('?'), code=308)
+        return None
 
     # Registrar las rutas
     app.register_blueprint(bp)
