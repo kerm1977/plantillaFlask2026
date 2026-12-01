@@ -159,17 +159,25 @@ def api_export_responses(form_id, fmt):
         return jsonify({'text': '\n'.join(lines)})
 
     if fmt == 'sinac':
-        # TXT separado por tabulador: nombre primero, luego documento; la cedula sale sin guiones.
+        # TXT de ancho fijo: mantiene columnas visualmente ordenadas en Bloc de notas.
         def limpio(valor):
             return str(valor or '').replace(chr(9), ' ').replace(chr(13), ' ').replace(chr(10), ' ').strip()
 
-        filas = []
+        personas = []
         for r in responses:
-            cedula = limpio(r.cedula).replace('-', '')
-            columnas = [limpio(r.nombre_completo), cedula]
+            personas.append({
+                'nombre': limpio(r.nombre_completo),
+                'cedula': limpio(r.cedula).replace('-', ''),
+                'pasaporte': limpio(r.pasaporte),
+            })
+        ancho_nombre = max([len(p['nombre']) for p in personas] + [30]) + 3
+        ancho_cedula = max([len(p['cedula']) for p in personas] + [12]) + 3
+        filas = []
+        for p in personas:
+            fila = p['nombre'].ljust(ancho_nombre) + p['cedula'].ljust(ancho_cedula if sinac_pasaporte else 0)
             if sinac_pasaporte:
-                columnas.append(limpio(r.pasaporte))
-            filas.append(chr(9).join(columnas))
+                fila += p['pasaporte']
+            filas.append(fila.rstrip())
         content = chr(10).join(filas) + (chr(10) if filas else '')
         return Response(content, mimetype='text/plain; charset=utf-8',
                         headers={'Content-Disposition': f'attachment; filename="{form.name}-SINAC.txt"'})
