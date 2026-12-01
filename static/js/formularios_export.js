@@ -7,12 +7,13 @@ async function exportResponses(fmt) {
     const addMembrete = document.getElementById('addMembrete')?.checked || false;
     const includeFecha = document.getElementById('includeFecha')?.checked || false;
     const includeFichaMedica = document.getElementById('includeFichaMedica')?.checked || false;
+    const sinacPasaporte = document.getElementById('sinacIncludePasaporte')?.checked || false;
     if (fmt === 'whatsapp') {
         const url = `/api/forms/${currentResponsesFormId}/export/whatsapp?include_fecha=${includeFecha}&include_ficha_medica=${includeFichaMedica}`;
         const data = await (await fetch(url)).json();
         if (data.text) shareWhatsAppText(data.text);
     } else {
-        const url = `/api/forms/${currentResponsesFormId}/export/${fmt}?membrete=${addMembrete}&include_fecha=${includeFecha}&include_ficha_medica=${includeFichaMedica}`;
+        const url = `/api/forms/${currentResponsesFormId}/export/${fmt}?membrete=${addMembrete}&include_fecha=${includeFecha}&include_ficha_medica=${includeFichaMedica}&sinac_pasaporte=${sinacPasaporte}`;
         const fullUrl = reservationNumbers ? `${url}&reservation_numbers=${encodeURIComponent(reservationNumbers)}` : url;
         window.open(fullUrl, '_blank');
     }

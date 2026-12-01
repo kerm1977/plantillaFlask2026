@@ -28,6 +28,7 @@ def api_export_responses(form_id, fmt):
     add_membrete = request.args.get('membrete', 'true').lower() == 'true'
     include_fecha = request.args.get('include_fecha', 'true').lower() == 'true'
     include_ficha_medica = request.args.get('include_ficha_medica', 'true').lower() == 'true'
+    sinac_pasaporte = request.args.get('sinac_pasaporte', 'false').lower() == 'true'
 
     if fmt == 'json':
         rows = []
@@ -156,6 +157,22 @@ def api_export_responses(form_id, fmt):
                 lines.append(f"   - {f.label}: {val}")
             lines.append("")
         return jsonify({'text': '\n'.join(lines)})
+
+    if fmt == 'sinac':
+        # TXT separado por tabulador: nombre primero, luego documento; la cedula sale sin guiones.
+        def limpio(valor):
+            return str(valor or '').replace(chr(9), ' ').replace(chr(13), ' ').replace(chr(10), ' ').strip()
+
+        filas = []
+        for r in responses:
+            cedula = limpio(r.cedula).replace('-', '')
+            columnas = [limpio(r.nombre_completo), cedula]
+            if sinac_pasaporte:
+                columnas.append(limpio(r.pasaporte))
+            filas.append(chr(9).join(columnas))
+        content = chr(10).join(filas) + (chr(10) if filas else '')
+        return Response(content, mimetype='text/plain; charset=utf-8',
+                        headers={'Content-Disposition': f'attachment; filename="{form.name}-SINAC.txt"'})
 
     if fmt == 'txt':
         lines = []
