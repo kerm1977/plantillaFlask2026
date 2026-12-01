@@ -12,7 +12,7 @@ from urllib.parse import quote
 import urllib.error
 import urllib.request
 
-from flask import Response, redirect, request, session
+from flask import Response, redirect, render_template, request, session
 from routes import bp
 
 MATRIZ_ORIGEN = os.environ.get('MATRIZ_ORIGEN', 'http://192.168.100.129:8500').rstrip('/')
@@ -184,8 +184,10 @@ def matriz_proxy(subpath=''):
     # Fuera de las apps publicas, todo el panel/control de La Matriz queda protegido.
     if not _es_super():
         if not session.get('user_id'):
-            mensaje = 'Debe iniciar sesión en latribu.top con una cuenta Superusuario para administrar La Matriz.'
+            mensaje = 'Ingrese con su cuenta Superusuario de La Tribu.'
+            estado = 401
         else:
-            mensaje = 'Su cuenta está activa, pero no tiene rol Superusuario para administrar La Matriz.'
-        return Response(mensaje, status=403, content_type='text/plain; charset=utf-8')
+            mensaje = 'Su cuenta está activa, pero no tiene rol Superusuario. Puede ingresar aquí con una cuenta autorizada.'
+            estado = 403
+        return render_template('matriz_login.html', aviso=mensaje), estado
     return _llamar(MATRIZ_ORIGEN + '/' + quote(subpath, safe='/%'), '/matriz')
