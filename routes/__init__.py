@@ -86,6 +86,7 @@ from routes import (        # noqa: E402, F401
     events_crud,
     events_import,
     events_quick,
+    matriz_proxy,
     publicaciones,
     music,
     rifas_json_backup,
