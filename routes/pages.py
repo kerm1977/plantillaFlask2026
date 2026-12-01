@@ -34,7 +34,10 @@ def _home_context():
 
 @bp.route('/')
 def home():
-    return redirect(url_for('main.caminatas'))
+    # BLINDADO: `/` es el home real y sirve la misma vista de caminatas
+    # sin redirección; `/caminatas` sigue disponible como alias manual.
+    from routes.pages_caminatas import caminatas
+    return caminatas()
 
 
 @bp.route('/inicio')
