@@ -167,7 +167,8 @@
               </div>
               <ul class="list-unstyled mb-0 small">
                 {% for stat in entry.realizadas_stats %}
-                <li class="d-flex align-items-center justify-content-between border-bottom border-secondary border-opacity-10 py-1">
+                <!-- ORDEN BLINDADA: la leyenda abre el acordeon de su provincia sin alterar el diseno. -->
+                <li class="d-flex align-items-center justify-content-between border-bottom border-secondary border-opacity-10 py-1" data-realizada-leyenda="#realizadaProv{{ loop.index }}" role="button" tabindex="0" style="cursor:pointer;" title="Toca para abrir {{ stat.provincia }}">
                   <span class="d-flex align-items-center gap-2"><span class="rounded-circle d-inline-block" style="width:11px;height:11px;background:{{ stat.color }};"></span><span class="fw-bold">{{ stat.provincia }}</span></span>
                   <span>{{ stat.cantidad }}</span>
                 </li>

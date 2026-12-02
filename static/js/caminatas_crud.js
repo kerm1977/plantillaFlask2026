@@ -227,3 +227,20 @@ document.addEventListener('shown.bs.collapse', function realizadoProvinciaCentra
         e.target.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
     }
 });
+
+
+// Abrir una provincia de Caminatas realizadas desde la leyenda del grafico.
+// No usa data-bs-toggle porque la leyenda debe desplegar, no cerrar accidentalmente.
+document.addEventListener('click', function realizadaLeyendaAbre(e) {
+    const origen = e.target.closest('[data-realizada-leyenda]');
+    if (!origen) return;
+    const panel = document.querySelector(origen.dataset.realizadaLeyenda);
+    if (panel && window.bootstrap && window.bootstrap.Collapse) {
+        window.bootstrap.Collapse.getOrCreateInstance(panel, { toggle: false }).show();
+    }
+});
+document.addEventListener('keydown', function realizadaLeyendaTeclado(e) {
+    if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.matches('[data-realizada-leyenda]')) return;
+    e.preventDefault();
+    e.target.click();
+});
