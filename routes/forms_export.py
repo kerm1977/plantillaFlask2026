@@ -159,6 +159,7 @@ def api_export_responses(form_id, fmt):
         return jsonify({'text': '\n'.join(lines)})
 
     if fmt == 'sinac':
+        # ORDEN BLINDADA SINAC: nombre primero, cedula sin guiones despues; pasaporte solo como tercera columna.
         # TXT de ancho fijo: mantiene columnas visualmente ordenadas en Bloc de notas.
         def limpio(valor):
             return str(valor or '').replace(chr(9), ' ').replace(chr(13), ' ').replace(chr(10), ' ').strip()
