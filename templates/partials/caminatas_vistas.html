@@ -21,12 +21,13 @@
       {% set ns.sec2027_open = false %}
       </div>
       {% endif %}
-      <div class="d-flex align-items-center gap-3 my-4" data-bs-toggle="collapse" data-bs-target="#seccionOtras" role="button" style="cursor:pointer;" aria-expanded="false">
+      <div class="d-flex align-items-center gap-3 my-4" data-bs-toggle="collapse" data-bs-target="#seccionOtras" role="button" style="cursor:pointer;" aria-expanded="true">
         <hr class="flex-grow-1 m-0" style="border-top:2px solid #722F37;opacity:1;">
         <span class="fw-bold fs-4" style="color:#722F37;letter-spacing:3px;">Caminatas Realizadas</span>
         <hr class="flex-grow-1 m-0" style="border-top:2px solid #722F37;opacity:1;">
       </div>
-      <div id="seccionOtras" class="collapse">
+      <!-- ORDEN BLINDADA: la seccion abre expandida por defecto; Bootstrap permite colapsarla al tocar el titulo. -->
+      <div id="seccionOtras" class="collapse show">
       <div class="glass-panel rounded-4 mb-3 shadow-sm p-3">
         {% if is_super %}
         <div class="d-flex justify-content-center mb-3">
