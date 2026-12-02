@@ -115,7 +115,7 @@
       {% set _otras = entry.group_label == 'Caminatas Realizadas' %}
       {% set _color_sep = '#111111' if _otras else '#722F37' %}
       {% if _otras %}
-      <div class="text-center my-4" data-bs-toggle="collapse" data-bs-target="#portadasOtras" role="button" style="cursor:pointer;" aria-expanded="false">
+      <div class="text-center my-4" data-bs-toggle="collapse" data-bs-target="#portadasOtras" role="button" style="cursor:pointer;" aria-expanded="true">
         <hr class="m-0 mb-3" style="border:0;height:2px;background:linear-gradient(90deg,transparent,#555,transparent);opacity:1;">
         <span class="fw-bold fs-4 text-uppercase" style="color:#111;letter-spacing:3px;">{{ _mes }}</span>
       </div>
@@ -127,7 +127,7 @@
         <hr class="flex-grow-1 m-0" style="border-top:2px solid {{ _color_sep }};opacity:1;">
       </div>
       {% endif %}
-      {% if _otras %}<div id="portadasOtras" class="collapse">{% endif %}
+      {% if _otras %}<div id="portadasOtras" class="collapse show"><!-- ORDEN BLINDADA: visible al abrir; se colapsa solo al tocar el titulo. -->{% endif %}
       {% if _otras and is_super %}
       <div class="d-flex justify-content-center mb-3">
         <label for="importCaminatasRealizadasPortadas" class="btn btn-outline-danger rounded-pill fw-bold px-4" style="cursor:pointer;">
