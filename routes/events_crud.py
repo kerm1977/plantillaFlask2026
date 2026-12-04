@@ -11,6 +11,15 @@ from db import db
 from werkzeug.utils import secure_filename
 from routes import bp, allowed_file, ALLOWED_IMAGE_EXTENSIONS
 
+
+def _cantidad_realizada_form(valor, defecto=1):
+    # Cantidad positiva y acotada: evita textos o números imposibles en SQLite.
+    try:
+        cantidad = int(str(valor).strip())
+    except (TypeError, ValueError):
+        return defecto
+    return min(max(cantidad, 1), 999)
+
 @bp.route('/api/create_event', methods=['POST'])
 def create_event():
     if 'user_id' not in session or session.get('role') != 'Superusuario':
@@ -84,7 +93,8 @@ def create_event():
             provincia=request.form.get('provincia'),
             visitado='Visitados' if es_realizada else (lambda e, a: a if e == 'Año' else e)(request.form.get('visitado', 'Pendiente'), request.form.get('anio', '2027')),
             enlace_extra=request.form.get('enlaceExtra'),
-            puntos=int(request.form.get('puntos', 0) or 0)
+            puntos=int(request.form.get('puntos', 0) or 0),
+            cantidad_realizada=_cantidad_realizada_form(request.form.get('cantidadRealizada'))
         )
         # Si llegó una fecha con estado Pendiente, pasa a Programados
         # (misma regla que el selector rápido de fecha de la lista).
@@ -123,6 +133,7 @@ def update_event(event_id):
         nombre_form = (request.form.get('nombreLugar', evento.nombre_lugar) or '').strip()
         evento.nombre_lugar = nombre_form.upper() if es_realizada else nombre_form
         evento.dificultad = request.form.get('dificultad', evento.dificultad)
+        evento.cantidad_realizada = _cantidad_realizada_form(request.form.get('cantidadRealizada'), evento.cantidad_realizada or 1)
         evento.tipo_terreno = request.form.get('tipoTerreno', evento.tipo_terreno)
         evento.tipo_caminata = request.form.get('tipoCaminata', evento.tipo_caminata)
         evento.actividad = request.form.get('actividad', evento.actividad)

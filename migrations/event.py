@@ -186,3 +186,18 @@ def _migrate_event_precio_buseta():
     except Exception as e:
         print(f"[Migration] Error en _migrate_event_precio_buseta: {e}")
 
+
+
+def _migrate_event_cantidad_realizada():
+    """Agrega columna cantidad_realizada a tabla event si no existe."""
+    try:
+        conn = db.engine.raw_connection()
+        cursor = conn.cursor()
+        cursor.execute("PRAGMA table_info(event)")
+        columns = [col[1] for col in cursor.fetchall()]
+        if 'cantidad_realizada' not in columns:
+            cursor.execute("ALTER TABLE event ADD COLUMN cantidad_realizada INTEGER DEFAULT 1")
+            conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"[Migration] Error en _migrate_event_cantidad_realizada: {e}")

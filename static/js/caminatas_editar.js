@@ -27,6 +27,7 @@ async function editarEvento(id) {
         toggleCotizacionFields(document.getElementById('visitado').value);
 
         document.getElementById('dificultad').value = e.dificultad || 'Paseo';
+        document.getElementById('cantidadRealizada').value = e.cantidad_realizada || 1;
         document.getElementById('tipoTerreno').value = e.tipo_terreno || 'Lastre';
         document.getElementById('tipoCaminata').value = e.tipo_caminata || 'Circular';
         document.getElementById('actividad').value = e.actividad || 'Caminata';

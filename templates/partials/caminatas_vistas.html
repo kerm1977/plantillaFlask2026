@@ -193,6 +193,7 @@
                     {% set _color_dif = '#d63384' if 'dificil' in _dif or 'difícil' in _dif or 'avanzado' in _dif or 'técnico' in _dif or 'tecnico' in _dif else ('#c99200' if 'intermedio' in _dif else ('#198754' if 'paseo' in _dif or 'básico' in _dif or 'basico' in _dif or 'fácil' in _dif or 'facil' in _dif else '#6c757d')) %}
                     <div class="fw-bold text-dark" style="font-size:{% if _largo > 38 %}0.72rem{% elif _largo > 25 %}0.82rem{% else %}0.92rem{% endif %};line-height:1.15;overflow-wrap:anywhere;">{{ loop.index }}. {{ ev.nombre_lugar }}</div>
                     <div class="small fw-bold" style="color:{{ _color_dif }};">{{ ev.dificultad or 'Dificultad sin definir' }}</div>
+                    <div class="small text-muted fw-semibold">Cantidad de veces realizada: {{ ev.cantidad_realizada or 1 }}</div>
                   </a>
                   {% if is_super %}
                   <div class="d-flex flex-column flex-sm-row gap-1 flex-shrink-0">

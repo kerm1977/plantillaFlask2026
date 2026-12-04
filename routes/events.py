@@ -97,7 +97,8 @@ def get_event(event_id):
         'enlace_extra': e.enlace_extra,
         'puntos': e.puntos or 0,
         'is_sold_out': e.is_sold_out,
-        'zona_alto_riesgo': e.zona_alto_riesgo
+        'zona_alto_riesgo': e.zona_alto_riesgo,
+        'cantidad_realizada': e.cantidad_realizada or 1
     })
 
 

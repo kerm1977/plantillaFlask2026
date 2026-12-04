@@ -73,6 +73,8 @@ class Event(db.Model):
     organicmaps_url = db.Column(db.String(500))
     enlace_extra = db.Column(db.String(1000))
     puntos = db.Column(db.Integer, default=0)
+    # BLINDADO: cantidad de veces realizada; solo se muestra en Caminatas realizadas.
+    cantidad_realizada = db.Column(db.Integer, default=1)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class EventDateChange(db.Model):

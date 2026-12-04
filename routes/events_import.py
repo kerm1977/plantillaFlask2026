@@ -3,6 +3,7 @@
 #   Importación del histórico de Caminatas Realizadas.
 # ==============================================================
 import json
+import re
 from html import escape
 from flask import request, jsonify, session
 from models import Event
@@ -23,6 +24,16 @@ def _dificultad_desde_actividad(actividad):
     if 'dificil' in actividad or 'difícil' in actividad:
         return 'Dificil'
     return 'Paseo'
+
+
+def _cantidad_desde_historico(valor):
+    # Acepta números directos o textos históricos como "2 grupos".
+    if valor in (None, ''):
+        return 1
+    coincidencia = re.search(r'\d+', str(valor))
+    if not coincidencia:
+        return 1
+    return min(max(int(coincidencia.group(0)), 1), 999)
 
 
 def _numero(valor):
@@ -105,6 +116,7 @@ def import_caminatas_realizadas():
                 visitado='Visitados',
                 texto_referencia=_detalle_historico(row),
                 puntos=0,
+                cantidad_realizada=_cantidad_desde_historico(row.get('cantidad') or row.get('grupos')),
             )
             db.session.add(evento)
             existentes.add(key)
@@ -131,11 +143,20 @@ def update_realizada_inline(event_id):
         'dificultad': 50,
         'tipo_terreno': 100,
     }
-    if campo not in permitidos or not valor:
-        return jsonify({'error': 'Campo o valor inválido'}), 400
-    if campo == 'nombre_lugar':
-        valor = valor.upper()  # Regla permanente: realizadas siempre en mayúsculas.
-    setattr(evento, campo, valor[:permitidos[campo]])
+    if campo == 'cantidad_realizada':
+        try:
+            cantidad = int(valor)
+        except (TypeError, ValueError):
+            return jsonify({'error': 'Cantidad inválida'}), 400
+        if not 1 <= cantidad <= 999:
+            return jsonify({'error': 'Cantidad fuera de rango'}), 400
+        evento.cantidad_realizada = cantidad
+    else:
+        if campo not in permitidos or not valor:
+            return jsonify({'error': 'Campo o valor inválido'}), 400
+        if campo == 'nombre_lugar':
+            valor = valor.upper()  # Regla permanente: realizadas siempre en mayúsculas.
+        setattr(evento, campo, valor[:permitidos[campo]])
     # Las internacionales conservan su actividad para no perder su clasificación.
     if _norm(evento.actividad) != 'internacional':
         evento.actividad = 'Caminatas realizadas'

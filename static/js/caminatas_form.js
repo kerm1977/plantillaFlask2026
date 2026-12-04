@@ -32,6 +32,7 @@ function validarEventoForm() {
 
     chk('nombreLugar', 'Nombre del lugar', el => el.value.trim() !== '');
     chk('capacidad', 'Capacidad', el => el.value !== '');
+    if (esRealizada) chk('cantidadRealizada', 'Cantidad', el => parseInt(el.value, 10) >= 1);
 
     if (!esRealizada && visitado === 'Programados') {
         if (document.getElementById('actividad').value === 'Internacional') {
@@ -90,6 +91,7 @@ function abrirCrear() {
     document.getElementById('precio').value = '0';
     document.getElementById('reserva').value = '0';
     document.getElementById('kilometros').value = '';
+    document.getElementById('cantidadRealizada').value = '1';
     document.getElementById('anio').value = '2027';
     // Fecha por defecto: mes/año actuales de Costa Rica; el año no admite pasados
     const _hc = mfHoyCR();
@@ -194,12 +196,14 @@ function toggleActividad() {
     };
 
     document.querySelectorAll('.realizadas-ocultar').forEach(el => setOcultoRealizadas(el, esRealizada));
-    const permitidos = esInternacional
-        ? ['nombreLugar', 'provincia', 'dificultad', 'actividad']
+    const permitidos = esRealizada
+        ? ['nombreLugar', 'provincia', 'dificultad', 'actividad', 'cantidadRealizada']
         : ['nombreLugar', 'provincia', 'dificultad', 'actividad'];
     document.querySelectorAll('#accInfoCaminata .accordion-body > .row > div').forEach(col => {
         const esPermitido = permitidos.some(id => col.querySelector('#' + id));
-        setOcultoRealizadas(col, (esRealizada || esInternacional) && !esPermitido);
+        // Cantidad es exclusiva de Caminatas realizadas; las demás actividades conservan todos sus campos.
+        const ocultar = (esRealizada || esInternacional) ? !esPermitido : !!col.querySelector('#cantidadRealizada');
+        setOcultoRealizadas(col, ocultar);
     });
     document.querySelectorAll('#infoCaminataAccordion > .accordion-item').forEach((item, index) => {
         setOcultoRealizadas(item, esRealizada && index !== 0);
