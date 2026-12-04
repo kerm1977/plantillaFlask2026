@@ -75,6 +75,12 @@ def caminatas():
             total = len(items)
             # Historial acumulado: suma repeticiones reales, no solo lugares únicos.
             entry['realizadas_total_veces'] = sum((ev.cantidad_realizada or 1) for ev in items)
+            # ORDEN BLINDADA: el 15/10/2023 fue domingo; se cuenta ese primer domingo
+            # y el total sube automaticamente cada domingo siguiente.
+            inicio_tribu = datetime(2023, 10, 15).date()
+            hoy_tribu = datetime.now().date()
+            dias_tribu = (hoy_tribu - inicio_tribu).days
+            entry['domingos_tribu'] = (dias_tribu // 7) + 1 if dias_tribu >= 0 else 0
             stats = []
             acumulado = 0.0
 

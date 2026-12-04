@@ -193,6 +193,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const newUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
         window.history.replaceState({}, '', newUrl);
     }
+
+    // BLINDADO: contador vivo de domingos desde la primera caminata de la Tribu.
+    // Se calcula en el navegador para que tambien sea correcto si una pagina quedo en cache.
+    function actualizarDomingosTribu() {
+        const destino = document.getElementById('domingosTribu');
+        if (!destino) return;
+        const inicio = new Date(2023, 9, 15);
+        const hoy = new Date();
+        const inicioDia = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate());
+        const hoyDia = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+        const dias = Math.floor((hoyDia - inicioDia) / 86400000);
+        destino.textContent = dias >= 0 ? String(Math.floor(dias / 7) + 1) : '0';
+    }
+    actualizarDomingosTribu();
+    setInterval(actualizarDomingosTribu, 3600000);
 });
 
 // BLINDADO: validación visible del formulario de evento.
