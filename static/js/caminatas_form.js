@@ -32,7 +32,7 @@ function validarEventoForm() {
 
     chk('nombreLugar', 'Nombre del lugar', el => el.value.trim() !== '');
     chk('capacidad', 'Capacidad', el => el.value !== '');
-    if (esRealizada) chk('cantidadRealizada', 'Cantidad', el => parseInt(el.value, 10) >= 1);
+    if (esRealizada) chk('cantidadRealizada', 'Cantidad', el => parseInt(el.value, 10) >= 1 && parseInt(el.value, 10) <= 15);
 
     if (!esRealizada && visitado === 'Programados') {
         if (document.getElementById('actividad').value === 'Internacional') {

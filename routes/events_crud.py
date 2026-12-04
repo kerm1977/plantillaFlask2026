@@ -18,7 +18,7 @@ def _cantidad_realizada_form(valor, defecto=1):
         cantidad = int(str(valor).strip())
     except (TypeError, ValueError):
         return defecto
-    return min(max(cantidad, 1), 999)
+    return min(max(cantidad, 1), 15)
 
 @bp.route('/api/create_event', methods=['POST'])
 def create_event():

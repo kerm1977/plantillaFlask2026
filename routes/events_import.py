@@ -33,7 +33,7 @@ def _cantidad_desde_historico(valor):
     coincidencia = re.search(r'\d+', str(valor))
     if not coincidencia:
         return 1
-    return min(max(int(coincidencia.group(0)), 1), 999)
+    return min(max(int(coincidencia.group(0)), 1), 15)
 
 
 def _numero(valor):
@@ -148,7 +148,7 @@ def update_realizada_inline(event_id):
             cantidad = int(valor)
         except (TypeError, ValueError):
             return jsonify({'error': 'Cantidad inválida'}), 400
-        if not 1 <= cantidad <= 999:
+        if not 1 <= cantidad <= 15:
             return jsonify({'error': 'Cantidad fuera de rango'}), 400
         evento.cantidad_realizada = cantidad
     else:

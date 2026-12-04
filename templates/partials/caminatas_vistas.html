@@ -209,6 +209,15 @@
           </div>
         {% endfor %}
         </div>
+        {% if entry.realizadas_total_veces %}
+        <!-- BLINDADO: este historial suma repeticiones; el pastel sigue contando lugares/registros por provincia. -->
+        <div class="glass-panel rounded-4 shadow-sm p-3 p-md-4 mb-4 text-center">
+          <div class="fw-bold text-muted small text-uppercase" style="letter-spacing:1px;">Historial de caminatas de La Tribu de los Libres</div>
+          <div class="fw-bold text-dark" style="font-size:2rem;line-height:1.1;">{{ entry.realizadas_total_veces }}</div>
+          <div class="fw-bold text-dark small">caminatas realizadas por La Tribu de los Libres</div>
+          <p class="small text-muted mb-0 mt-2">Este total suma las repeticiones: hay caminatas que se han realizado varias veces, como El Camino de Costa Rica, Parques Nacionales y otras rutas repetidas por la Tribu.</p>
+        </div>
+        {% endif %}
       {% else %}
       <div class="row row-cols-3 row-cols-sm-4 row-cols-md-5 g-2 mb-4">
         {% for ev in entry.walks %}

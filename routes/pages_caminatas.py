@@ -61,7 +61,7 @@ def caminatas():
 
     for idx, (key, items) in enumerate(groupby(eventos_sorted, key=mes_key)):
         items = list(items)
-        entry = {'type': 'provincia', 'order': idx, 'group_label': mes_label(key), 'walks': items, 'walks_2027': [], 'realizadas_grupos': []}
+        entry = {'type': 'provincia', 'order': idx, 'group_label': mes_label(key), 'walks': items, 'walks_2027': [], 'realizadas_grupos': [], 'realizadas_total_veces': 0}
         if key == '9999-99':
             items = [ev for ev in items if es_caminata_realizada(ev)]
             items = sorted(items, key=lambda ev: (provincia_realizada(ev), ev.nombre_lugar or ''))
@@ -73,6 +73,8 @@ def caminatas():
             # Paleta compartida: cada porción del pastel usa el mismo color que su tarjeta.
             colores = ['#555555', '#8a6d4f', '#2e7d32', '#c99200', '#7b1f2c', '#3f6f9f', '#6f42c1', '#a0522d']
             total = len(items)
+            # Historial acumulado: suma repeticiones reales, no solo lugares únicos.
+            entry['realizadas_total_veces'] = sum((ev.cantidad_realizada or 1) for ev in items)
             stats = []
             acumulado = 0.0
 
@@ -116,7 +118,7 @@ def caminatas():
         timeline.append(entry)
 
     if not any(entry.get('group_label') == por_definir for entry in timeline):
-        timeline.append({'type': 'provincia', 'order': 9999, 'group_label': por_definir, 'walks': [], 'walks_2027': [], 'realizadas_grupos': []})
+        timeline.append({'type': 'provincia', 'order': 9999, 'group_label': por_definir, 'walks': [], 'walks_2027': [], 'realizadas_grupos': [], 'realizadas_total_veces': 0})
 
     from models import SiteContent
     _otras_row = SiteContent.query.filter_by(key='otras_caminatas_visible').first()

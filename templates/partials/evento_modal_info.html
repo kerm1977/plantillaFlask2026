@@ -59,7 +59,9 @@
 
                           <div class="col-12 col-md-6 no-cotizacion">
                             <label class="form-label fw-bold text-muted small mb-1">Cantidad</label>
-                            <input type="number" id="cantidadRealizada" name="cantidadRealizada" min="1" max="999" value="1" class="form-control glass-input rounded-3">
+                            <select id="cantidadRealizada" name="cantidadRealizada" class="form-select glass-input rounded-3">
+                              {% for n in range(1, 16) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+                            </select>
                           </div>
 
                           <div class="col-12 col-md-6 no-cotizacion">
