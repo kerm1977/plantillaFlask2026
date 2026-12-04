@@ -144,7 +144,7 @@
           <div class="row align-items-center g-3">
             <div class="col-12 col-md-5 text-center">
               <div class="mx-auto" style="width:240px;max-width:86vw;">
-                <svg viewBox="0 0 240 240" class="d-block w-100 h-auto" role="img" aria-label="Distribución de lugares visitados por provincia">
+                <svg viewBox="0 0 240 240" class="d-block w-100 h-auto" style="overflow:visible;" role="img" aria-label="Distribución de lugares visitados por provincia">
                   {% for stat in entry.realizadas_stats %}
                     {% if stat.path %}
                     <path d="{{ stat.path }}" fill="{{ stat.color }}" stroke="#f5f2eb" stroke-width="1.5"></path>
@@ -215,7 +215,7 @@
           <div class="fw-bold text-muted small text-uppercase" style="letter-spacing:1px;">Historial de caminatas de La Tribu de los Libres</div>
           <div class="fw-bold text-dark" style="font-size:2rem;line-height:1.1;">{{ entry.realizadas_total_veces }}</div>
           <div class="fw-bold text-dark small">caminatas realizadas por La Tribu de los Libres</div>
-          <p class="small text-muted mb-0 mt-2">Este total suma las repeticiones: hay caminatas que se han realizado varias veces, como El Camino de Costa Rica, Parques Nacionales y otras rutas repetidas por la Tribu. Desde nuestra primera caminata, el domingo 15 de octubre de 2023, han pasado <strong class="text-dark"><span id="domingosTribu">{{ entry.domingos_tribu }}</span> domingos</strong>; este contador aumenta automáticamente cada domingo.</p>
+          <p class="small text-muted mb-0 mt-2">Este total suma las repeticiones: hay caminatas que se han realizado varias veces, como El Camino de Costa Rica, Parques Nacionales y otras rutas repetidas por la Tribu. Desde nuestra primera caminata, el domingo 15 de octubre de 2023, han pasado <strong class="text-dark"><span id="domingosTribu">{{ entry.domingos_tribu }}</span> domingos</strong>.</p>
         </div>
         {% endif %}
       {% else %}
