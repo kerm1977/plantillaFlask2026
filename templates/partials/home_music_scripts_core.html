@@ -63,15 +63,15 @@ function mpRenderList() {
         const isActive = i === MP.currentIndex;
         // BLINDADO: cada cancion es su propio div con blur para que el patron
         // tribal del fondo no se confunda con las letras.
-        const bg = isActive ? 'rgba(44,81,67,0.16)' : 'rgba(255,255,255,0.5)';
+        const bg = isActive ? 'rgba(44,81,67,0.20)' : 'rgba(222,211,186,0.55)';
         const nameColor = isActive ? '#8f7229' : '#3a372f';
         const iconClass = isActive && MP.isPlaying ? 'bi-soundwave text-orange' : 'bi-music-note';
         const lp = IS_MUSIC_SUPER
             ? `onpointerdown="mpLPStart(event,${i})" onpointerup="mpLPCancel()" onpointerleave="mpLPCancel()" onpointercancel="mpLPCancel()" oncontextmenu="event.preventDefault()"`
             : '';
         return `<div class="d-flex align-items-center gap-2 px-2 py-2 rounded-3 mb-2 song-row shadow-sm" ${lp}
-                     style="cursor:pointer; background:${bg}; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid ${isActive ? 'rgba(44,81,67,0.45)' : 'rgba(255,255,255,0.65)'}; transition:all .15s; user-select:none; -webkit-user-select:none;"
-                     onmouseenter="this.style.background='rgba(255,255,255,0.75)'"
+                     style="cursor:pointer; background:${bg}; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid ${isActive ? 'rgba(44,81,67,0.45)' : 'rgba(190,175,145,0.55)'}; transition:all .15s; user-select:none; -webkit-user-select:none;"
+                     onmouseenter="this.style.background='rgba(232,223,200,0.8)'"
                      onmouseleave="this.style.background='${bg}'"
                      onclick="mpRowClick(${i})">
             <span class="text-muted" style="font-size:0.7rem; min-width:22px; text-align:right;">${i + 1}</span>

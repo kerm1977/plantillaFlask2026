@@ -706,10 +706,12 @@ a:hover, a:focus { color: var(--elegante-verde); }
 
 /* Boton volver y boton PWA en verde bosque */
 .btn-global-back {
-    background: rgba(44, 81, 67, 0.85) !important;
-    box-shadow: 0 4px 15px rgba(28, 43, 37, 0.4) !important;
+    background: rgba(69, 52, 35, 0.92) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 15px rgba(69, 52, 35, 0.4) !important;
 }
-.btn-global-back:hover { background: rgba(29, 50, 41, 1) !important; }
+.btn-global-back i, .btn-global-back svg { color: #fff !important; }
+.btn-global-back:hover { background: rgba(69, 52, 35, 1) !important; color: #fff !important; }
 .btn-global-add { box-shadow: 0 4px 15px rgba(28, 43, 37, 0.4) !important; }
 .btn-pwa { background-color: var(--elegante-verde) !important; }
 
