@@ -199,8 +199,11 @@ function mpNext() {
 
 function mpStop() {
     MP.audio.pause();
-    MP.audio.currentTime = 0;
     MP.isPlaying = false;
+    // BLINDADO: currentIndex se resetea antes de currentTime para que el evento
+    // timeupdate posterior no vuelva a guardar el estado despues de limpiarlo.
+    MP.currentIndex = -1;
+    MP.audio.currentTime = 0;
     mpUpdateUI();
     mpHideMiniPlayer();
     mpLimpiarEstado();
