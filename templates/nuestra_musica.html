@@ -6,19 +6,90 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="container py-5 text-center">
-  <h1 class="fw-bold text-dark mb-4"><i class="bi bi-music-note-beamed text-orange me-3"></i>Nuestra Música</h1>
-  <p class="text-muted">Disfruta las canciones de La Tribu.</p>
-  <button class="btn btn-orange rounded-pill px-4 fw-bold shadow-sm" onclick="openMusicPlayer()">
-    <i class="bi bi-play-circle-fill me-2"></i>Abrir reproductor
-  </button>
-</div>
+<!-- ORDEN BLINDADA: reproductor en pagina completa con apariencia clara elegante.
+     Cada bloque usa tarjetas blur para que el patron tribal del fondo no se
+     confunda con las letras. El mini reproductor queda intacto. -->
+<style>
+  .mp-glass {
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 8px 28px rgba(60, 50, 30, 0.10);
+  }
+</style>
+<section class="container py-4" style="max-width:640px;">
+  <h1 class="fw-bold text-dark text-center mb-2"><i class="bi bi-music-note-beamed text-orange me-2"></i>Nuestra Música</h1>
+  <p class="text-muted text-center mb-4">Disfrutá las canciones de La Tribu.</p>
+
+  <!-- REPRODUCTOR ACTUAL -->
+  <div class="mp-glass rounded-4 p-4 mb-4" id="mpPlayerCard">
+    <div class="text-center mb-3">
+      <div id="mpCurrentName" class="fw-bold" style="color:#2c2a26; font-size:1.05rem; min-height:1.4rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+        — Sin canción —
+      </div>
+      <div id="mpIndexInfo" class="text-muted" style="font-size:0.78rem;"></div>
+    </div>
+
+    <div class="mb-2">
+      <input type="range" id="mpProgress" min="0" max="100" value="0"
+             class="form-range w-100" style="accent-color:#2c5143; height:4px;"
+             oninput="seekTo(this.value)">
+      <div class="d-flex justify-content-between" style="font-size:0.75rem; color:#6b6557; margin-top:-2px;">
+        <span id="mpCurrentTime">0:00</span>
+        <span id="mpDuration">0:00</span>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-center gap-3 mt-2">
+      <button class="btn p-0" style="font-size:1.7rem; color:#4a463d;" onclick="mpPrev()" title="Anterior">
+        <i class="bi bi-skip-start-fill"></i>
+      </button>
+      <button id="mpPlayBtn" class="btn p-0" style="font-size:2.6rem; color:#2c5143;" onclick="mpTogglePlay()" title="Play/Pausa">
+        <i class="bi bi-play-circle-fill"></i>
+      </button>
+      <button class="btn p-0" style="font-size:1.7rem; color:#4a463d;" onclick="mpNext()" title="Siguiente">
+        <i class="bi bi-skip-end-fill"></i>
+      </button>
+      <button class="btn p-0 text-danger" style="font-size:1.5rem;" onclick="mpStop()" title="Detener">
+        <i class="bi bi-stop-fill"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- LISTA DE CANCIONES: cada fila es su propio div blur -->
+  <div id="mpSongList" class="mb-4">
+    <div class="mp-glass rounded-3 text-muted text-center py-3 small">Cargando canciones...</div>
+  </div>
+
+  {% if session.get('role') == 'Superusuario' %}
+  <!-- SUBIR CANCIONES (solo superusuarios) -->
+  <div class="mp-glass rounded-4 p-3 mb-4">
+    <div id="mpUploadStatus" class="d-none mb-2">
+      <div class="progress" style="height:6px;border-radius:4px;">
+        <div id="mpUploadBar" class="progress-bar" style="width:0%;transition:width .3s;background-color:#2c5143;"></div>
+      </div>
+      <small id="mpUploadMsg" class="text-muted d-block mt-1 text-center"></small>
+    </div>
+    <label for="mpUploadInput"
+           class="btn btn-sm rounded-pill w-100 fw-bold d-flex align-items-center justify-content-center gap-2"
+           style="background:rgba(44,81,67,0.10);border:1px dashed rgba(44,81,67,0.55);color:#2c5143;cursor:pointer;">
+      <i class="bi bi-plus-circle-fill"></i>Agregar Canciones
+    </label>
+    <input type="file" id="mpUploadInput" accept="audio/*" multiple class="d-none"
+           onchange="mpUploadFiles(this.files)">
+    <small class="text-muted d-block text-center mt-1" style="font-size:0.72rem;">
+      MP3, OGG, WAV, FLAC, M4A, AAC
+    </small>
+  </div>
+  {% endif %}
+</section>
 
 {% include 'partials/home_music_player.html' %}
 {% include 'partials/home_music_scripts.html' %}
 
 <script>
-  document.addEventListener('DOMContentLoaded', openMusicPlayer);
+  document.addEventListener('DOMContentLoaded', function() { mpLoadSongs(); });
 </script>
 {% endblock %}
 

@@ -35,10 +35,16 @@ function fmtTime(s) {
     return `${m}:${sec.toString().padStart(2, '0')}`;
 }
 
+// ORDEN BLINDADA: el reproductor ahora es la pagina completa /nuestra-musica.
+// Si estamos en ella, se desplaza al reproductor; si no, navega a la pagina.
 async function openMusicPlayer() {
-    const modal = new bootstrap.Modal(document.getElementById('musicPlayerModal'));
-    modal.show();
-    if (!MP.songs.length) await mpLoadSongs();
+    const card = document.getElementById('mpPlayerCard');
+    if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!MP.songs.length) await mpLoadSongs();
+    } else {
+        window.location.href = '/nuestra-musica';
+    }
 }
 
 async function mpLoadSongs() {
@@ -50,34 +56,36 @@ async function mpLoadSongs() {
 function mpRenderList() {
     const container = document.getElementById('mpSongList');
     if (!MP.songs.length) {
-        container.innerHTML = '<p class="text-secondary text-center py-3 small">No hay canciones en la carpeta</p>';
+        container.innerHTML = '<p class="mp-glass text-muted text-center py-3 small rounded-3" style="background:rgba(255,255,255,0.5);backdrop-filter:blur(10px);">No hay canciones en la carpeta</p>';
         return;
     }
     container.innerHTML = MP.songs.map((s, i) => {
         const isActive = i === MP.currentIndex;
-        const bg = isActive ? 'rgba(255,140,0,0.18)' : 'transparent';
-        const nameColor = isActive ? '#ff8c00' : '#ddd';
+        // BLINDADO: cada cancion es su propio div con blur para que el patron
+        // tribal del fondo no se confunda con las letras.
+        const bg = isActive ? 'rgba(44,81,67,0.16)' : 'rgba(255,255,255,0.5)';
+        const nameColor = isActive ? '#8f7229' : '#3a372f';
         const iconClass = isActive && MP.isPlaying ? 'bi-soundwave text-orange' : 'bi-music-note';
         const lp = IS_MUSIC_SUPER
             ? `onpointerdown="mpLPStart(event,${i})" onpointerup="mpLPCancel()" onpointerleave="mpLPCancel()" onpointercancel="mpLPCancel()" oncontextmenu="event.preventDefault()"`
             : '';
-        return `<div class="d-flex align-items-center gap-2 px-2 py-2 rounded-3 mb-1 song-row" ${lp}
-                     style="cursor:pointer; background:${bg}; border:1px solid ${isActive ? 'rgba(255,140,0,0.3)' : 'transparent'}; transition:all .15s; user-select:none; -webkit-user-select:none;"
-                     onmouseenter="this.style.background='rgba(255,255,255,0.07)'"
+        return `<div class="d-flex align-items-center gap-2 px-2 py-2 rounded-3 mb-2 song-row shadow-sm" ${lp}
+                     style="cursor:pointer; background:${bg}; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid ${isActive ? 'rgba(44,81,67,0.45)' : 'rgba(255,255,255,0.65)'}; transition:all .15s; user-select:none; -webkit-user-select:none;"
+                     onmouseenter="this.style.background='rgba(255,255,255,0.75)'"
                      onmouseleave="this.style.background='${bg}'"
                      onclick="mpRowClick(${i})">
-            <span class="text-secondary" style="font-size:0.7rem; min-width:22px; text-align:right;">${i + 1}</span>
+            <span class="text-muted" style="font-size:0.7rem; min-width:22px; text-align:right;">${i + 1}</span>
             <i class="bi ${iconClass}" style="font-size:0.85rem; min-width:16px;"></i>
             <span id="mpName-${i}" class="flex-grow-1 fw-${isActive ? 'bold' : 'normal'}"
                   style="font-size:0.85rem; color:${nameColor}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
                   title="${s.display_name}">${s.display_name}</span>
             <a href="${s.url}" download="${s.display_name}.mp3"
-               class="btn p-0 px-1" style="color:#56b4e9; font-size:0.78rem;" title="Descargar"
+               class="btn p-0 px-1" style="color:#2f6f8f; font-size:0.78rem;" title="Descargar"
                onclick="event.stopPropagation()">
                 <i class="bi bi-download"></i>
             </a>
             ${IS_MUSIC_SUPER ? `
-            <button class="btn p-0 px-1" style="color:#888; font-size:0.78rem;" title="Renombrar"
+            <button class="btn p-0 px-1" style="color:#6b6557; font-size:0.78rem;" title="Renombrar"
                     onclick="event.stopPropagation(); mpStartRename(${i})">
                 <i class="bi bi-pencil-fill"></i>
             </button>
