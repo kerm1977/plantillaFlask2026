@@ -118,6 +118,11 @@
 {% include 'partials/footer_share_modal.html' %}
 <script src="{{ url_for('static', filename='js/footer_share.js') }}"></script>
 
+<!-- BLINDADO: reproductor de musica global. El mini reproductor vive en todas
+     las paginas (menos Nuestra Musica) y sobrevive la navegacion en pausa. -->
+{% include 'partials/home_music_player.html' %}
+{% include 'partials/home_music_scripts.html' %}
+
 <!-- BLINDADO: escáner QR de caminatas (solo superusuario) -->
 {% if session.get('role') == 'Superusuario' %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/scan.css') }}">

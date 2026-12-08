@@ -21,10 +21,13 @@ MP.audio.addEventListener('timeupdate', () => {
     const pct = (MP.audio.currentTime / MP.audio.duration) * 100;
     const prog = document.getElementById('mpProgress');
     if (prog) prog.value = pct;
-    document.getElementById('mpCurrentTime').textContent = fmtTime(MP.audio.currentTime);
+    const cur = document.getElementById('mpCurrentTime');
+    if (cur) cur.textContent = fmtTime(MP.audio.currentTime);
+    mpGuardarEstado();
 });
 MP.audio.addEventListener('loadedmetadata', () => {
-    document.getElementById('mpDuration').textContent = fmtTime(MP.audio.duration);
+    const dur = document.getElementById('mpDuration');
+    if (dur) dur.textContent = fmtTime(MP.audio.duration);
 });
 MP.audio.addEventListener('ended', () => { mpNext(); });
 MP.audio.addEventListener('play', () => { mpUpdatePlayBtns(true); });
@@ -48,6 +51,7 @@ async function openMusicPlayer() {
 }
 
 async function mpLoadSongs() {
+    if (MP.songs.length) { mpRenderList(); return; }
     const res = await fetch('/api/musica');
     MP.songs = await res.json();
     mpRenderList();
@@ -55,6 +59,7 @@ async function mpLoadSongs() {
 
 function mpRenderList() {
     const container = document.getElementById('mpSongList');
+    if (!container) return;
     if (!MP.songs.length) {
         container.innerHTML = '<p class="mp-glass text-muted text-center py-3 small rounded-3" style="background:rgba(255,255,255,0.5);backdrop-filter:blur(10px);">No hay canciones en la carpeta</p>';
         return;
@@ -80,7 +85,7 @@ function mpRenderList() {
                   style="font-size:0.85rem; color:${nameColor}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
                   title="${s.display_name}">${s.display_name}</span>
             <a href="${s.url}" download="${s.display_name}.mp3"
-               class="btn p-0 px-1" style="color:#2f6f8f; font-size:0.78rem;" title="Descargar"
+               class="btn p-0 px-1" style="color:#453423; font-size:0.9rem;" title="Descargar"
                onclick="event.stopPropagation()">
                 <i class="bi bi-download"></i>
             </a>
@@ -198,6 +203,7 @@ function mpStop() {
     MP.isPlaying = false;
     mpUpdateUI();
     mpHideMiniPlayer();
+    mpLimpiarEstado();
 }
 
 function seekTo(val) {
@@ -215,17 +221,66 @@ function mpUpdatePlayBtns(playing) {
 
 function mpUpdateUI() {
     const song = MP.currentIndex >= 0 ? MP.songs[MP.currentIndex] : null;
-    document.getElementById('mpCurrentName').textContent = song ? song.display_name : '— Sin canción —';
-    document.getElementById('mpIndexInfo').textContent = song ? `${MP.currentIndex + 1} / ${MP.songs.length}` : '';
+    const nombre = document.getElementById('mpCurrentName');
+    if (nombre) nombre.textContent = song ? song.display_name : '— Sin canción —';
+    const indice = document.getElementById('mpIndexInfo');
+    if (indice) indice.textContent = song ? `${MP.currentIndex + 1} / ${MP.songs.length}` : '';
     const mini = document.getElementById('miniSongName');
     if (mini) mini.textContent = song ? song.display_name : '';
     mpRenderList();
 }
 
 function mpShowMiniPlayer() {
+    // ORDEN BLINDADA: el mini reproductor NO se muestra dentro de Nuestra Musica;
+    // pertenece a inicio, perfil y el resto de paginas.
+    if (window.location.pathname === '/nuestra-musica') return;
+    if (!MP.songs.length || MP.currentIndex < 0) return;
     const bar = document.getElementById('miniPlayerBar');
     if (bar) { bar.style.display = 'block'; }
 }
+
+// ORDEN BLINDADA: estado persistente del reproductor. Al cambiar de pagina la
+// cancion queda en pausa pero el mini reproductor sigue visible con la cancion
+// lista para continuar; solo la X lo cierra por completo.
+const MP_ESTADO_KEY = 'tribu_mp_state';
+
+function mpGuardarEstado() {
+    if (MP.currentIndex < 0 || !MP.songs.length) return;
+    try {
+        localStorage.setItem(MP_ESTADO_KEY, JSON.stringify({
+            index: MP.currentIndex,
+            time: MP.audio.currentTime || 0
+        }));
+    } catch (e) {}
+}
+
+function mpLimpiarEstado() {
+    try { localStorage.removeItem(MP_ESTADO_KEY); } catch (e) {}
+}
+
+function mpCerrarMini() {
+    mpStop();
+    mpLimpiarEstado();
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    let st = null;
+    try { st = JSON.parse(localStorage.getItem(MP_ESTADO_KEY) || 'null'); } catch (e) {}
+    if (!st || typeof st.index !== 'number') return;
+    if (!MP.songs.length) await mpLoadSongs();
+    const song = MP.songs[st.index];
+    if (!song) { mpLimpiarEstado(); return; }
+    MP.currentIndex = st.index;
+    MP.audio.src = song.url;
+    MP.audio.load();
+    MP.audio.addEventListener('loadedmetadata', function restaurarPos() {
+        MP.audio.removeEventListener('loadedmetadata', restaurarPos);
+        if (st.time && st.time > 0 && st.time < MP.audio.duration) MP.audio.currentTime = st.time;
+    });
+    MP.isPlaying = false;
+    mpUpdateUI();
+    mpShowMiniPlayer();
+});
 
 function mpHideMiniPlayer() {
     const bar = document.getElementById('miniPlayerBar');
