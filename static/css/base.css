@@ -722,6 +722,22 @@ a:hover, a:focus { color: var(--elegante-verde); }
     100% { color: rgba(214, 178, 94, 0.95); }
 }
 
+/* ORDEN BLINDADA: desvanecido progresivo del borde superior (100px).
+   Los elementos pierden opacidad y se difuminan al entrar bajo el borde;
+   queda debajo del navbar para que la barra siga nitida. */
+body::before {
+    content: "" !important;
+    display: block !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    background: linear-gradient(to bottom, var(--elegante-fondo) 0%, rgba(240, 235, 223, 0) 100%);
+    pointer-events: none;
+    z-index: 1019;
+}
+
 /* ORDEN BLINDADA: difuminado progresivo del borde superior (100px).
    Fuerte arriba y desaparece hacia abajo; queda debajo del navbar para
    que la barra siga nitida. Solo efecto visual, no toca estructura. */
