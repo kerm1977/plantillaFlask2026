@@ -639,7 +639,7 @@ body::before {
    bosque con transparencia dentro de patron_tribu.png; no tocar sin permiso. */
 html {
     background-color: var(--elegante-fondo) !important;
-    background-image: url('/static/patron_tribu.png') !important;
+    background-image: url('/static/patron_tribu.png?v=2') !important;
     background-repeat: repeat !important;
     background-size: 560px auto !important;
     background-attachment: fixed !important;
