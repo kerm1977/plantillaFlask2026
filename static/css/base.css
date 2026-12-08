@@ -634,9 +634,18 @@ body::before {
     --elegante-barra: #1c2b25;
 }
 
-/* Fondo general del sitio: tono hueso calido, mas sobrio */
-html, body, .caminatas-page, body.caminatas-page {
-    background: var(--elegante-fondo) !important;
+/* Fondo general del sitio: tono hueso calido con patron tribal apenas perceptible.
+   ORDEN BLINDADA: el patron va en html (detras de todo), los trazos vienen en verde
+   bosque con transparencia dentro de patron_tribu.png; no tocar sin permiso. */
+html {
+    background-color: var(--elegante-fondo) !important;
+    background-image: url('/static/patron_tribu.png') !important;
+    background-repeat: repeat !important;
+    background-size: 560px auto !important;
+    background-attachment: fixed !important;
+}
+body, .caminatas-page, body.caminatas-page {
+    background: transparent !important;
 }
 
 /* Barra de navegacion PC: velo verde oscuro elegante sobre el cintillo tribal */
