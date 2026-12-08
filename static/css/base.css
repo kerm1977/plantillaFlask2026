@@ -618,3 +618,97 @@ body::before {
     margin-left: 0.5rem;
     margin-right: 0.5rem;
 }
+
+/* ============================================================
+   TEMA ELEGANTE — bosque y oro (aprobado por el dueno)
+   ORDEN BLINDADA: este bloque solo cambia COLORES del sitio.
+   No toca layout, posiciones ni estructura. Para ajustar la
+   paleta basta editar las variables de aqui abajo.
+   ============================================================ */
+:root {
+    --elegante-fondo: #f0ebdf;
+    --elegante-verde: #2c5143;
+    --elegante-verde-oscuro: #1d3229;
+    --elegante-oro: #c3a04d;
+    --elegante-bronce: #8f7229;
+    --elegante-barra: #1c2b25;
+}
+
+/* Fondo general del sitio: tono hueso calido, mas sobrio */
+html, body, .caminatas-page, body.caminatas-page {
+    background: var(--elegante-fondo) !important;
+}
+
+/* Barra de navegacion PC: velo verde oscuro elegante sobre el cintillo tribal */
+.custom-navbar {
+    background-image:
+        linear-gradient(rgba(28, 43, 37, 0.55), rgba(28, 43, 37, 0.55)),
+        url('/static/uploads/cintillo_tribu.jpg.jpeg') !important;
+    box-shadow: 0 2px 18px rgba(20, 32, 27, 0.35);
+}
+
+/* Barra inferior movil: velo verde oscuro sobre el cintillo con filete dorado */
+.mobile-bottom-bar {
+    border-top: 2px solid var(--elegante-oro) !important;
+}
+.mobile-bottom-bar::after {
+    background-image:
+        linear-gradient(rgba(28, 43, 37, 0.62), rgba(28, 43, 37, 0.62)),
+        url('/static/uploads/cintillo_tribu.jpg.jpeg') !important;
+    background-color: var(--elegante-barra) !important;
+}
+.mobile-nav-item { color: #e9e2cf !important; }
+.mobile-nav-item:hover, .mobile-nav-item:active { color: var(--elegante-oro) !important; }
+
+/* Reflejo de las barras en dorado suave en vez de naranja */
+.custom-navbar::before,
+.mobile-bottom-bar::before,
+.hero-welcome-text::before {
+    background: linear-gradient(120deg, transparent 30%, rgba(195, 160, 77, 0.10) 45%, rgba(230, 205, 140, 0.16) 50%, rgba(195, 160, 77, 0.10) 55%, transparent 70%) !important;
+    background-size: 250% 100% !important;
+}
+
+/* Acentos principales: bronce en textos, verde bosque en botones */
+.text-orange { color: var(--elegante-bronce) !important; }
+a { color: var(--elegante-bronce); }
+a:hover, a:focus { color: var(--elegante-verde); }
+
+.btn-orange, .btn-primary {
+    background-color: var(--elegante-verde) !important;
+    border-color: var(--elegante-verde) !important;
+    color: #f3eedd !important;
+}
+.btn-orange:hover, .btn-orange:focus,
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--elegante-verde-oscuro) !important;
+    border-color: var(--elegante-verde-oscuro) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 14px rgba(28, 43, 37, 0.35) !important;
+}
+
+.btn-outline-orange {
+    color: var(--elegante-verde) !important;
+    border-color: var(--elegante-verde) !important;
+}
+.btn-outline-orange:hover, .btn-outline-orange:focus {
+    background-color: var(--elegante-verde) !important;
+    color: #f3eedd !important;
+}
+
+/* Boton volver y boton PWA en verde bosque */
+.btn-global-back {
+    background: rgba(44, 81, 67, 0.85) !important;
+    box-shadow: 0 4px 15px rgba(28, 43, 37, 0.4) !important;
+}
+.btn-global-back:hover { background: rgba(29, 50, 41, 1) !important; }
+.btn-global-add { box-shadow: 0 4px 15px rgba(28, 43, 37, 0.4) !important; }
+.btn-pwa { background-color: var(--elegante-verde) !important; }
+
+/* Halo del logo central en tonos dorados (sigue girando igual) */
+@keyframes logo-color-tribu {
+    0% { color: rgba(214, 178, 94, 0.95); }
+    25% { color: rgba(186, 154, 74, 0.95); }
+    50% { color: rgba(148, 180, 124, 0.95); }
+    75% { color: rgba(230, 200, 120, 0.95); }
+    100% { color: rgba(214, 178, 94, 0.95); }
+}
