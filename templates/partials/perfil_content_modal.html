@@ -78,12 +78,12 @@
                     <div class="row g-3 mb-4">
                         <div class="col-md-6 position-relative">
                             <label class="form-label fw-semibold text-secondary">Nueva Contraseña (Opcional)</label>
-                            <input type="password" class="form-control glass-input rounded-3 pe-5" id="editPass">
+                            <input type="password" name="password" class="form-control glass-input rounded-3 pe-5" id="editPass" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true">
                             <i class="bi bi-eye-slash toggle-password position-absolute fs-5" style="right: 15px; top: 36px; cursor: pointer; color: #6c757d;" onclick="togglePasswordVisibility('editPass', this)"></i>
                         </div>
                         <div class="col-md-6 position-relative">
                             <label class="form-label fw-semibold text-secondary">Verificar Contraseña</label>
-                            <input type="password" class="form-control glass-input rounded-3 pe-5" id="editPassVerify">
+                            <input type="password" name="password_verify" class="form-control glass-input rounded-3 pe-5" id="editPassVerify" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true">
                             <i class="bi bi-eye-slash toggle-password position-absolute fs-5" style="right: 15px; top: 36px; cursor: pointer; color: #6c757d;" onclick="togglePasswordVisibility('editPassVerify', this)"></i>
                         </div>
                     </div>

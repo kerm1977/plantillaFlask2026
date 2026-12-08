@@ -148,6 +148,18 @@ def update_profile():
         if request.form.get('institution') and hasattr(user, 'institution'): user.institution = request.form.get('institution')
         if request.form.get('other_info') and hasattr(user, 'other_info'): user.other_info = request.form.get('other_info')
 
+        # ORDEN BLINDADA: la contraseña actual permanece intacta cuando ambos campos
+        # vienen vacíos; solo se reemplaza si la nueva y su verificación coinciden.
+        password = (request.form.get('password') or '').strip()
+        password_verify = (request.form.get('password_verify') or '').strip()
+        if password or password_verify:
+            if password != password_verify:
+                return jsonify({'error': 'Las contraseñas no coinciden'}), 400
+            valid, msg = validate_password_strength(password)
+            if not valid:
+                return jsonify({'error': msg}), 400
+            user.password_hash = hash_password(password)
+
         avatar_file = request.files.get('avatar')
         if avatar_file and avatar_file.filename != '':
             if not allowed_file(avatar_file.filename, ALLOWED_IMAGE_EXTENSIONS):

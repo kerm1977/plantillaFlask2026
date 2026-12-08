@@ -87,6 +87,19 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch(e) { console.error("Error leyendo transformaciones guardadas", e); }
     }
 
+    // BLINDADO: las contraseñas del perfil siempre inician vacías; solo se cambian
+    // si la persona escribe explícitamente una nueva y su verificación coincide.
+    function limpiarPasswordsPerfil() {
+        const passInput = document.getElementById('editPass');
+        const passVerifyInput = document.getElementById('editPassVerify');
+        if (passInput) passInput.value = '';
+        if (passVerifyInput) passVerifyInput.value = '';
+    }
+    limpiarPasswordsPerfil();
+    setTimeout(limpiarPasswordsPerfil, 300);
+    const editProfileModal = document.getElementById('editProfileModal');
+    if (editProfileModal) editProfileModal.addEventListener('shown.bs.modal', limpiarPasswordsPerfil);
+
     const editProfileForm = document.getElementById('editProfileForm');
     if (editProfileForm) {
         editProfileForm.addEventListener('submit', async function(e) {
@@ -98,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
             
             const pass = document.getElementById('editPass').value;
             const passVerify = document.getElementById('editPassVerify').value;
-            if (pass && pass !== passVerify) {
+            if ((pass || passVerify) && pass !== passVerify) {
                 alert("Las contraseñas no coinciden");
                 btnSubmit.disabled = false;
                 btnSubmit.innerHTML = originalText;
@@ -115,7 +128,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     method: 'POST',
                     body: formData
                 });
-                const result = await response.json();
+                const respuestaTexto = await response.text();
+                let result = {};
+                try {
+                    result = JSON.parse(respuestaTexto);
+                } catch (parseError) {
+                    result = { error: 'El servidor no respondió correctamente. Intentá guardar nuevamente.' };
+                }
                 
                 if (response.ok && result.success) {
                     const scale = document.getElementById('editScaleSlider').value;
