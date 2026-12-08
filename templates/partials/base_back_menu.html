@@ -11,7 +11,7 @@
     {% endif %}
     <!-- Botón Volver Atrás Global (OCULTO EN INICIO): intenta un paso atrás en historial, si no hay, usa back_url -->
     <button id="btnBack" class="btn-global-back" onclick="{% if request.path == '/dashboard' %}if (document.getElementById('adminUserDetails') && !document.getElementById('adminUserDetails').classList.contains('d-none')) { document.getElementById('adminUsersList').classList.remove('d-none'); document.getElementById('adminUserDetails').classList.add('d-none'); } else if (window.history.length > 1) { window.history.back(); } else { window.location.href='{{ back_url }}'; }{% elif request.path.startswith('/editar_caminante/') %}window.location.href='{{ back_url }}';{% else %}if (window.history.length > 1) { window.history.back(); } else { window.location.href='{{ back_url }}'; }{% endif %}" title="Volver" style="{% if site.back_button_bg %}background: {{ site.back_button_bg }} !important;{% endif %}">
-        <i class="bi bi-arrow-left fs-4" style="color:#000 !important;"></i>
+        <i class="bi bi-arrow-left fs-4" style="color:#fff !important;"></i>
     </button>
     {% endif %}
 

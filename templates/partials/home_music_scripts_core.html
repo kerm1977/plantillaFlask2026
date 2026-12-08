@@ -65,7 +65,7 @@ function mpRenderList() {
         // tribal del fondo no se confunda con las letras.
         const bg = isActive ? 'rgba(44,81,67,0.20)' : 'rgba(222,211,186,0.55)';
         const nameColor = isActive ? '#8f7229' : '#3a372f';
-        const iconClass = isActive && MP.isPlaying ? 'bi-soundwave text-orange' : 'bi-music-note';
+        const iconClass = isActive && MP.isPlaying ? 'bi-soundwave' : 'bi-music-note';
         const lp = IS_MUSIC_SUPER
             ? `onpointerdown="mpLPStart(event,${i})" onpointerup="mpLPCancel()" onpointerleave="mpLPCancel()" onpointercancel="mpLPCancel()" oncontextmenu="event.preventDefault()"`
             : '';
@@ -75,7 +75,7 @@ function mpRenderList() {
                      onmouseleave="this.style.background='${bg}'"
                      onclick="mpRowClick(${i})">
             <span class="text-muted" style="font-size:0.7rem; min-width:22px; text-align:right;">${i + 1}</span>
-            <i class="bi ${iconClass}" style="font-size:0.85rem; min-width:16px;"></i>
+            <i class="bi ${iconClass}" style="font-size:0.85rem; min-width:16px; color:#26221c !important;"></i>
             <span id="mpName-${i}" class="flex-grow-1 fw-${isActive ? 'bold' : 'normal'}"
                   style="font-size:0.85rem; color:${nameColor}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
                   title="${s.display_name}">${s.display_name}</span>
