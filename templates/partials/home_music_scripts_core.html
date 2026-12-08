@@ -131,17 +131,30 @@ function mpCopySongLink() {
     }
 }
 
+// BLINDADO: doble/triple toque rapido sobre la misma cancion no reinicia la carga;
+// las interrupciones internas (AbortError) no son errores reales y no se alertan.
+let _mpUltimoToqueT = 0, _mpUltimoToqueI = -1;
+
 function mpPlay(index) {
     if (index < 0 || index >= MP.songs.length) return;
+    const ahora = Date.now();
+    if (index === _mpUltimoToqueI && (ahora - _mpUltimoToqueT) < 900) return;
+    _mpUltimoToqueT = ahora;
+    _mpUltimoToqueI = index;
+
     MP.currentIndex = index;
     const song = MP.songs[index];
-    MP.audio.src = song.url;
-    MP.audio.load();
+    const urlAbs = new URL(song.url, window.location.origin).href;
+    if (MP.audio.currentSrc !== urlAbs) {
+        MP.audio.src = song.url;
+        MP.audio.load();
+    }
     MP.audio.play().then(() => {
         MP.isPlaying = true;
         mpUpdateUI();
         mpShowMiniPlayer();
     }).catch(err => {
+        if (err && err.name === 'AbortError') return;
         console.error('Error reproduciendo audio:', err);
         alert('Error al reproducir: ' + err.message);
     });
