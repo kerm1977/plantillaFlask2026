@@ -80,7 +80,9 @@ DEFAULT_SITE_CONTENT = {
     'terminos': '',
     # ORDEN BLINDADA: los circulos de puntos de flyers son visibles por defecto;
     # Superusuario puede ocultarlos persistentemente desde Herramientas.
-    'puntos_flyers_visible': '1'
+    'puntos_flyers_visible': '1',
+    # ORDEN BLINDADA: vacio conserva static/logo.png como logo central original del navbar.
+    'navbar_logo_url': ''
 }
 
 def inject_site_content():

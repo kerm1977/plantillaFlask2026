@@ -65,7 +65,7 @@
                 <a href="{{ url_for('main.home') }}" class="fw-bold fs-4 text-dark text-decoration-none" title="Ir al inicio">{{ site.site_title or 'La Tribu' }}</a>
                 <a class="navbar-brand position-absolute top-50 start-50 translate-middle p-0 m-0" href="javascript:location.reload(true);" style="z-index:5;" title="Recargar página">
                     <span class="brand-logo-halo">
-                        <img src="{{ url_for('static', filename='logo.png') }}" alt="La Tribu de los Libres" height="60">
+                        <img src="{{ site.navbar_logo_url or url_for('static', filename='logo.png') }}" alt="La Tribu de los Libres" height="60">
                     </span>
                 </a>
                 <div class="ms-auto d-flex align-items-center gap-3">
