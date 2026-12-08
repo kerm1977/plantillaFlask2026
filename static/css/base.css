@@ -755,3 +755,18 @@ body::after {
     pointer-events: none;
     z-index: 1020;
 }
+
+/* ORDEN BLINDADA: en movil la zona de desvanecido es mas corta para no tapar
+   el titulo, y el fondo usa un beige algo mas presente (el fixed no aplica en iOS). */
+@media (max-width: 767.98px) {
+    body::before, body::after {
+        height: 55px;
+    }
+    html {
+        background-color: #ece4d0 !important;
+        background-attachment: scroll !important;
+    }
+    body::before {
+        background: linear-gradient(to bottom, #ece4d0 0%, rgba(236, 228, 208, 0) 100%);
+    }
+}
