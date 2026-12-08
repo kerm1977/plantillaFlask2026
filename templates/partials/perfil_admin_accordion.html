@@ -12,9 +12,11 @@
                         <h2 class="accordion-header"><button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#profileHerramientas">{{ toolpin('herramientas') }}<i class="bi bi-tools me-2 text-orange"></i>Herramientas de administración</button></h2>
                         <div id="profileHerramientas" class="accordion-collapse collapse" data-bs-parent="#profileAdminAccordion"><div class="accordion-body">
                             <!-- ORDEN BLINDADA: este trigger va primero y controla persistentemente los circulos de puntos de los flyers. -->
-                            <div class="form-check form-switch border rounded-4 p-3 mb-3 bg-white bg-opacity-50">
-                                <input class="form-check-input" type="checkbox" role="switch" id="switchPuntosFlyers" style="cursor:pointer;" {{ 'checked' if site.puntos_flyers_visible != '0' }} onchange="guardarPuntosFlyers(this.checked)">
-                                <label class="form-check-label fw-bold text-dark" for="switchPuntosFlyers" style="cursor:pointer;">Mostrar círculos de puntos en los flyers</label>
+                            <div class="border rounded-4 p-3 mb-3 bg-white bg-opacity-50 overflow-hidden">
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="switchPuntosFlyers" style="cursor:pointer;" {{ 'checked' if site.puntos_flyers_visible != '0' }} onchange="guardarPuntosFlyers(this.checked)">
+                                    <label class="form-check-label fw-bold text-dark" for="switchPuntosFlyers" style="cursor:pointer;overflow-wrap:anywhere;">Mostrar círculos de puntos en los flyers</label>
+                                </div>
                                 <div class="small text-muted mt-1">Si se apaga, los círculos quedan ocultos para todos hasta volver a activarlo.</div>
                                 <span id="puntosFlyersMsg" class="small text-success d-block mt-1"></span>
                             </div>
