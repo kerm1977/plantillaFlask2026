@@ -721,3 +721,21 @@ a:hover, a:focus { color: var(--elegante-verde); }
     75% { color: rgba(230, 200, 120, 0.95); }
     100% { color: rgba(214, 178, 94, 0.95); }
 }
+
+/* ORDEN BLINDADA: difuminado progresivo del borde superior (100px).
+   Fuerte arriba y desaparece hacia abajo; queda debajo del navbar para
+   que la barra siga nitida. Solo efecto visual, no toca estructura. */
+body::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);
+    pointer-events: none;
+    z-index: 1020;
+}
