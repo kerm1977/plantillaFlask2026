@@ -178,10 +178,10 @@
           </div>
         </div>
         {% endif %}
-        <div class="row row-cols-1 row-cols-md-3 g-3 mb-4" id="realizadasProvincias">
+        <div class="row row-cols-1 row-cols-md-3 g-3 mb-4 align-items-start" id="realizadasProvincias">
         {% for grupo in entry.realizadas_grupos %}
           <div class="col">
-            <div class="card h-100 shadow-sm rounded-4 overflow-hidden" style="background:transparent;border:2px solid {{ grupo.color or '#555' }};">
+            <div class="card shadow-sm rounded-4 overflow-hidden" style="background:transparent;border:2px solid {{ grupo.color or '#555' }};">
               <div class="card-header border-0 fw-bold text-uppercase text-center" style="background:{{ grupo.color or '#555' }};color:#fff;cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#realizadaProv{{ loop.index }}" aria-expanded="false">{{ grupo.provincia }} <span style="color:#f5f2eb;">({{ grupo.walks|length }})</span></div>
               <div id="realizadaProv{{ loop.index }}" class="collapse" data-bs-parent="#realizadasProvincias">
               <div class="list-group list-group-flush">
