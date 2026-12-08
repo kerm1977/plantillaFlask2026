@@ -24,8 +24,8 @@ def manifest():
         "scope": "/",
         "display": "standalone",
         "orientation": "portrait",
-        "background_color": "#ffe0bd",
-        "theme_color": "#ff8c00",
+        "background_color": "#f0ebdf",
+        "theme_color": "#453423",
         "categories": ["sports", "social", "lifestyle"],
         "icons": [
             {
