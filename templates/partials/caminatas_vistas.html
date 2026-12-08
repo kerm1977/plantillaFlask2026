@@ -226,7 +226,10 @@
             <a href="{{ url_for(detail_endpoint | default('main.ver_caminata_2027'), event_id=ev.id) }}" title="{{ ev.nombre_lugar }}">
               <img src="{{ url_for('static', filename='uploads/' + ev.poster) if ev.poster else url_for('static', filename='default.png') }}" alt="{{ ev.nombre_lugar }}" class="img-fluid rounded-3 shadow-sm w-100" style="aspect-ratio:9/16; object-fit:cover;" loading="lazy">
             </a>
+            {% if site.puntos_flyers_visible != '0' %}
+            <!-- ORDEN BLINDADA: este circulo solo se oculta con el trigger persistente de Herramientas. -->
             <span class="position-absolute rounded-circle d-flex align-items-center justify-content-center fw-bold shadow" title="{{ ev.nombre_lugar }}: {{ ev.puntos or 0 }} puntos por participar" style="left:25%;top:0;transform:translate(-50%,-50%);width:38px;height:38px;font-size:11px;color:#fff;background:linear-gradient(135deg,var(--pastel-salmon,#f4a261),var(--pastel-coral,#ff9a8b));border:2px solid #fff;z-index:2;">{{ ('+' ~ ev.puntos) if ev.puntos else '0' }}</span>
+            {% endif %}
           </div>
         </div>
         {% endfor %}

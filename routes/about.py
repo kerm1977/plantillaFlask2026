@@ -77,7 +77,10 @@ DEFAULT_SITE_CONTENT = {
     'admin_tools_bg': '',
     'primary_button_color': '',
     'secondary_button_color': '',
-    'terminos': ''
+    'terminos': '',
+    # ORDEN BLINDADA: los circulos de puntos de flyers son visibles por defecto;
+    # Superusuario puede ocultarlos persistentemente desde Herramientas.
+    'puntos_flyers_visible': '1'
 }
 
 def inject_site_content():
