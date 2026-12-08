@@ -3,8 +3,8 @@
      Explicar antes de editar. Contenido sagrado protegido.
 ============================================================== -->
 <style>
-.dash-edit, .dash-edit-name { cursor: pointer; border-bottom: 1px dashed rgba(255,140,0,.55); padding-bottom: 1px; }
-.dash-edit:hover, .dash-edit-name:hover { background: rgba(255,140,0,.08); border-radius: 4px; }
+.dash-edit, .dash-edit-name { cursor: pointer; border-bottom: 1px dashed rgba(143,114,41,.65); padding-bottom: 1px; }
+.dash-edit:hover, .dash-edit-name:hover { background: rgba(143,114,41,.12); border-radius: 4px; }
 </style>
 <script>
 /* Edicion en vivo del expediente: tocar un campo -> input -> Enter/blur guarda */
@@ -111,11 +111,11 @@ function viewUserDetails(userObj) {
     if (btnQR) btnQR.classList.toggle('d-none', !(isUser || userObj.crm_cedula));
     const btnBlockTop = document.getElementById('btnBlockUser');
     if ((userObj.status || 'Activo') === 'Activo') {
-        btnBlockTop.innerHTML = '<i class="bi bi-slash-circle me-1"></i>Bloquear Acceso';
-        btnBlockTop.className = 'btn btn-warning rounded-pill px-4 shadow-sm fw-bold w-100 w-sm-auto text-dark btn-action-mobile';
+        btnBlockTop.innerHTML = '<i class="bi bi-lock-fill me-1"></i>Bloquear';
+        btnBlockTop.className = 'btn btn-warning btn-sm rounded-pill shadow-sm fw-bold text-dark btn-action-mobile';
     } else {
-        btnBlockTop.innerHTML = '<i class="bi bi-check-circle me-1"></i>Desbloquear';
-        btnBlockTop.className = 'btn btn-warning-orange rounded-pill px-4 shadow-sm fw-bold w-100 w-sm-auto text-white btn-action-mobile';
+        btnBlockTop.innerHTML = '<i class="bi bi-unlock-fill me-1"></i>Desbloquear';
+        btnBlockTop.className = 'btn btn-warning-orange btn-sm rounded-pill shadow-sm fw-bold text-white btn-action-mobile';
     }
     if (userObj.type === 'hiker') {
         document.getElementById('userDetailsContent').innerHTML = `
@@ -208,11 +208,11 @@ function viewUserDetails(userObj) {
         </div>${crmSection}`;
     const btnBlock = document.getElementById('btnBlockUser');
     if (userObj.status === 'Activo') {
-        btnBlock.innerHTML = '<i class="bi bi-slash-circle me-1"></i>Bloquear Acceso';
-        btnBlock.className = 'btn btn-warning rounded-pill px-4 shadow-sm fw-bold w-100 w-sm-auto text-dark btn-action-mobile';
+        btnBlock.innerHTML = '<i class="bi bi-lock-fill me-1"></i>Bloquear';
+        btnBlock.className = 'btn btn-warning btn-sm rounded-pill shadow-sm fw-bold text-dark btn-action-mobile';
     } else {
-        btnBlock.innerHTML = '<i class="bi bi-check-circle me-1"></i>Desbloquear';
-        btnBlock.className = 'btn btn-warning-orange rounded-pill px-4 shadow-sm fw-bold w-100 w-sm-auto text-white btn-action-mobile';
+        btnBlock.innerHTML = '<i class="bi bi-unlock-fill me-1"></i>Desbloquear';
+        btnBlock.className = 'btn btn-warning-orange btn-sm rounded-pill shadow-sm fw-bold text-white btn-action-mobile';
     }
 }
 </script>

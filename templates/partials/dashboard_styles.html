@@ -10,10 +10,36 @@
         border: 1px solid rgba(255, 255, 255, 0.4);
     }
     .info-item {
-        background: rgba(255, 255, 255, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.8);
-        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(190, 175, 145, 0.45);
+        border-radius: 14px;
         padding: 12px 16px;
+        box-shadow: 0 3px 12px rgba(60, 50, 30, 0.07);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+    /* ORDEN BLINDADA: el titulo de Agenda baja fuera de la zona de difuminado */
+    .dash-agenda-top {
+        padding-top: 2.75rem;
+    }
+    @media (min-width: 768px) {
+        .dash-agenda-top { padding-top: 0.5rem; }
+    }
+    /* Botones de accion del expediente: compactos y estilizados en todas las vistas */
+    #detailActionBar .btn {
+        padding: 0.4rem 0.95rem !important;
+        font-size: 0.85rem !important;
+    }
+    #detailActionBar .btn i {
+        font-size: 0.95rem;
+    }
+    @media (min-width: 768px) {
+        #detailActionBar {
+            justify-content: flex-start !important;
+        }
+        #detailActionBar .btn {
+            width: auto !important;
+        }
     }
     /* Estilizar la tabla para que no tenga fondos sólidos oscuros */
     .table-glass th {
