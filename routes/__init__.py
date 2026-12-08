@@ -63,13 +63,19 @@ ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp', 'gif'}
 @bp.before_request
 def ensure_session_avatar():
     if 'user_id' in session:
-        if 'avatar' not in session or 'email' not in session:
+        if 'avatar' not in session or 'email' not in session or 'avatar_ts' not in session:
             user = User.query.get(session['user_id'])
             if user:
                 if 'avatar' not in session:
                     session['avatar'] = user.avatar or ''
                 if 'email' not in session:
                     session['email'] = user.email or ''
+                if 'avatar_ts' not in session:
+                    # BLINDADO: esta version rompe cache del avatar en navbar cuando cambia la foto.
+                    try:
+                        session['avatar_ts'] = str(int(user.updated_at.timestamp())) if user.updated_at else '1'
+                    except Exception:
+                        session['avatar_ts'] = '1'
 
 # ==========================================
 # REGISTRAR TODAS LAS SUB-RUTAS

@@ -74,7 +74,7 @@
                         <a href="{{ url_for('main.profile') }}" class="d-flex align-items-center text-decoration-none" title="Mi Perfil">
                             <div class="rounded-circle overflow-hidden border border-2 border-white shadow-sm d-flex align-items-center justify-content-center bg-orange" style="width:42px;height:42px;flex-shrink:0;">
                                 {% if nav_avatar and nav_avatar != 'default.png' %}
-                                    <img src="{{ url_for('static', filename=nav_avatar) }}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">
+                                    <img src="{{ url_for('static', filename=nav_avatar) }}?v={{ session.get('avatar_ts', '1') }}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">
                                 {% else %}
                                     <i class="bi bi-person-fill text-white fs-5"></i>
                                 {% endif %}

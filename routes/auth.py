@@ -175,6 +175,8 @@ def update_profile():
 
         db.session.commit()
         session['avatar'] = user.avatar or 'default.png'
+        if avatar_file and avatar_file.filename != '':
+            session['avatar_ts'] = str(int(datetime.utcnow().timestamp()))
         return jsonify({'success': True})
         
     except Exception as e:
