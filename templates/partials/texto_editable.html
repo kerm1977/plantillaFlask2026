@@ -46,8 +46,12 @@
   .txt-contenido:focus { outline: 2px dashed rgba(143,114,41,.65); outline-offset: 8px; border-radius: 6px; }
   .txt-vacio { color: rgba(38,34,28,.55); font-style: italic; font-weight: 500; }
 
+  /* BLINDADO: la barra va fija en la parte superior, por encima del difuminado
+     (z-index 1020), para que el menu nativo de cortar/copiar del celular
+     nunca la tape al seleccionar texto. */
   .txt-editbar {
-    position: sticky; bottom: .9rem; z-index: 1030;
+    position: fixed; top: .6rem; left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: calc(100vw - 1rem); z-index: 1035;
     display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
     margin-top: 1.4rem; padding: .55rem .7rem;
     background: rgba(28,43,37,.94); border-radius: 16px;
