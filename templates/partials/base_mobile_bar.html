@@ -4,9 +4,8 @@
 ============================================================== -->
     <!-- Mobile Bottom Bar (< 768px) Glassmorphic SÚPER LIMPIA -->
     <div class="mobile-bottom-bar glass-panel d-md-none justify-content-between">
-        <a href="/" class="mobile-nav-item">
-            <i class="bi bi-house-door-fill fs-3 mb-1"></i>
-            <span>Inicio</span>
+        <a href="/" class="mobile-nav-item" data-label="Inicio">
+            <i class="bi bi-house-door-fill fs-3"></i>
         </a>
         <div id="mobilePinnedContainer" style="display: contents;"></div>
         <a href="javascript:location.reload(true);" class="mobile-nav-logo" title="Recargar página">
@@ -15,27 +14,72 @@
             </span>
         </a>
         {% if request.endpoint == 'main.rifa_detalle' %}
-        <button id="mobileSelectBtn" onclick="toggleMobileSelection()" class="mobile-nav-item border-0 bg-transparent">
-            <i class="bi bi-cart-plus fs-3 mb-1"></i>
-            <span>Seleccionar</span>
+        <button id="mobileSelectBtn" onclick="toggleMobileSelection()" class="mobile-nav-item border-0 bg-transparent" data-label="Seleccionar">
+            <i class="bi bi-cart-plus fs-3"></i>
+            
         </button>
         {% endif %}
         {% if session.get('user_id') %}
             {% set nav_avatar = session.get('avatar') or '' %}
-            <a href="{{ url_for('main.profile') }}" class="mobile-nav-item">
-                <div class="rounded-circle overflow-hidden border border-2 border-white shadow-sm mb-1 d-flex align-items-center justify-content-center bg-orange" style="width:34px;height:34px;">
+            <a href="{{ url_for('main.profile') }}" class="mobile-nav-item" data-label="Perfil">
+                <div class="rounded-circle overflow-hidden border border-2 border-white shadow-sm d-flex align-items-center justify-content-center bg-orange" style="width:34px;height:34px;">
                     {% if nav_avatar and nav_avatar != 'default.png' %}
                         <img src="{{ url_for('static', filename=nav_avatar) }}?v={{ session.get('avatar_ts', '1') }}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">
                     {% else %}
                         <i class="bi bi-person-fill text-white"></i>
                     {% endif %}
                 </div>
-                <span>Perfil</span>
             </a>
         {% else %}
-            <a href="#" class="mobile-nav-item" data-bs-toggle="modal" data-bs-target="#loginModal">
-                <i class="bi bi-box-arrow-in-right fs-3 mb-1"></i>
-                <span>Ingresar</span>
+            <a href="#" class="mobile-nav-item" data-bs-toggle="modal" data-bs-target="#loginModal" data-label="Ingresar">
+                <i class="bi bi-box-arrow-in-right fs-3"></i>
             </a>
         {% endif %}
     </div>
+
+    <!-- BLINDADO: tooltip al mantener presionado un icono de la barra inferior;
+         las etiquetas de texto se eliminaron para que los iconos no se salgan. -->
+    <style>
+      .mbb-tip {
+        position: fixed; z-index: 2050; transform: translateX(-50%);
+        background: rgba(28,43,37,.95); color: #f5efe0;
+        padding: .3rem .8rem; border-radius: 999px;
+        font-size: .82rem; font-weight: 700; pointer-events: none;
+        box-shadow: 0 4px 14px rgba(20,25,20,.35);
+        opacity: 0; transition: opacity .15s ease;
+      }
+      .mbb-tip.visible { opacity: 1; }
+    </style>
+    <script>
+    (function () {
+      var tip = null, timer = null, tactil = false;
+      function ocultar() {
+        if (timer) { clearTimeout(timer); timer = null; }
+        if (tip) { tip.classList.remove('visible'); setTimeout(function(){ if (tip) { tip.remove(); tip = null; } }, 160); }
+      }
+      document.querySelectorAll('.mobile-bottom-bar .mobile-nav-item[data-label]').forEach(function (el) {
+        function iniciar(ev) {
+          tactil = ev.type === 'touchstart';
+          ocultar();
+          timer = setTimeout(function () {
+            timer = null;
+            ocultar();
+            var r = el.getBoundingClientRect();
+            tip = document.createElement('div');
+            tip.className = 'mbb-tip';
+            tip.textContent = el.dataset.label;
+            document.body.appendChild(tip);
+            tip.style.left = (r.left + r.width / 2) + 'px';
+            tip.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+            requestAnimationFrame(function () { if (tip) tip.classList.add('visible'); });
+          }, 450);
+        }
+        el.addEventListener('touchstart', iniciar, { passive: true });
+        el.addEventListener('mousedown', iniciar);
+        ['touchend', 'touchcancel', 'touchmove', 'mouseup', 'mouseleave'].forEach(function (ev) {
+          el.addEventListener(ev, ocultar);
+        });
+        el.addEventListener('contextmenu', function (ev) { if (tactil) ev.preventDefault(); });
+      });
+    })();
+    </script>
