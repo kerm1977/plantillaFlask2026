@@ -78,6 +78,8 @@ DEFAULT_SITE_CONTENT = {
     'primary_button_color': '',
     'secondary_button_color': '',
     'terminos': '',
+    # Reglamento de la Tribu: inicia vacio y se dicta/edita en vivo desde /normas.
+    'normas': '',
     # ORDEN BLINDADA: los circulos de puntos de flyers son visibles por defecto;
     # Superusuario puede ocultarlos persistentemente desde Herramientas.
     'puntos_flyers_visible': '1',

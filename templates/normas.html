@@ -1,0 +1,16 @@
+<!-- ==============================================================
+     BLINDADO - NO MODIFICAR SIN PERMISO EXPLICITO DEL DUENO
+     Explicar antes de editar. Contenido sagrado protegido.
+============================================================== -->
+{% extends "base.html" %}
+{% block title %}Normas - La Tribu{% endblock %}
+
+{% block content %}
+{% set texto_key = 'normas' %}
+{% set texto_titulo = 'Normas de la Tribu' %}
+{% set texto_icono = 'bi-list-check' %}
+{% set texto_html = normas_html %}
+{% include 'partials/texto_editable.html' %}
+{% endblock %}
+
+{% block footer %}{% include 'partials/footer.html' %}{% endblock %}

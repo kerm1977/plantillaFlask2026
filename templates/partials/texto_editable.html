@@ -1,0 +1,200 @@
+<!-- ==============================================================
+     BLINDADO - NO MODIFICAR SIN PERMISO EXPLICITO DEL DUENO
+     Explicar antes de editar. Contenido sagrado protegido.
+============================================================== -->
+{# Partial reutilizable: texto directo sobre el fondo + control de fuente
+   + edicion en vivo con mini WYSIWYG (solo Superusuario).
+   Variables esperadas: texto_key, texto_titulo, texto_icono, texto_html, is_super #}
+<style>
+  .txt-pagina { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  @media (max-width: 767.98px) { .txt-pagina { padding-top: 4.2rem; } }
+
+  .txt-cabecera {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .75rem; flex-wrap: wrap; margin-bottom: 1.6rem;
+  }
+  .txt-titulo {
+    margin: 0; font-weight: 800; color: var(--elegante-verde-oscuro, #1d3229);
+    font-size: clamp(1.5rem, 4vw, 2.1rem);
+    text-shadow: 0 1px 0 rgba(255,255,255,.55);
+  }
+  .txt-titulo i { color: var(--elegante-bronce, #8f7229); }
+
+  .txt-controles { display: flex; align-items: center; gap: .45rem; }
+  .txt-btn {
+    border: 1px solid rgba(143,114,41,.5);
+    background: rgba(255,255,255,.82);
+    color: var(--elegante-verde-oscuro, #1d3229);
+    border-radius: 999px; padding: .32rem .8rem;
+    font-weight: 700; font-size: .92rem; line-height: 1;
+    box-shadow: 0 2px 8px rgba(60,50,30,.10);
+    backdrop-filter: blur(6px); cursor: pointer;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .txt-btn:hover { background: #fff; transform: translateY(-1px); }
+  .txt-btn:active { transform: translateY(0); }
+  .txt-btn.txt-lapiz { color: #b06a00; }
+
+  /* BLINDADO: la oracion/normas van directas sobre el fondo del sitio,
+     sin tarjeta; la sombra de texto suave mantiene la lectura sobre el patron. */
+  .txt-contenido {
+    color: #26221c; font-weight: 600; text-align: justify;
+    font-size: 1.12rem; line-height: 1.75;
+    text-shadow: 0 1px 2px rgba(240,235,223,.85), 0 0 6px rgba(240,235,223,.6);
+  }
+  .txt-contenido p { margin: 0 0 1.1rem; }
+  .txt-contenido:focus { outline: 2px dashed rgba(143,114,41,.65); outline-offset: 8px; border-radius: 6px; }
+  .txt-vacio { color: rgba(38,34,28,.55); font-style: italic; font-weight: 500; }
+
+  .txt-editbar {
+    position: sticky; bottom: .9rem; z-index: 1030;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
+    margin-top: 1.4rem; padding: .55rem .7rem;
+    background: rgba(28,43,37,.94); border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(20,25,20,.35);
+    backdrop-filter: blur(8px);
+  }
+  .txt-editbar .txt-eb {
+    border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.10);
+    color: #f5efe0; border-radius: 10px; padding: .34rem .62rem;
+    font-size: .9rem; cursor: pointer; line-height: 1;
+  }
+  .txt-editbar .txt-eb:hover { background: rgba(255,255,255,.22); }
+  .txt-editbar .txt-eb.activo { background: var(--elegante-oro, #c3a04d); color: #26221c; border-color: transparent; }
+  .txt-editbar .txt-eb-guardar { background: #2c5143; border-color: transparent; font-weight: 700; }
+  .txt-editbar .txt-eb-cancelar { background: rgba(160,60,50,.85); border-color: transparent; }
+  .txt-editbar .txt-eb-sep { width: 1px; height: 1.4rem; background: rgba(255,255,255,.25); margin: 0 .15rem; }
+  .txt-eb-label { color: rgba(245,239,224,.75); font-size: .72rem; margin-left: .2rem; }
+</style>
+
+<div class="txt-pagina animate__animated animate__fadeIn">
+  <div class="txt-cabecera">
+    <h1 class="txt-titulo"><i class="bi {{ texto_icono }} me-2"></i>{{ texto_titulo }}</h1>
+    <div class="txt-controles">
+      <button type="button" class="txt-btn" id="txtFontMenos" title="Reducir tamano de letra" aria-label="Reducir tamano de letra">A&minus;</button>
+      <button type="button" class="txt-btn" id="txtFontMas" title="Aumentar tamano de letra" aria-label="Aumentar tamano de letra">A+</button>
+      {% if is_super %}
+      <button type="button" class="txt-btn txt-lapiz" id="txtLapiz" title="Editar en vivo"><i class="bi bi-pencil-fill"></i></button>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="txt-contenido" id="txtContenido">{{ texto_html|safe }}</div>
+
+  {% if is_super %}
+  <div class="txt-editbar" id="txtEditBar" hidden>
+    <button type="button" class="txt-eb" data-cmd="bold" title="Negrita"><i class="bi bi-type-bold"></i></button>
+    <span class="txt-eb-sep"></span>
+    <button type="button" class="txt-eb" data-cmd="justifyLeft" title="Alinear a la izquierda"><i class="bi bi-text-left"></i></button>
+    <button type="button" class="txt-eb" data-cmd="justifyCenter" title="Centrar"><i class="bi bi-text-center"></i></button>
+    <button type="button" class="txt-eb" data-cmd="justifyRight" title="Alinear a la derecha"><i class="bi bi-text-right"></i></button>
+    <button type="button" class="txt-eb" data-cmd="justifyFull" title="Justificar"><i class="bi bi-justify"></i></button>
+    <span class="txt-eb-sep"></span>
+    <span class="txt-eb-label">Espaciado</span>
+    <button type="button" class="txt-eb" id="txtEspMenos" title="Menos espaciado">&minus;</button>
+    <button type="button" class="txt-eb" id="txtEspMas" title="Mas espaciado">+</button>
+    <span class="txt-eb-sep"></span>
+    <button type="button" class="txt-eb txt-eb-guardar" id="txtGuardar"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+    <button type="button" class="txt-eb txt-eb-cancelar" id="txtCancelar"><i class="bi bi-x-lg me-1"></i>Cancelar</button>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  // BLINDADO: el tamano de fuente es una preferencia visual del lector
+  // (localStorage); el contenido en si vive en la base de datos (site-content).
+  const KEY = {{ texto_key|tojson }};
+  const FONT_KEY = 'tribu_txtfont_' + KEY;
+  const contenido = document.getElementById('txtContenido');
+  if (!contenido) return;
+
+  const VACIO_HTML = '<span class="txt-vacio">Este contenido se publicara proximamente.</span>';
+  if (!contenido.innerHTML.trim()) contenido.innerHTML = VACIO_HTML;
+
+  const FONT_MIN = 0.85, FONT_MAX = 2.3, FONT_PASO = 0.12;
+  function fuenteActual() {
+    const v = parseFloat(contenido.style.fontSize);
+    return isNaN(v) ? 1.12 : v;
+  }
+  function aplicarFuente(rem, guardar) {
+    contenido.style.fontSize = rem.toFixed(2) + 'rem';
+    if (guardar) { try { localStorage.setItem(FONT_KEY, String(rem)); } catch (e) {} }
+  }
+  try {
+    const guardada = parseFloat(localStorage.getItem(FONT_KEY));
+    if (!isNaN(guardada)) aplicarFuente(guardada, false);
+  } catch (e) {}
+  const btnMas = document.getElementById('txtFontMas');
+  const btnMenos = document.getElementById('txtFontMenos');
+  if (btnMas) btnMas.addEventListener('click', () => aplicarFuente(Math.min(FONT_MAX, fuenteActual() + FONT_PASO), true));
+  if (btnMenos) btnMenos.addEventListener('click', () => aplicarFuente(Math.max(FONT_MIN, fuenteActual() - FONT_PASO), true));
+
+  {% if is_super %}
+  const lapiz = document.getElementById('txtLapiz');
+  const barra = document.getElementById('txtEditBar');
+  let editando = false;
+  let htmlOriginal = '';
+
+  function entrarEdicion() {
+    if (editando) return;
+    editando = true;
+    htmlOriginal = contenido.innerHTML;
+    if (contenido.querySelector('.txt-vacio')) contenido.innerHTML = '';
+    contenido.contentEditable = 'true';
+    barra.hidden = false;
+    lapiz.classList.add('activo');
+    contenido.focus();
+  }
+  function salirEdicion() {
+    editando = false;
+    contenido.contentEditable = 'false';
+    barra.hidden = true;
+    lapiz.classList.remove('activo');
+  }
+  if (lapiz) lapiz.addEventListener('click', entrarEdicion);
+
+  barra.querySelectorAll('[data-cmd]').forEach(btn => {
+    btn.addEventListener('mousedown', ev => ev.preventDefault());
+    btn.addEventListener('click', () => {
+      document.execCommand(btn.dataset.cmd, false, null);
+      contenido.focus();
+    });
+  });
+
+  function espaciadoActual() {
+    const v = parseFloat(contenido.style.lineHeight);
+    return isNaN(v) ? 1.75 : v;
+  }
+  function aplicarEspaciado(v) {
+    contenido.style.lineHeight = Math.min(2.8, Math.max(1.1, v)).toFixed(2);
+  }
+  document.getElementById('txtEspMas').addEventListener('click', () => aplicarEspaciado(espaciadoActual() + 0.15));
+  document.getElementById('txtEspMenos').addEventListener('click', () => aplicarEspaciado(espaciadoActual() - 0.15));
+
+  document.getElementById('txtGuardar').addEventListener('click', async () => {
+    const btn = document.getElementById('txtGuardar');
+    btn.disabled = true;
+    try {
+      const resp = await fetch('/api/site-content/' + KEY, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value: contenido.innerHTML })
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      if (!contenido.innerHTML.trim()) contenido.innerHTML = VACIO_HTML;
+      salirEdicion();
+    } catch (err) {
+      alert('No se pudo guardar el contenido. Intente de nuevo.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.getElementById('txtCancelar').addEventListener('click', () => {
+    contenido.innerHTML = htmlOriginal;
+    salirEdicion();
+  });
+  {% endif %}
+})();
+</script>

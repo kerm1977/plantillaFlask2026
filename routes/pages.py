@@ -63,6 +63,18 @@ def inicio():
 from routes.about import DEFAULT_SITE_CONTENT
 
 
+
+def _render_texto_html(raw):
+    # BLINDADO: convierte texto plano legado (saltos de linea) a parrafos HTML;
+    # si el contenido ya fue editado como HTML por el WYSIWYG se respeta tal cual.
+    if not raw:
+        return ''
+    if '<' in raw and '>' in raw:
+        return raw
+    partes = [p for p in raw.split('\n\n')]
+    return ''.join('<p>' + p.replace('\n', '<br>') + '</p>' for p in partes if p.strip())
+
+
 def _get_site_text(key):
     row = SiteContent.query.filter_by(key=key).first()
     return row.value if row else DEFAULT_SITE_CONTENT.get(key, '')
@@ -80,7 +92,18 @@ def mision():
 
 @bp.route('/nuestra-oracion')
 def nuestra_oracion():
-    return render_template('nuestra_oracion.html', oracion_text=_get_site_text('oracion'))
+    return render_template('nuestra_oracion.html',
+        oracion_html=_render_texto_html(_get_site_text('oracion')),
+        is_super=session.get('role') == 'Superusuario'
+    )
+
+
+@bp.route('/normas')
+def normas():
+    return render_template('normas.html',
+        normas_html=_render_texto_html(_get_site_text('normas')),
+        is_super=session.get('role') == 'Superusuario'
+    )
 
 
 @bp.route('/terminos')

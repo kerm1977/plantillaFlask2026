@@ -6,18 +6,11 @@
 {% block title %}Nuestra Oración - La Tribu{% endblock %}
 
 {% block content %}
-<div class="container animate__animated animate__fadeIn py-5">
-  <div class="row justify-content-center">
-    <div class="col-lg-8">
-      <div class="glass-panel rounded-5 p-4 p-md-5 shadow-sm border-0">
-        <h1 class="fw-bold text-dark mb-4"><i class="bi bi-stars text-orange me-3"></i>Nuestra Oración</h1>
-        <div class="text-dark fw-bold lh-lg text-center" style="font-size: 1.05rem; text-transform: uppercase;">
-          {{ oracion_text|safe }}
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+{% set texto_key = 'oracion' %}
+{% set texto_titulo = 'Nuestra Oración' %}
+{% set texto_icono = 'bi-stars' %}
+{% set texto_html = oracion_html %}
+{% include 'partials/texto_editable.html' %}
 {% endblock %}
 
 {% block footer %}{% include 'partials/footer.html' %}{% endblock %}
