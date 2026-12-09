@@ -9,31 +9,34 @@
   .txt-pagina { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
   @media (max-width: 767.98px) { .txt-pagina { padding-top: 4.2rem; } }
 
+  /* BLINDADO: controles redondos (mas/menos/lapiz) centrados arriba,
+     titulo siempre centrado debajo de ellos. */
   .txt-cabecera {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: .75rem; flex-wrap: wrap; margin-bottom: 1.6rem;
+    display: flex; flex-direction: column; align-items: center;
+    gap: .8rem; margin-bottom: 1.6rem;
   }
   .txt-titulo {
     margin: 0; font-weight: 800; color: var(--elegante-verde-oscuro, #1d3229);
-    font-size: clamp(1.5rem, 4vw, 2.1rem);
+    font-size: clamp(1.5rem, 4vw, 2.1rem); text-align: center;
     text-shadow: 0 1px 0 rgba(255,255,255,.55);
   }
   .txt-titulo i { color: var(--elegante-bronce, #8f7229); }
 
-  .txt-controles { display: flex; align-items: center; gap: .45rem; }
+  .txt-controles { display: flex; align-items: center; gap: .6rem; }
   .txt-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
     border: 1px solid rgba(143,114,41,.5);
-    background: rgba(255,255,255,.82);
+    background: rgba(255,255,255,.85);
     color: var(--elegante-verde-oscuro, #1d3229);
-    border-radius: 999px; padding: .32rem .8rem;
-    font-weight: 700; font-size: .92rem; line-height: 1;
-    box-shadow: 0 2px 8px rgba(60,50,30,.10);
+    font-weight: 800; font-size: 1.25rem; line-height: 1; padding: 0;
+    box-shadow: 0 2px 8px rgba(60,50,30,.12);
     backdrop-filter: blur(6px); cursor: pointer;
     transition: transform .12s ease, background .12s ease;
   }
   .txt-btn:hover { background: #fff; transform: translateY(-1px); }
   .txt-btn:active { transform: translateY(0); }
-  .txt-btn.txt-lapiz { color: #b06a00; }
+  .txt-btn.txt-lapiz { color: #b06a00; font-size: 1rem; }
 
   /* BLINDADO: la oracion/normas van directas sobre el fondo del sitio,
      sin tarjeta; la sombra de texto suave mantiene la lectura sobre el patron. */
@@ -73,14 +76,14 @@
 
 <div class="txt-pagina animate__animated animate__fadeIn">
   <div class="txt-cabecera">
-    <h1 class="txt-titulo"><i class="bi {{ texto_icono }} me-2"></i>{{ texto_titulo }}</h1>
     <div class="txt-controles">
-      <button type="button" class="txt-btn" id="txtFontMenos" title="Reducir tamano de letra" aria-label="Reducir tamano de letra">A&minus;</button>
-      <button type="button" class="txt-btn" id="txtFontMas" title="Aumentar tamano de letra" aria-label="Aumentar tamano de letra">A+</button>
+      <button type="button" class="txt-btn" id="txtFontMenos" title="Reducir tamano de letra" aria-label="Reducir tamano de letra">&minus;</button>
+      <button type="button" class="txt-btn" id="txtFontMas" title="Aumentar tamano de letra" aria-label="Aumentar tamano de letra">+</button>
       {% if is_super %}
       <button type="button" class="txt-btn txt-lapiz" id="txtLapiz" title="Editar en vivo"><i class="bi bi-pencil-fill"></i></button>
       {% endif %}
     </div>
+    <h1 class="txt-titulo"><i class="bi {{ texto_icono }} me-2"></i>{{ texto_titulo }}</h1>
   </div>
 
   <div class="txt-contenido" id="txtContenido">{{ texto_html|safe }}</div>
