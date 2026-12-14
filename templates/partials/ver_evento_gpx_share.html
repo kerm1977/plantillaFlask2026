@@ -5,7 +5,7 @@
                         <!-- ============================================ -->
                         <!-- SECCIÓN GPX DE LA RUTA                      -->
                         <!-- ============================================ -->
-                        {% if is_super_user or evento.gpx_filename %}
+                        {% if (cv is not defined or cv.gpx) and (is_super_user or evento.gpx_filename) %}
                         <hr class="border-secondary opacity-25 my-3 hide-on-export">
                         <div class="hide-on-export" id="gpxSection">
 

@@ -111,8 +111,8 @@ def _campos_visibles_evento(evento):
     # sin reserva y sin cupos/capacidad; el resto visible salvo que el trigger lo apague.
     import json as _json
     es_otros = (evento.actividad or '') == 'Otros'
-    campos = {'precio': True, 'reserva': not es_otros, 'punto_salida': True,
-              'hora': True, 'cupos': not es_otros, 'metodos_pago': True}
+    campos = {'precio': True, 'reserva': not es_otros, 'punto_salida': not es_otros,
+              'hora': True, 'cupos': not es_otros, 'metodos_pago': True, 'gpx': not es_otros}
     try:
         overrides = _json.loads(evento.campos_visibles or '{}')
     except Exception:

@@ -206,7 +206,7 @@ def api_evento_campos_visibles(event_id):
         actuales = json.loads(evento.campos_visibles or '{}')
     except Exception:
         actuales = {}
-    for k in ['precio', 'reserva', 'punto_salida', 'hora', 'cupos', 'metodos_pago']:
+    for k in ['precio', 'reserva', 'punto_salida', 'hora', 'cupos', 'metodos_pago', 'gpx']:
         if k in data:
             actuales[k] = bool(data[k])
     evento.campos_visibles = json.dumps(actuales)

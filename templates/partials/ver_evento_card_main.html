@@ -1,4 +1,4 @@
-{% set cv = campos if campos is defined else {'precio': true, 'reserva': true, 'punto_salida': true, 'hora': true, 'cupos': true, 'metodos_pago': true} %}
+{% set cv = campos if campos is defined else {'precio': true, 'reserva': true, 'punto_salida': true, 'hora': true, 'cupos': true, 'metodos_pago': true, 'gpx': true} %}
 <!-- ==============================================================
      BLINDADO - NO MODIFICAR SIN PERMISO EXPLICITO DEL DUENO
      Explicar antes de editar. Contenido sagrado protegido.
@@ -115,7 +115,7 @@ Enlace: {{ url_for('main.ver_caminata_2027', event_id=evento.id, _external=True)
                         <div class="mb-3 p-3 rounded-4 hide-on-export" style="background:rgba(69,52,35,0.05);border:1px dashed rgba(69,52,35,0.4);">
                           <div class="fw-bold small mb-2" style="color:#453423;"><i class="bi bi-toggles me-1"></i>Campos visibles del evento <span class="text-muted fw-normal">(solo usted ve este control)</span></div>
                           <div class="d-flex flex-wrap gap-3">
-                            {% for key, label in [('precio','Precio'), ('reserva','Reserva tu espacio'), ('punto_salida','Punto de salida y hora'), ('cupos','Cupos y capacidad'), ('metodos_pago','Métodos de pago')] %}
+                            {% for key, label in [('precio','Precio'), ('reserva','Reserva tu espacio'), ('punto_salida','Punto de salida (lugar)'), ('hora','Hora de salida'), ('cupos','Cupos y capacidad'), ('metodos_pago','Métodos de pago'), ('gpx','Ruta GPX')] %}
                             <div class="form-check form-switch m-0">
                               <input class="form-check-input campo-vis-sw" type="checkbox" role="switch" data-campo="{{ key }}" {% if cv[key] %}checked{% endif %} onchange="campoVisCambiar(this)">
                               <label class="form-check-label small fw-bold" style="color:#453423;">{{ label }}</label>
@@ -154,21 +154,25 @@ Enlace: {{ url_for('main.ver_caminata_2027', event_id=evento.id, _external=True)
                             </div>
                         </div>
 
-                        {% if cv.punto_salida %}
+                        {% if cv.punto_salida or cv.hora %}
                         <div class="detail-item">
                             <div class="detail-icon"><i class="bi bi-geo-alt"></i></div>
                             <div class="detail-text">
-                                <h6 class="fw-bold text-dark mb-1" style="font-size: 0.9rem;">Punto de Salida y Hora</h6>
+                                <h6 class="fw-bold text-dark mb-1" style="font-size: 0.9rem;">{% if cv.punto_salida and cv.hora %}Punto de Salida y Hora{% elif cv.punto_salida %}Punto de Salida{% else %}Hora de Salida{% endif %}</h6>
                                 {% if is_private and not is_super_user %}
                                     <p class="text-danger fw-bold fs-6 mt-1 mb-0"><i class="bi bi-shield-lock-fill me-2"></i>¡Información en el chat!</p>
                                 {% else %}
+                                    {% if cv.punto_salida %}
                                     <p class="mb-1 text-dark"><strong>Lugar:</strong> {{ lugar_real }} 
                                     {% if is_private and is_super_user %}<span class="badge bg-danger rounded-pill ms-2" style="font-size:0.6rem; vertical-align: middle;">Oculto</span>{% endif %}
                                     </p>
+                                    {% endif %}
+                                    {% if cv.hora %}
                                     <p class="mb-1 text-dark"><strong>Hora de Salida:</strong> <span id="horaSalidaCardText">{{ evento.hora_salida or 'Por definir' }}</span>
                                     {% if is_private and is_super_user %}<span class="badge bg-danger rounded-pill ms-2" style="font-size:0.6rem; vertical-align: middle;">Oculto</span>{% endif %}
                                     </p>
-                                    {% if evento.puntos_recogida %}
+                                    {% endif %}
+                                    {% if cv.punto_salida and evento.puntos_recogida %}
                                         <p class="small text-secondary mt-1 mb-0"><i class="bi bi-bus-front text-orange me-1"></i><strong>Pasamos a recoger en:</strong> {{ evento.puntos_recogida }}</p>
                                     {% endif %}
                                 {% endif %}
