@@ -801,7 +801,7 @@ body::after {
    El fondo liso es un circulo solido un poco mas pequeno que el halo,
    dejando el aro giratorio visible alrededor. */
 .icono-suenos-flotante .icono-suenos-halo {
-    background: rgba(233, 222, 198, 0.55);
+    background: #e7dcc3;
     backdrop-filter: blur(12px) saturate(1.1);
     -webkit-backdrop-filter: blur(12px) saturate(1.1);
     border-radius: 50%;
