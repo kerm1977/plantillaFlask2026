@@ -257,7 +257,7 @@
                      onchange="patroEvGuardar('{{ x.id }}', this.closest('[data-patro]'))">
             </div>
             <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" style="width:32px;height:32px;"
-                    onclick="patroEvEliminar('{{ x.id }}')"><i class="bi bi-trash3"></i></button>
+                    onclick="patroEvEliminar('{{ x.id }}', '{{ x.nombre }}')"><i class="bi bi-trash3"></i></button>
           </div>
           {% endfor %}
           {% if not patros %}<p class="text-muted small text-center" id="patroEvVacio">Sin patrocinadores todavía.</p>{% endif %}
@@ -270,6 +270,39 @@
           <button type="button" class="btn btn-sm rounded-pill text-white" style="background:#453423;" onclick="patroEvAgregar()">
             <i class="bi bi-plus-lg me-1"></i>Agregar
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- BLINDADO: doble confirmacion para eliminar patrocinador. -->
+<div class="modal fade" id="modalPatroDel1" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content rounded-4 border-danger">
+      <div class="modal-body text-center p-4">
+        <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
+        <h6 class="fw-bold mt-2">¿Eliminar a <span id="patroEvDelNombre"></span>?</h6>
+        <p class="small text-muted mb-3">Primera confirmación de dos.</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-outline-secondary rounded-pill btn-sm px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger rounded-pill btn-sm px-3" data-bs-dismiss="modal"
+                  onclick="setTimeout(function(){ new bootstrap.Modal(document.getElementById('modalPatroDel2')).show(); }, 250)">Sí, continuar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="modalPatroDel2" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content rounded-4" style="border:2px solid #7b1f2c;">
+      <div class="modal-body text-center p-4">
+        <i class="bi bi-trash3-fill fs-1" style="color:#7b1f2c;"></i>
+        <h6 class="fw-bold mt-2">¿Realmente está seguro?</h6>
+        <p class="small text-muted mb-3">Esta acción no se puede deshacer.</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-outline-secondary rounded-pill btn-sm px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn rounded-pill btn-sm px-3 text-white" style="background:#7b1f2c;" data-bs-dismiss="modal"
+                  onclick="patroEvEliminarConfirmado()">Sí, eliminar</button>
         </div>
       </div>
     </div>
@@ -304,9 +337,15 @@ async function patroEvImg(input, sid, row) {
   fd.append('enlace', row.querySelectorAll('input')[1].value.trim());
   if (await patroEvPost('/api/publicaciones/' + PUB_ID_PATRO + '/patrocinadores/' + sid, fd)) location.reload();
 }
-async function patroEvEliminar(sid) {
-  if (!confirm('¿Eliminar este patrocinador?')) return;
-  const resp = await fetch('/api/publicaciones/' + PUB_ID_PATRO + '/patrocinadores/' + sid, {method: 'DELETE'});
+let _patroEvPendiente = null;
+function patroEvEliminar(sid, nombre) {
+  // BLINDADO: doble confirmacion en modal antes de borrar un patrocinador.
+  _patroEvPendiente = sid;
+  document.getElementById('patroEvDelNombre').textContent = nombre || 'este patrocinador';
+  new bootstrap.Modal(document.getElementById('modalPatroDel1')).show();
+}
+async function patroEvEliminarConfirmado() {
+  const resp = await fetch('/api/publicaciones/' + PUB_ID_PATRO + '/patrocinadores/' + _patroEvPendiente, {method: 'DELETE'});
   if (resp.ok) location.reload(); else alert('Error al eliminar');
 }
 </script>
