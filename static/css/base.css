@@ -797,9 +797,18 @@ body::after {
 }
 .icono-suenos-flotante:hover { transform: scale(1.06); }
 /* BLINDADO: el icono conserva el diseno circular original con aro
-   giratorio (brand-logo-halo) y latido, sea cual sea el logo del evento. */
+   giratorio (brand-logo-halo) y latido, sea cual sea el logo del evento.
+   El fondo liso es un circulo solido un poco mas pequeno que el halo,
+   dejando el aro giratorio visible alrededor. */
+.icono-suenos-flotante .icono-suenos-halo {
+    background: #f5efe0;
+    border-radius: 50%;
+    padding: 7px;
+    box-shadow: 0 4px 14px rgba(60, 50, 30, 0.30);
+}
 .icono-suenos-flotante .icono-suenos-halo img {
     height: 84px; width: 84px; object-fit: cover; border-radius: 50%;
+    display: block;
 }
 @media (min-width: 768px) {
     .icono-suenos-flotante .icono-suenos-halo img { height: 110px; width: 110px; }
