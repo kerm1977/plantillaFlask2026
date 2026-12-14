@@ -152,24 +152,17 @@
       {% endif %}
     </h5>
     {% if not patros and session.get("role") == 'Superusuario' %}<p class="text-center text-muted small">Sin patrocinadores todavía — use el lápiz para agregar.</p>{% endif %}
-    <div class="d-flex gap-3 justify-content-center align-items-stretch flex-wrap">
+    <ol class="mx-auto mb-0" style="max-width:420px;color:#444;font-size:1.02rem;line-height:2;">
       {% for x in patros %}
-      {% if x.enlace %}
-      <a href="{{ x.enlace }}" target="_blank" rel="noopener" class="text-decoration-none">
-      {% else %}
-      <div>
-      {% endif %}
-        <div class="patro-card d-flex flex-column align-items-center gap-2 p-3 rounded-4 h-100" style="background:rgba(255,255,255,0.75);border:1px solid rgba(190,175,145,0.45);box-shadow:0 3px 12px rgba(60,50,30,0.08);backdrop-filter:blur(8px);min-width:120px;max-width:160px;">
-          <img src="{{ url_for('static', filename='uploads/publicaciones/' + x.imagen) }}" alt="{{ x.nombre }}" style="width:88px;height:88px;object-fit:contain;">
-          {% if x.nombre %}<div class="small fw-bold text-center" style="color:#444;">{{ x.nombre }}</div>{% endif %}
-        </div>
-      {% if x.enlace %}
-      </a>
-      {% else %}
-      </div>
-      {% endif %}
+      <li>
+        {% if x.enlace %}
+        <a href="{{ x.enlace }}" target="_blank" rel="noopener" style="color:#453423;font-weight:600;">{{ x.nombre }}</a>
+        {% else %}
+        {{ x.nombre }}
+        {% endif %}
+      </li>
       {% endfor %}
-    </div>
+    </ol>
   </div>
   {% endif %}
 
