@@ -199,9 +199,18 @@
 
   <!-- BLINDADO: patrocinadores del evento (se administran desde el modal de
        edicion, solo superusuario). Cada logo abre su enlace si tiene. -->
-  {% if patros %}
+  {% if patros or session.get('role') == 'Superusuario' %}
   <div class="mt-4 pt-3 border-top">
-    <h5 class="fw-bold text-center mb-3" style="color:#444;"><i class="bi bi-award-fill me-2" style="color:#198754;"></i>Patrocinadores</h5>
+    <h5 class="fw-bold text-center mb-3" style="color:#444;"><i class="bi bi-award-fill me-2" style="color:#198754;"></i>Patrocinadores
+      {% if session.get('role') == 'Superusuario' %}
+      <button type="button" class="btn btn-sm rounded-circle ms-1" title="Gestionar patrocinadores"
+              style="width:32px;height:32px;background:#453423;color:#fff;border:none;vertical-align:middle;"
+              data-bs-toggle="modal" data-bs-target="#modalPatrosEv">
+        <i class="bi bi-pencil-fill" style="font-size:.8rem;"></i>
+      </button>
+      {% endif %}
+    </h5>
+    {% if not patros and session.get("role") == 'Superusuario' %}<p class="text-center text-muted small">Sin patrocinadores todavía — use el lápiz para agregar.</p>{% endif %}
     <div class="d-flex gap-3 justify-content-center align-items-stretch flex-wrap">
       {% for x in patros %}
       {% if x.enlace %}
@@ -232,6 +241,88 @@
     </a>
   </div>
 </div>
+
+{% if session.get('role') == 'Superusuario' %}
+<!-- BLINDADO: modal de gestion de patrocinadores del evento, exclusivo Superusuario. -->
+<div class="modal fade" id="modalPatrosEv" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content rounded-4">
+      <div class="modal-header" style="background:#453423;color:#fff;border-radius:1rem 1rem 0 0;">
+        <h6 class="modal-title fw-bold"><i class="bi bi-award-fill me-2"></i>Patrocinadores del evento</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="patroEvLista">
+          {% for x in patros %}
+          <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3" style="background:rgba(69,52,35,0.05);border:1px solid rgba(190,175,145,0.4);" data-patro="{{ x.id }}">
+            <img src="{{ url_for('static', filename='uploads/publicaciones/' + x.imagen) }}" style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;">
+            <div class="flex-grow-1">
+              <input class="form-control form-control-sm mb-1" value="{{ x.nombre }}" placeholder="Nombre"
+                     onchange="patroEvGuardar('{{ x.id }}', this.closest('[data-patro]'))">
+              <input class="form-control form-control-sm mb-1" value="{{ x.enlace }}" placeholder="Enlace (opcional)"
+                     onchange="patroEvGuardar('{{ x.id }}', this.closest('[data-patro]'))">
+              <label class="small text-muted" style="cursor:pointer;"><i class="bi bi-image me-1"></i>Cambiar imagen
+                <input type="file" accept="image/*" class="d-none" onchange="patroEvImg(this, '{{ x.id }}', this.closest('[data-patro]'))">
+              </label>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" style="width:32px;height:32px;"
+                    onclick="patroEvEliminar('{{ x.id }}')"><i class="bi bi-trash3"></i></button>
+          </div>
+          {% endfor %}
+          {% if not patros %}<p class="text-muted small text-center" id="patroEvVacio">Sin patrocinadores todavía.</p>{% endif %}
+        </div>
+        <hr>
+        <h6 class="fw-bold small" style="color:#453423;"><i class="bi bi-plus-circle me-1"></i>Agregar patrocinador</h6>
+        <div class="d-flex flex-column gap-2">
+          <input type="file" id="patroEvImgNew" accept="image/*" class="form-control form-control-sm">
+          <input id="patroEvNombreNew" class="form-control form-control-sm" placeholder="Nombre del patrocinador">
+          <input id="patroEvEnlaceNew" class="form-control form-control-sm" placeholder="Enlace (opcional)">
+          <button type="button" class="btn btn-sm rounded-pill text-white" style="background:#453423;" onclick="patroEvAgregar()">
+            <i class="bi bi-plus-lg me-1"></i>Agregar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const PUB_ID_PATRO = {{ pub.id }};
+async function patroEvPost(url, fd, method) {
+  const resp = await fetch(url, {method: method || 'POST', body: fd});
+  if (!resp.ok) { const e = await resp.json().catch(() => ({})); alert(e.error || 'Error al guardar'); return false; }
+  return true;
+}
+async function patroEvAgregar() {
+  const img = document.getElementById('patroEvImgNew').files[0];
+  if (!img) { alert('La imagen del patrocinador es obligatoria.'); return; }
+  const fd = new FormData();
+  fd.append('imagen', img);
+  fd.append('nombre', document.getElementById('patroEvNombreNew').value.trim());
+  fd.append('enlace', document.getElementById('patroEvEnlaceNew').value.trim());
+  if (await patroEvPost('/api/publicaciones/' + PUB_ID_PATRO + '/patrocinadores', fd)) location.reload();
+}
+async function patroEvGuardar(sid, row) {
+  const inputs = row.querySelectorAll('input[type="text"], input:not([type])');
+  const fd = new FormData();
+  fd.append('nombre', row.querySelectorAll('input')[0].value.trim());
+  fd.append('enlace', row.querySelectorAll('input')[1].value.trim());
+  if (await patroEvPost('/api/publicaciones/' + PUB_ID_PATRO + '/patrocinadores/' + sid, fd)) location.reload();
+}
+async function patroEvImg(input, sid, row) {
+  if (!input.files[0]) return;
+  const fd = new FormData();
+  fd.append('imagen', input.files[0]);
+  fd.append('nombre', row.querySelectorAll('input')[0].value.trim());
+  fd.append('enlace', row.querySelectorAll('input')[1].value.trim());
+  if (await patroEvPost('/api/publicaciones/' + PUB_ID_PATRO + '/patrocinadores/' + sid, fd)) location.reload();
+}
+async function patroEvEliminar(sid) {
+  if (!confirm('¿Eliminar este patrocinador?')) return;
+  const resp = await fetch('/api/publicaciones/' + PUB_ID_PATRO + '/patrocinadores/' + sid, {method: 'DELETE'});
+  if (resp.ok) location.reload(); else alert('Error al eliminar');
+}
+</script>
+{% endif %}
 
 {% include 'partials/evento_detalle_modals.html' %}
 
