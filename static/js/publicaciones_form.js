@@ -10,7 +10,7 @@ function _resetForm() {
     ['pubNombre','pubDireccion','pubUrl','pubLugar','pubPuntoSalida',
      'pubHora','pubRecomendaciones','pubDescCaminata',
      'pubTelefono','pubWhatsapp','pubFacebook','pubInstagram','pubTiktok','pubYoutube',
-     'pubColaborarDetalle'].forEach(id => {
+     'pubColaborarDetalle','pubMonto','pubJustificacion'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
     });
     if (window._quillDesc) window._quillDesc.setText('');
@@ -82,6 +82,8 @@ async function editEvento(id) {
     }
     
     document.getElementById('pubColaborarDetalle').value = d.colaborar_detalle || '';
+    document.getElementById('pubMonto').value = d.monto_recaudado || '';
+    document.getElementById('pubJustificacion').value = d.payment_justification || '';
     document.getElementById('pubTelefono').value     = d.telefono || '';
     document.getElementById('pubWhatsapp').value     = d.whatsapp || '';
     document.getElementById('pubFacebook').value     = d.facebook || '';

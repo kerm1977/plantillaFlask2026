@@ -44,27 +44,7 @@
           <span class="fw-bold" id="colaborarDetalleText" style="font-size:1.05rem;color:#cc6e00;">
             {{ pub.colaborar_detalle or 'Apoyo Sueños de Vida' }}
           </span>
-          {% if session.get('role') == 'Superusuario' %}
-          <div class="mt-2">
-            <button class="btn btn-sm rounded-pill px-3"
-                    style="background:rgba(255,140,0,0.15);color:#cc6e00;border:1px solid rgba(255,140,0,0.3);font-size:0.78rem;"
-                    onclick="toggleEditDetalle()">
-              <i class="bi bi-pencil-fill me-1"></i>Editar detalle
-            </button>
-          </div>
-          <div id="editDetalleBox" class="mt-2 d-none">
-            <input type="text" id="editDetalleInput" class="form-control form-control-sm rounded-pill text-center fw-bold"
-                   style="color:#cc6e00;border-color:rgba(255,140,0,0.4);"
-                   value="{{ pub.colaborar_detalle or 'Apoyo Sueños de Vida' }}" maxlength="200">
-            <div class="d-flex gap-2 justify-content-center mt-2">
-              <button class="btn btn-orange btn-sm rounded-pill px-3 fw-semibold" onclick="saveDetalle({{ pub.id }})">
-                <i class="bi bi-check2 me-1"></i>Guardar
-              </button>
-              <button class="btn btn-sm rounded-pill px-3" onclick="toggleEditDetalle()"
-                      style="background:rgba(0,0,0,0.06);color:#666;">Cancelar</button>
-            </div>
-          </div>
-          {% endif %}
+
         </div>
       </div>
     </div>

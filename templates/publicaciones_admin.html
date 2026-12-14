@@ -14,43 +14,6 @@
     </button>
   </div>
 
-  <!-- BLINDADO: trigger que muestra u oculta para todos el icono flotante de
-       Suenos de Vida (queda fijo arriba del boton volver atras y abre la
-       pagina con la informacion de la asociacion). -->
-  <div class="card border-0 rounded-4 shadow-sm glass-panel mb-4">
-    <div class="card-body d-flex align-items-center gap-3 py-3 px-4 flex-wrap">
-      <img src="{{ url_for('static', filename='uploads/logosueños.png') }}" alt="Sueños de Vida" style="height:44px;width:auto;">
-      <div class="flex-grow-1">
-        <div class="fw-bold text-dark">Ícono de Sueños de Vida visible para todos</div>
-        <small class="text-muted">Al activarlo aparece flotando arriba del botón volver atrás y abre la página con la información de Sueños de Vida.</small>
-      </div>
-      <div class="form-check form-switch m-0">
-        <input class="form-check-input" type="checkbox" role="switch" id="triggerIconoSuenos"
-               style="width:3rem;height:1.5rem;cursor:pointer;"
-               {% if site.icono_suenos_visible == '1' %}checked{% endif %}
-               onchange="cambiarTriggerSuenos(this)">
-      </div>
-    </div>
-    <div id="triggerSuenosMsg" class="small fw-bold text-success px-4 pb-2"></div>
-  </div>
-  <script>
-  async function cambiarTriggerSuenos(input) {
-    const msg = document.getElementById('triggerSuenosMsg');
-    try {
-      const resp = await fetch('/api/site-content/icono_suenos_visible', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value: input.checked ? '1' : '0' })
-      });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      msg.textContent = input.checked ? 'Ícono visible para todos.' : 'Ícono oculto.';
-      setTimeout(() => { msg.textContent = ''; }, 2500);
-    } catch (e) {
-      input.checked = !input.checked;
-      alert('No se pudo guardar el cambio. Intente de nuevo.');
-    }
-  }
-  </script>
 
   {% if not items %}
   <div class="text-center py-5 text-muted"><i class="bi bi-calendar-x fs-1"></i><p class="mt-2">Sin eventos aún</p></div>
@@ -91,6 +54,16 @@
                     title="{{ 'Activo' if p.is_active else 'Inactivo' }}">
               <i class="bi bi-{{ 'check-circle' if p.is_active else 'x-circle' }}"></i>
             </button>
+            <!-- BLINDADO: trigger por tarjeta. Al activarlo, este evento es el unico
+                 cuyo icono flota arriba del boton volver atras para todos; activar
+                 uno apaga los demas automaticamente. -->
+            <div class="form-check form-switch m-0 ms-auto d-flex align-items-center gap-1" title="Mostrar el ícono de este evento flotando para todos">
+              <small class="text-muted fw-bold" style="font-size:0.68rem;">ÍCONO</small>
+              <input class="form-check-input trigger-icono-evento" type="checkbox" role="switch" style="cursor:pointer;"
+                     data-pub="{{ p.id }}"
+                     {% if site.icono_evento_id == p.id|string %}checked{% endif %}
+                     onchange="cambiarIconoEvento({{ p.id }}, this)">
+            </div>
           </div>
         </div>
       </div>
@@ -100,5 +73,26 @@
   {% endif %}
 </div>
 
+<script>
+// BLINDADO: activar una tarjeta apaga las demas (exclusivo); el valor queda
+// en la base de datos (site_content.icono_evento_id), nada en localStorage.
+async function cambiarIconoEvento(pid, input) {
+  const valor = input.checked ? String(pid) : '';
+  try {
+    const resp = await fetch('/api/site-content/icono_evento_id', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: valor })
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    document.querySelectorAll('.trigger-icono-evento').forEach(function (otro) {
+      if (otro !== input) otro.checked = false;
+    });
+  } catch (e) {
+    input.checked = !input.checked;
+    alert('No se pudo guardar el cambio. Intente de nuevo.');
+  }
+}
+</script>
 {% include 'partials/pub_edit_modal.html' %}
 {% endblock %}

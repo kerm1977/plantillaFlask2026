@@ -85,9 +85,10 @@ DEFAULT_SITE_CONTENT = {
     'puntos_flyers_visible': '1',
     # ORDEN BLINDADA: vacio conserva static/logo.png como logo central original del navbar.
     'navbar_logo_url': '',
-    # ORDEN BLINDADA: '1' muestra el icono flotante de Suenos de Vida arriba del boton
-    # volver atras para todos; se controla con el trigger de Eventos Especiales.
-    'icono_suenos_visible': '1'
+    # ORDEN BLINDADA: id de la publicacion (evento social) cuyo icono flota arriba
+    # del boton volver atras para todos. Lo controla el trigger de cada tarjeta en
+    # Eventos Especiales; vacio = ninguno. Activar uno apaga los demas.
+    'icono_evento_id': '1'
 }
 
 def inject_site_content():
@@ -204,4 +205,16 @@ def inject_site_context():
         site['rk_activo'] = '/rastreo/' + s.view_token if en_linea else None
     except Exception:
         site['rk_activo'] = None
+    # Icono flotante del evento social activo (trigger por tarjeta en Eventos
+    # Especiales): usa el logo propio del evento y abre su pagina publica.
+    try:
+        site['icono_evento'] = None
+        iid = (site.get('icono_evento_id') or '').strip()
+        if iid.isdigit():
+            from models import Publicacion
+            pub = Publicacion.query.filter_by(id=int(iid), is_active=True).first()
+            if pub:
+                site['icono_evento'] = {'id': pub.id, 'nombre': pub.nombre or '', 'logo': pub.logo_filename or ''}
+    except Exception:
+        site['icono_evento'] = None
     return {'site': site}

@@ -73,6 +73,8 @@ async function submitEvento() {
     fd.append('instagram',       document.getElementById('pubInstagram').value);
     fd.append('tiktok',          document.getElementById('pubTiktok').value);
     fd.append('youtube',         document.getElementById('pubYoutube').value);
+    fd.append('monto_recaudado', document.getElementById('pubMonto').value || '0');
+    fd.append('payment_justification', document.getElementById('pubJustificacion').value || '');
     fd.append('mostrar',         JSON.stringify(mostrar));
     const logo  = document.getElementById('pubLogo').files[0];
     const flyer = document.getElementById('pubFlyer').files[0];

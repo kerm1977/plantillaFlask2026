@@ -47,6 +47,8 @@ def _pub_dict(p):
         'cuenta_info': p.cuenta_info or '',
         'colaborar_detalle': p.colaborar_detalle or 'Apoyo Sueños de Vida',
         'patrocinadores': p.patrocinadores or '[]',
+        'monto_recaudado': p.monto_recaudado or 0,
+        'payment_justification': p.payment_justification or '',
         'telefono': p.telefono or '', 'whatsapp': p.whatsapp or '',
         'facebook': p.facebook or '', 'instagram': p.instagram or '',
         'tiktok': p.tiktok or '', 'youtube': p.youtube or '',
@@ -118,6 +120,11 @@ def api_pub_update(pid):
                   'rifa_url_2', 'colaborar_detalle']:
         if f.get(field) is not None:
             setattr(p, field, f.get(field))
+    if f.get('monto_recaudado') is not None:
+        try: p.monto_recaudado = float(f.get('monto_recaudado') or 0)
+        except (TypeError, ValueError): pass
+    if f.get('payment_justification') is not None:
+        p.payment_justification = f.get('payment_justification')
     if f.get('fecha_inicio'):
         p.fecha_inicio = datetime.strptime(f['fecha_inicio'], '%Y-%m-%d').date()
     p.fecha_fin = datetime.strptime(f['fecha_fin'], '%Y-%m-%d').date() if f.get('fecha_fin') else None

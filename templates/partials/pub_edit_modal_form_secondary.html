@@ -109,6 +109,25 @@
           }
           </script>
 
+          <div class="rounded-4 p-3 mb-3" style="background:#fff;border:1px solid #e9ecef;">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <span class="rounded-3 p-2 d-flex" style="background:rgba(25,135,84,0.1);">
+                <i class="bi bi-cash-coin fs-5" style="color:#198754;"></i>
+              </span>
+              <span class="fw-bold" style="color:#444;">Monto recaudado</span>
+            </div>
+            <div class="row g-2">
+              <div class="col-12 col-md-4">
+                <label class="form-label fw-semibold small text-muted">Monto (colones)</label>
+                <input type="number" class="form-control form-control-sm" id="pubMonto" min="0" step="any" placeholder="0">
+              </div>
+              <div class="col-12 col-md-8">
+                <label class="form-label fw-semibold small text-muted">Justificación del pago (opcional)</label>
+                <input type="text" class="form-control form-control-sm" id="pubJustificacion" maxlength="500" placeholder="Detalle de la justificación">
+              </div>
+            </div>
+          </div>
+
           <!-- BLINDADO: patrocinadores del evento. Se agregan, editan y quitan
                aqui; se muestran en la pagina publica del evento. Solo activo
                al editar un evento ya creado (necesita id). -->

@@ -21,9 +21,13 @@
          toda la informacion de Suenos de Vida (/eventos/1). Su visibilidad la
          controla el trigger de Eventos Especiales (/admin/publicaciones). -->
     <!-- ========================================== -->
-    {% if site.icono_suenos_visible == '1' %}
-    <a id="logoSuenosFlotante" href="{{ url_for('main.evento_detalle_pub', pid=1) }}" class="icono-suenos-flotante animate-heartbeat" title="Sueños de Vida">
-        <img src="{{ url_for('static', filename='uploads/logosueños.png') }}" alt="Sueños de Vida">
+    {% if site.icono_evento %}
+    <a id="logoSuenosFlotante" href="{{ url_for('main.evento_detalle_pub', pid=site.icono_evento.id) }}" class="icono-suenos-flotante animate-heartbeat" title="{{ site.icono_evento.nombre }}">
+        {% if site.icono_evento.logo %}
+        <img src="{{ url_for('static', filename='uploads/publicaciones/' + site.icono_evento.logo) }}" alt="{{ site.icono_evento.nombre }}">
+        {% else %}
+        <img src="{{ url_for('static', filename='uploads/logosueños.png') }}" alt="{{ site.icono_evento.nombre }}">
+        {% endif %}
     </a>
     {% endif %}
 
