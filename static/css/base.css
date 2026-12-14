@@ -796,8 +796,12 @@ body::after {
     filter: drop-shadow(0 4px 12px rgba(60, 50, 30, 0.35));
 }
 .icono-suenos-flotante:hover { transform: scale(1.06); }
-.icono-suenos-flotante img { height: 84px; width: auto; }
+/* BLINDADO: el icono conserva el diseno circular original con aro
+   giratorio (brand-logo-halo) y latido, sea cual sea el logo del evento. */
+.icono-suenos-flotante .icono-suenos-halo img {
+    height: 84px; width: 84px; object-fit: cover; border-radius: 50%;
+}
 @media (min-width: 768px) {
-    .icono-suenos-flotante img { height: 110px; }
+    .icono-suenos-flotante .icono-suenos-halo img { height: 110px; width: 110px; }
 }
 body.share-view .icono-suenos-flotante { display: none !important; }

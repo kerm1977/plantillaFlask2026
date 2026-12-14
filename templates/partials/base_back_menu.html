@@ -23,11 +23,13 @@
     <!-- ========================================== -->
     {% if site.icono_evento %}
     <a id="logoSuenosFlotante" href="{{ url_for('main.evento_detalle_pub', pid=site.icono_evento.id) }}" class="icono-suenos-flotante animate-heartbeat" title="{{ site.icono_evento.nombre }}">
-        {% if site.icono_evento.logo %}
-        <img src="{{ url_for('static', filename='uploads/publicaciones/' + site.icono_evento.logo) }}" alt="{{ site.icono_evento.nombre }}">
-        {% else %}
-        <img src="{{ url_for('static', filename='uploads/logosueños.png') }}" alt="{{ site.icono_evento.nombre }}">
-        {% endif %}
+        <span class="brand-logo-halo icono-suenos-halo">
+            {% if site.icono_evento.logo %}
+            <img src="{{ url_for('static', filename='uploads/publicaciones/' + site.icono_evento.logo) }}" alt="{{ site.icono_evento.nombre }}">
+            {% else %}
+            <img src="{{ url_for('static', filename='uploads/logosueños.png') }}" alt="{{ site.icono_evento.nombre }}">
+            {% endif %}
+        </span>
     </a>
     {% endif %}
 
