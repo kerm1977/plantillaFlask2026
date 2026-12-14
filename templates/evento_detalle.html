@@ -27,11 +27,26 @@
   <!-- FECHAS -->
   {% if show_all or 'fecha' in mostrar %}
   <div class="d-flex flex-wrap gap-3 mt-3 mb-3">
-    <div class="ev-chip">
+    <div class="ev-chip" id="chipFecha">
       <i class="bi bi-calendar3 text-orange fs-5"></i>
-      <div>
+      <div id="chipFechaTxt">
         <small>Fecha</small>
         <span>{{ pub.fecha_inicio.strftime('%d/%m/%Y') }}{% if pub.fecha_fin %} → {{ pub.fecha_fin.strftime('%d/%m/%Y') }}{% endif %}</span>
+        {% if session.get('role') == 'Superusuario' %}
+        <button type="button" class="btn btn-sm rounded-circle ms-1 p-0" title="Editar fecha (solo Superusuario)"
+                style="width:22px;height:22px;background:#453423;color:#fff;border:none;line-height:1;vertical-align:middle;"
+                onclick="fechaEvEditar()"><i class="bi bi-pencil-fill" style="font-size:.6rem;"></i></button>
+        {% endif %}
+      </div>
+      <div id="chipFechaEdit" style="display:none;">
+        <div class="d-flex flex-column gap-1">
+          <label class="small mb-0">Inicio <input type="date" id="fechaEvIni" class="form-control form-control-sm" value="{{ pub.fecha_inicio.strftime('%Y-%m-%d') }}"></label>
+          <label class="small mb-0">Fin (opcional) <input type="date" id="fechaEvFin" class="form-control form-control-sm" value="{{ pub.fecha_fin.strftime('%Y-%m-%d') if pub.fecha_fin else '' }}"></label>
+          <div class="d-flex gap-1 mt-1">
+            <button type="button" class="btn btn-sm rounded-pill text-white px-2" style="background:#453423;font-size:.75rem;" onclick="fechaEvGuardar()"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2" style="font-size:.75rem;" onclick="fechaEvCancelar()">Cancelar</button>
+          </div>
+        </div>
       </div>
     </div>
     {% if pub.hora_encuentro and (show_all or 'hora' in mostrar) %}
@@ -308,6 +323,26 @@
     </div>
   </div>
 </div>
+<script>
+// BLINDADO: edicion en vivo de la fecha del evento, exclusivo Superusuario.
+function fechaEvEditar() {
+  document.getElementById('chipFechaTxt').style.display = 'none';
+  document.getElementById('chipFechaEdit').style.display = 'block';
+}
+function fechaEvCancelar() {
+  document.getElementById('chipFechaEdit').style.display = 'none';
+  document.getElementById('chipFechaTxt').style.display = 'block';
+}
+async function fechaEvGuardar() {
+  const ini = document.getElementById('fechaEvIni').value;
+  if (!ini) { alert('La fecha de inicio es obligatoria.'); return; }
+  const fd = new FormData();
+  fd.append('fecha_inicio', ini);
+  fd.append('fecha_fin', document.getElementById('fechaEvFin').value || '');
+  const resp = await fetch('/api/publicaciones/{{ pub.id }}', {method: 'PUT', body: fd});
+  if (resp.ok) location.reload(); else alert('Error al guardar la fecha');
+}
+</script>
 <script>
 const PUB_ID_PATRO = {{ pub.id }};
 async function patroEvPost(url, fd, method) {
