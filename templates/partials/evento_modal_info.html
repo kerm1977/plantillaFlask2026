@@ -5,7 +5,7 @@
                   <div class="accordion-item glass-table-container border-0 mb-2 rounded-4 overflow-hidden">
                     <h2 class="accordion-header">
                       <button class="accordion-button collapsed fw-bold text-warning-custom" type="button" data-bs-toggle="collapse" data-bs-target="#accInfoCaminata">
-                        <i class="bi bi-info-circle me-2"></i>Información de Caminata
+                        <i class="bi bi-info-circle me-2"></i>Información del Evento
                       </button>
                     </h2>
                     <div id="accInfoCaminata" class="accordion-collapse collapse" data-bs-parent="#infoCaminataAccordion">
@@ -22,11 +22,12 @@
                               <option value="Convivio">Convivio</option>
                               <option value="Reunión">Reunión</option>
                               <option value="Caminatas realizadas">Caminatas realizadas</option>
+                              <option value="Otros">Otros</option>
                             </select>
                           </div>
 
                           <div class="col-12">
-                            <label class="form-label fw-bold text-muted small mb-1">Nombre del Lugar</label>
+                            <label class="form-label fw-bold text-muted small mb-1">Nombre del Evento</label>
                             <input type="text" id="nombreLugar" name="nombreLugar" required class="form-control glass-input rounded-3 fw-bold" placeholder="Ej: CERRO PELADO, PARQUE NACIONAL VOLCÁN IRAZÚ, ETC." oninput="this.value = this.value.toUpperCase()" autocomplete="off">
                           </div>
 
@@ -126,7 +127,7 @@
                             <input type="url" id="enlaceExtra" name="enlaceExtra" class="form-control glass-input rounded-3" placeholder="https://maps.app.goo.gl/... o cualquier enlace">
                           </div>
 
-                          <!-- Fecha de Actividad: dentro de Información de Caminata -->
+                          <!-- Fecha de Actividad: dentro de Información del Evento -->
                           <div class="col-12 no-cotizacion">
                             <div class="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25 pt-3 mb-2">
                               <label class="form-label fw-bold text-muted small mb-0"><i class="bi bi-calendar-week me-1"></i>Fecha de Actividad</label>

@@ -30,7 +30,7 @@ function validarEventoForm() {
 
     const esRealizada = document.getElementById('actividad').value === 'Caminatas realizadas';
 
-    chk('nombreLugar', 'Nombre del lugar', el => el.value.trim() !== '');
+    chk('nombreLugar', 'Nombre del evento', el => el.value.trim() !== '');
     chk('capacidad', 'Capacidad', el => el.value !== '');
     if (esRealizada) chk('cantidadRealizada', 'Cantidad', el => parseInt(el.value, 10) >= 1 && parseInt(el.value, 10) <= 15);
 
@@ -184,6 +184,7 @@ function toggleActividad() {
     const act = document.getElementById('actividad').value;
     const esRealizada = act === 'Caminatas realizadas';
     const esInternacional = act === 'Internacional';
+    const esOtros = act === 'Otros';
     const setOcultoRealizadas = (el, ocultar) => {
         if (!el) return;
         if (ocultar) {
@@ -196,18 +197,33 @@ function toggleActividad() {
     };
 
     document.querySelectorAll('.realizadas-ocultar').forEach(el => setOcultoRealizadas(el, esRealizada));
+    // BLINDADO: actividad "Otros" (obras sociales) muestra solo actividad, nombre del evento,
+    // moneda/precio y fecha de actividad; nada de provincia, dificultad, terreno, cantidad,
+    // tipo de caminata, capacidad, reserva ni kilometraje.
     const permitidos = esRealizada
         ? ['nombreLugar', 'provincia', 'dificultad', 'actividad', 'cantidadRealizada']
-        : ['nombreLugar', 'provincia', 'dificultad', 'actividad'];
+        : esOtros
+            ? ['nombreLugar', 'actividad', 'moneda', 'precio', 'dias']
+            : ['nombreLugar', 'provincia', 'dificultad', 'actividad'];
     document.querySelectorAll('#accInfoCaminata .accordion-body > .row > div').forEach(col => {
         const esPermitido = permitidos.some(id => col.querySelector('#' + id));
         // Cantidad es exclusiva de Caminatas realizadas; las demás actividades conservan todos sus campos.
-        const ocultar = (esRealizada || esInternacional) ? !esPermitido : !!col.querySelector('#cantidadRealizada');
+        const ocultar = (esRealizada || esInternacional || esOtros) ? !esPermitido : !!col.querySelector('#cantidadRealizada');
         setOcultoRealizadas(col, ocultar);
     });
-    document.querySelectorAll('#infoCaminataAccordion > .accordion-item').forEach((item, index) => {
-        setOcultoRealizadas(item, esRealizada && index !== 0);
+    // BLINDADO: "Otros" deja solo Informacion del Evento, Formas de Pago e Informacion Especial
+    // (cero puntos, sin logistica ni seguridad). "Caminatas realizadas" solo Informacion del Evento.
+    document.querySelectorAll('#infoCaminataAccordion > .accordion-item').forEach((item) => {
+        const btn = item.querySelector('[data-bs-target]');
+        const target = btn ? btn.getAttribute('data-bs-target') : '';
+        let ocultarItem = false;
+        if (esRealizada) ocultarItem = target !== '#accInfoCaminata';
+        else if (esOtros) ocultarItem = !(target === '#accInfoCaminata' || target === '#accFormasPago' || target === '#accInfoEspecial');
+        setOcultoRealizadas(item, ocultarItem);
     });
+    // BLINDADO: obras sociales no acumulan puntos.
+    const _puntos = document.getElementById('puntos');
+    if (_puntos && esOtros) _puntos.value = '0';
 
     if (esInternacional) document.getElementById('provincia').value = 'Internacional';
     document.getElementById('nationalFields').classList.toggle('d-none', act === 'Internacional');
