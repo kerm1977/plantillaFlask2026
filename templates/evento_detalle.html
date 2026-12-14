@@ -250,15 +250,11 @@
         <div id="patroEvLista">
           {% for x in patros %}
           <div class="d-flex align-items-center gap-2 mb-3 p-2 rounded-3" style="background:rgba(69,52,35,0.05);border:1px solid rgba(190,175,145,0.4);" data-patro="{{ x.id }}">
-            <img src="{{ url_for('static', filename='uploads/publicaciones/' + x.imagen) }}" style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;">
             <div class="flex-grow-1">
               <input class="form-control form-control-sm mb-1" value="{{ x.nombre }}" placeholder="Nombre"
                      onchange="patroEvGuardar('{{ x.id }}', this.closest('[data-patro]'))">
               <input class="form-control form-control-sm mb-1" value="{{ x.enlace }}" placeholder="Enlace (opcional)"
                      onchange="patroEvGuardar('{{ x.id }}', this.closest('[data-patro]'))">
-              <label class="small text-muted" style="cursor:pointer;"><i class="bi bi-image me-1"></i>Cambiar imagen
-                <input type="file" accept="image/*" class="d-none" onchange="patroEvImg(this, '{{ x.id }}', this.closest('[data-patro]'))">
-              </label>
             </div>
             <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" style="width:32px;height:32px;"
                     onclick="patroEvEliminar('{{ x.id }}')"><i class="bi bi-trash3"></i></button>
@@ -269,7 +265,6 @@
         <hr>
         <h6 class="fw-bold small" style="color:#453423;"><i class="bi bi-plus-circle me-1"></i>Agregar patrocinador</h6>
         <div class="d-flex flex-column gap-2">
-          <input type="file" id="patroEvImgNew" accept="image/*" class="form-control form-control-sm">
           <input id="patroEvNombreNew" class="form-control form-control-sm" placeholder="Nombre del patrocinador">
           <input id="patroEvEnlaceNew" class="form-control form-control-sm" placeholder="Enlace (opcional)">
           <button type="button" class="btn btn-sm rounded-pill text-white" style="background:#453423;" onclick="patroEvAgregar()">
@@ -288,10 +283,8 @@ async function patroEvPost(url, fd, method) {
   return true;
 }
 async function patroEvAgregar() {
-  const img = document.getElementById('patroEvImgNew').files[0];
-  if (!img) { alert('La imagen del patrocinador es obligatoria.'); return; }
+  if (!document.getElementById('patroEvNombreNew').value.trim()) { alert('Escriba el nombre del patrocinador.'); return; }
   const fd = new FormData();
-  fd.append('imagen', img);
   fd.append('nombre', document.getElementById('patroEvNombreNew').value.trim());
   fd.append('enlace', document.getElementById('patroEvEnlaceNew').value.trim());
   if (await patroEvPost('/api/publicaciones/' + PUB_ID_PATRO + '/patrocinadores', fd)) location.reload();

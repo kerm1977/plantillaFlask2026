@@ -167,14 +167,14 @@ def api_patro_create(pid):
     if session.get('role') != 'Superusuario': return jsonify({'error': 'No autorizado'}), 403
     p = Publicacion.query.get_or_404(pid)
     imagen = _save_img(request.files.get('imagen'), 'patro')
-    if not imagen: return jsonify({'error': 'La imagen del patrocinador es obligatoria'}), 400
+    # BLINDADO: desde dic-2025 la imagen es opcional; el publico ve solo la lista de nombres.
     lista = _patros_list(p)
     import secrets as _sec
     lista.append({
         'id': _sec.token_hex(4),
         'nombre': (request.form.get('nombre') or '').strip(),
         'enlace': (request.form.get('enlace') or '').strip(),
-        'imagen': imagen,
+        'imagen': imagen or '',
     })
     p.patrocinadores = json.dumps(lista, ensure_ascii=False)
     db.session.commit()
