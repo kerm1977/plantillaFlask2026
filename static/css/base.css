@@ -782,3 +782,22 @@ body::after {
 #mpPlayerCard .btn.text-danger i {
     color: #c0392b !important;
 }
+
+/* BLINDADO: icono de Suenos de Vida fijo arriba del boton volver atras.
+   Misma base de calculo que .btn-global-back para acompanarlo en PC y movil. */
+.icono-suenos-flotante {
+    position: fixed;
+    bottom: calc(var(--nav-mobile-height, 70px) - 15px + 84px);
+    left: 20px;
+    z-index: 1045;
+    display: flex;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    filter: drop-shadow(0 4px 12px rgba(60, 50, 30, 0.35));
+}
+.icono-suenos-flotante:hover { transform: scale(1.06); }
+.icono-suenos-flotante img { height: 84px; width: auto; }
+@media (min-width: 768px) {
+    .icono-suenos-flotante img { height: 110px; }
+}
+body.share-view .icono-suenos-flotante { display: none !important; }

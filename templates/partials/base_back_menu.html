@@ -16,12 +16,16 @@
     {% endif %}
 
     <!-- ========================================== -->
-    <!-- LOGO DE SUEÑOS FLOTANTE EN PC -->
+    <!-- BLINDADO: ICONO DE SUENOS DE VIDA FLOTANTE -->
+    <!-- Fijo arriba del boton volver atras, en PC y movil; abre la pagina con
+         toda la informacion de Suenos de Vida (/eventos/1). Su visibilidad la
+         controla el trigger de Eventos Especiales (/admin/publicaciones). -->
     <!-- ========================================== -->
-    <a id="logoSuenosDesktopLink" href="#" target="_blank" class="d-none d-md-block" style="display: none !important;">
-        <img id="logoSuenosDesktop" src="{{ url_for('static', filename='uploads/logosueños.png') }}" alt="Logo Sueños" class="logo-suenos-desktop-fixed animate-heartbeat">
+    {% if site.icono_suenos_visible == '1' %}
+    <a id="logoSuenosFlotante" href="{{ url_for('main.evento_detalle_pub', pid=1) }}" class="icono-suenos-flotante animate-heartbeat" title="Sueños de Vida">
+        <img src="{{ url_for('static', filename='uploads/logosueños.png') }}" alt="Sueños de Vida">
     </a>
-    <img id="logoSuenosDesktopNoLink" src="{{ url_for('static', filename='uploads/logosueños.png') }}" alt="Logo Sueños" class="logo-suenos-desktop-fixed d-none d-md-block animate-heartbeat" style="display: none !important;">
+    {% endif %}
 
     <!-- ========================================== -->
     <!-- MENÚ FLOTANTE: HERRAMIENTAS DE SUPERUSUARIO -->

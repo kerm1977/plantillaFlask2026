@@ -84,7 +84,10 @@ DEFAULT_SITE_CONTENT = {
     # Superusuario puede ocultarlos persistentemente desde Herramientas.
     'puntos_flyers_visible': '1',
     # ORDEN BLINDADA: vacio conserva static/logo.png como logo central original del navbar.
-    'navbar_logo_url': ''
+    'navbar_logo_url': '',
+    # ORDEN BLINDADA: '1' muestra el icono flotante de Suenos de Vida arriba del boton
+    # volver atras para todos; se controla con el trigger de Eventos Especiales.
+    'icono_suenos_visible': '1'
 }
 
 def inject_site_content():
