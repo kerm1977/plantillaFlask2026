@@ -100,7 +100,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0disable_quickedit.ps1"
 set /p TOKEN=<cloudflared_token.txt
 echo [!] CONECTANDO CON CLOUDFLARE...
 if not exist "%~dp0logs" mkdir "%~dp0logs"
-cloudflared.exe tunnel --loglevel warn --log-directory "%~dp0logs" run --protocol auto --token %TOKEN%
+cloudflared.exe tunnel --loglevel warn --log-directory "%~dp0logs" run --protocol http2 --token %TOKEN%
 echo [X] TUNEL DESCONECTADO O CERRADO. ¡Forzando reconexion en 3 segundos!
 timeout /t 3 > nul
 goto cloud_loop
