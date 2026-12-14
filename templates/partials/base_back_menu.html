@@ -48,6 +48,9 @@
         } catch (e) {}
         var dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
         el.style.touchAction = 'none';
+        el.draggable = false;
+        el.addEventListener('dragstart', function(ev) { ev.preventDefault(); });
+        el.querySelectorAll('img').forEach(function(im) { im.draggable = false; im.style.pointerEvents = 'none'; });
         el.addEventListener('pointerdown', function(ev) {
             dragging = true; moved = false;
             sx = ev.clientX; sy = ev.clientY;
