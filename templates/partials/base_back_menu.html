@@ -53,9 +53,8 @@
             sx = ev.clientX; sy = ev.clientY;
             var r = el.getBoundingClientRect();
             ox = r.left; oy = r.top;
-            try { el.setPointerCapture(ev.pointerId); } catch (e) {}
         });
-        el.addEventListener('pointermove', function(ev) {
+        window.addEventListener('pointermove', function(ev) {
             if (!dragging) return;
             var dx = ev.clientX - sx, dy = ev.clientY - sy;
             if (!moved && Math.abs(dx) + Math.abs(dy) < 8) return;
@@ -67,16 +66,17 @@
             el.style.top = ny + 'px';
             el.style.bottom = 'auto';
         });
-        el.addEventListener('pointerup', function() {
+        window.addEventListener('pointerup', function() {
             if (!dragging) return;
             dragging = false;
             if (moved) {
                 var r = el.getBoundingClientRect();
                 try { localStorage.setItem(KEY, JSON.stringify({x: r.left, y: r.top})); } catch (e) {}
+                setTimeout(function() { moved = false; }, 60);
             }
         });
         el.addEventListener('click', function(ev) {
-            if (moved) { ev.preventDefault(); ev.stopPropagation(); moved = false; }
+            if (moved) { ev.preventDefault(); ev.stopPropagation(); }
         }, true);
     })();
     </script>
