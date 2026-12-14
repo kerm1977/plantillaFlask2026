@@ -26,6 +26,7 @@ function _resetForm() {
     document.getElementById('pubFlyer').value = '';
     document.getElementById('prevLogo').classList.add('d-none');
     document.getElementById('prevFlyer').classList.add('d-none');
+    if (typeof cargarPatrocinadores === 'function') cargarPatrocinadores('[]');
     document.querySelectorAll('#mostrarChecks input[type=checkbox]').forEach(cb => cb.checked = true);
     toggleTipoFields();
 }
@@ -101,6 +102,7 @@ async function editEvento(id) {
         const f = document.getElementById('prevFlyer');
         f.src = `/static/uploads/publicaciones/${d.flyer_filename}`; f.classList.remove('d-none');
     }
+    if (typeof cargarPatrocinadores === 'function') cargarPatrocinadores(d.patrocinadores || '[]');
     document.getElementById('pubModalTitle').innerHTML = '<i class="bi bi-pencil-fill me-2 text-orange"></i>Editar Evento';
     document.getElementById('pubSubmitTxt').textContent = 'Actualizar';
     document.getElementById('pubFormMsg').innerHTML = '';

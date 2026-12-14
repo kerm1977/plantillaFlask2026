@@ -46,6 +46,7 @@ def _pub_dict(p):
         'mostrar': p.mostrar or '[]', 'sinpe_info': p.sinpe_info or '',
         'cuenta_info': p.cuenta_info or '',
         'colaborar_detalle': p.colaborar_detalle or 'Apoyo Sueños de Vida',
+        'patrocinadores': p.patrocinadores or '[]',
         'telefono': p.telefono or '', 'whatsapp': p.whatsapp or '',
         'facebook': p.facebook or '', 'instagram': p.instagram or '',
         'tiktok': p.tiktok or '', 'youtube': p.youtube or '',
@@ -145,6 +146,60 @@ def api_pub_toggle(pid):
     return jsonify({'ok': True, 'is_active': p.is_active})
 
 
+# ── PATROCINADORES (JSON en publicacion.patrocinadores) ──────────────────────
+def _patros_list(p):
+    try:
+        lista = json.loads(p.patrocinadores or '[]')
+        return lista if isinstance(lista, list) else []
+    except Exception:
+        return []
+
+
+@bp.route('/api/publicaciones/<int:pid>/patrocinadores', methods=['POST'])
+def api_patro_create(pid):
+    if session.get('role') != 'Superusuario': return jsonify({'error': 'No autorizado'}), 403
+    p = Publicacion.query.get_or_404(pid)
+    imagen = _save_img(request.files.get('imagen'), 'patro')
+    if not imagen: return jsonify({'error': 'La imagen del patrocinador es obligatoria'}), 400
+    lista = _patros_list(p)
+    import secrets as _sec
+    lista.append({
+        'id': _sec.token_hex(4),
+        'nombre': (request.form.get('nombre') or '').strip(),
+        'enlace': (request.form.get('enlace') or '').strip(),
+        'imagen': imagen,
+    })
+    p.patrocinadores = json.dumps(lista, ensure_ascii=False)
+    db.session.commit()
+    return jsonify({'ok': True, 'patrocinadores': p.patrocinadores})
+
+
+@bp.route('/api/publicaciones/<int:pid>/patrocinadores/<sid>', methods=['POST'])
+def api_patro_update(pid, sid):
+    if session.get('role') != 'Superusuario': return jsonify({'error': 'No autorizado'}), 403
+    p = Publicacion.query.get_or_404(pid)
+    lista = _patros_list(p)
+    item = next((x for x in lista if x.get('id') == sid), None)
+    if not item: return jsonify({'error': 'Patrocinador no encontrado'}), 404
+    item['nombre'] = (request.form.get('nombre') or '').strip()
+    item['enlace'] = (request.form.get('enlace') or '').strip()
+    nueva = _save_img(request.files.get('imagen'), 'patro')
+    if nueva: item['imagen'] = nueva
+    p.patrocinadores = json.dumps(lista, ensure_ascii=False)
+    db.session.commit()
+    return jsonify({'ok': True, 'patrocinadores': p.patrocinadores})
+
+
+@bp.route('/api/publicaciones/<int:pid>/patrocinadores/<sid>', methods=['DELETE'])
+def api_patro_delete(pid, sid):
+    if session.get('role') != 'Superusuario': return jsonify({'error': 'No autorizado'}), 403
+    p = Publicacion.query.get_or_404(pid)
+    lista = [x for x in _patros_list(p) if x.get('id') != sid]
+    p.patrocinadores = json.dumps(lista, ensure_ascii=False)
+    db.session.commit()
+    return jsonify({'ok': True, 'patrocinadores': p.patrocinadores})
+
+
 # ── PÚBLICA ────────────────────────────────────────────────────────────────────
 @bp.route('/eventos/<int:pid>')
 def evento_detalle_pub(pid):
@@ -159,7 +214,7 @@ def evento_detalle_pub(pid):
     from helpers.google_calendar import generate_google_calendar_link_pub
     google_calendar_link = generate_google_calendar_link_pub(pub)
     
-    return render_template('evento_detalle.html', pub=pub, mostrar=mostrar, rifas=rifas, mp3_files=_mp3_list(), google_calendar_link=google_calendar_link)
+    return render_template('evento_detalle.html', pub=pub, mostrar=mostrar, rifas=rifas, mp3_files=_mp3_list(), google_calendar_link=google_calendar_link, patros=_patros_list(pub))
 
 
 @bp.route('/eventos')

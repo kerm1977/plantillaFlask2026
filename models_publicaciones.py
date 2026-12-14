@@ -44,6 +44,7 @@ class Publicacion(db.Model):
     youtube         = db.Column(db.String(300))
     is_active       = db.Column(db.Boolean, default=True)
     monto_recaudado = db.Column(db.Float, default=0.0)
+    patrocinadores   = db.Column(db.Text, default='[]')
     payment_justification = db.Column(db.Text)
 
 class LogoConfig(db.Model):
