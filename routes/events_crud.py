@@ -1,3 +1,4 @@
+import json
 # ==============================================================
 #   BLINDADO - NO MODIFICAR SIN PERMISO EXPLICITO DEL DUENO
 #   Explicar antes de editar. Contenido sagrado protegido.
@@ -192,6 +193,25 @@ def update_event(event_id):
         db.session.rollback()
         print(f"Error al actualizar evento: {e}")
         return jsonify({"error": "Error interno del servidor al actualizar"}), 500
+
+
+@bp.route('/api/eventos/<int:event_id>/campos-visibles', methods=['POST'])
+def api_evento_campos_visibles(event_id):
+    # BLINDADO: triggers de visibilidad de campos del evento, exclusivo Superusuario.
+    if session.get('role') != 'Superusuario':
+        return jsonify({"error": "No autorizado"}), 403
+    evento = Event.query.get_or_404(event_id)
+    data = request.get_json() or {}
+    try:
+        actuales = json.loads(evento.campos_visibles or '{}')
+    except Exception:
+        actuales = {}
+    for k in ['precio', 'reserva', 'punto_salida', 'hora', 'cupos', 'metodos_pago']:
+        if k in data:
+            actuales[k] = bool(data[k])
+    evento.campos_visibles = json.dumps(actuales)
+    db.session.commit()
+    return jsonify({'ok': True, 'campos': actuales})
 
 
 @bp.route('/api/delete_event/<int:event_id>', methods=['DELETE'])

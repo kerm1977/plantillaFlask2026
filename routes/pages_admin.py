@@ -105,6 +105,23 @@ def eventos():
     return redirect(url_for('main.caminatas_2027', crear=1))
 
 
+
+def _campos_visibles_evento(evento):
+    # BLINDADO: defaults de visibilidad. Para "Otros" (obras sociales/donaciones):
+    # sin reserva y sin cupos/capacidad; el resto visible salvo que el trigger lo apague.
+    import json as _json
+    es_otros = (evento.actividad or '') == 'Otros'
+    campos = {'precio': True, 'reserva': not es_otros, 'punto_salida': True,
+              'hora': True, 'cupos': not es_otros, 'metodos_pago': True}
+    try:
+        overrides = _json.loads(evento.campos_visibles or '{}')
+    except Exception:
+        overrides = {}
+    for k in campos:
+        if k in overrides:
+            campos[k] = bool(overrides[k])
+    return campos
+
 @bp.route('/detalles_evento/<int:event_id>')
 def detalles_evento(event_id):
     evento = Event.query.get_or_404(event_id)
@@ -113,7 +130,7 @@ def detalles_evento(event_id):
     if evento.visitado in ('Visitados','Visitado','Sí'):
         return render_template('ver_visitado.html', evento=evento, is_super=session.get('role') == 'Superusuario')
     from modules.points_helpers import get_puntos_password
-    return render_template('ver_evento.html', evento=evento, puntos_password=get_puntos_password())
+    return render_template('ver_evento.html', evento=evento, puntos_password=get_puntos_password(), campos=_campos_visibles_evento(evento))
 
 
 @bp.route('/backups')

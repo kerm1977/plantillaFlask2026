@@ -201,3 +201,18 @@ def _migrate_event_cantidad_realizada():
         conn.close()
     except Exception as e:
         print(f"[Migration] Error en _migrate_event_cantidad_realizada: {e}")
+
+
+def _migrate_event_campos_visibles():
+    """Agrega columna campos_visibles a tabla event si no existe."""
+    try:
+        conn = db.engine.raw_connection()
+        cursor = conn.cursor()
+        cursor.execute("PRAGMA table_info(event)")
+        columns = [col[1] for col in cursor.fetchall()]
+        if 'campos_visibles' not in columns:
+            cursor.execute("ALTER TABLE event ADD COLUMN campos_visibles TEXT")
+            conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"[Migration] Error en _migrate_event_campos_visibles: {e}")

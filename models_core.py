@@ -75,6 +75,8 @@ class Event(db.Model):
     puntos = db.Column(db.Integer, default=0)
     # BLINDADO: cantidad de veces realizada; solo se muestra en Caminatas realizadas.
     cantidad_realizada = db.Column(db.Integer, default=1)
+    # BLINDADO: visibilidad por campo (JSON) controlada por triggers del Superusuario.
+    campos_visibles = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class EventDateChange(db.Model):
