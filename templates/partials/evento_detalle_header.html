@@ -30,11 +30,13 @@
   <div class="mt-2"><span class="ev-badge">{{ pub.tipo_evento }}</span></div>
   {% endif %}
   {% if pub.monto_recaudado and pub.monto_recaudado > 0 %}
-  <div class="mt-2">
-    <span class="ev-badge" style="background:rgba(25,135,84,0.15);color:#0d6832;border:1px solid rgba(25,135,84,0.3);">
-      <i class="bi bi-cash-coin me-1"></i>Recaudado: {{ pub.monto_recaudado|colones }}
-      <span class="ms-2" style="width:8px;height:8px;background:#28a745;border-radius:50%;display:inline-block;animation:blink 1s infinite;"></span>
+  <!-- BLINDADO: monto recaudado grande con efecto latido, protagonico en la pagina del evento. -->
+  <div class="mt-3">
+    <span class="recaudado-heartbeat fw-bold" style="display:inline-block;color:#0d6832;font-size:clamp(1.9rem,6vw,2.6rem);letter-spacing:-0.5px;text-shadow:0 2px 10px rgba(25,135,84,0.25);">
+      <i class="bi bi-cash-coin me-1" style="font-size:0.8em;"></i>{{ pub.monto_recaudado|colones }}
+      <span style="width:11px;height:11px;background:#28a745;border-radius:50%;display:inline-block;animation:blink 1s infinite;margin-left:6px;"></span>
     </span>
+    <div class="fw-bold text-uppercase" style="color:#0d6832;font-size:0.8rem;letter-spacing:2px;opacity:.85;">Recaudado</div>
   </div>
   <div class="mt-2 small text-muted" style="font-size: 0.85rem;">
     <i class="bi bi-clock me-1"></i>A las 6pm de cada día se actualizan los cambios... Campaña por el mes de Junio.
