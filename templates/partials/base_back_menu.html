@@ -31,6 +31,55 @@
             {% endif %}
         </span>
     </a>
+    <script>
+    // BLINDADO: el icono flotante es arrastrable (dedo/mouse) y recuerda su posicion.
+    // Un toque simple sin arrastrar abre el evento; arrastrar NO navega.
+    (function() {
+        var el = document.getElementById('logoSuenosFlotante');
+        if (!el) return;
+        var KEY = 'tribu_icono_pos';
+        try {
+            var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+            if (saved && typeof saved.x === 'number') {
+                el.style.left = saved.x + 'px';
+                el.style.top = saved.y + 'px';
+                el.style.bottom = 'auto';
+            }
+        } catch (e) {}
+        var dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+        el.style.touchAction = 'none';
+        el.addEventListener('pointerdown', function(ev) {
+            dragging = true; moved = false;
+            sx = ev.clientX; sy = ev.clientY;
+            var r = el.getBoundingClientRect();
+            ox = r.left; oy = r.top;
+            try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+        });
+        el.addEventListener('pointermove', function(ev) {
+            if (!dragging) return;
+            var dx = ev.clientX - sx, dy = ev.clientY - sy;
+            if (!moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+            moved = true;
+            var r = el.getBoundingClientRect();
+            var nx = Math.min(Math.max(ox + dx, 0), window.innerWidth - r.width);
+            var ny = Math.min(Math.max(oy + dy, 0), window.innerHeight - r.height);
+            el.style.left = nx + 'px';
+            el.style.top = ny + 'px';
+            el.style.bottom = 'auto';
+        });
+        el.addEventListener('pointerup', function() {
+            if (!dragging) return;
+            dragging = false;
+            if (moved) {
+                var r = el.getBoundingClientRect();
+                try { localStorage.setItem(KEY, JSON.stringify({x: r.left, y: r.top})); } catch (e) {}
+            }
+        });
+        el.addEventListener('click', function(ev) {
+            if (moved) { ev.preventDefault(); ev.stopPropagation(); moved = false; }
+        }, true);
+    })();
+    </script>
     {% endif %}
 
     <!-- ========================================== -->
