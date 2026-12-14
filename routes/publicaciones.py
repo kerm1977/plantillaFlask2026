@@ -221,7 +221,16 @@ def evento_detalle_pub(pid):
     from helpers.google_calendar import generate_google_calendar_link_pub
     google_calendar_link = generate_google_calendar_link_pub(pub)
     
-    return render_template('evento_detalle.html', pub=pub, mostrar=mostrar, rifas=rifas, mp3_files=_mp3_list(), google_calendar_link=google_calendar_link, patros=_patros_list(pub))
+    import re as _re
+    _m = _re.search(r'/rifas?/(\d+)', pub.rifa_url or '')
+    rifa_sel_id = int(_m.group(1)) if _m else None
+    if pub.rifa_btn_activo == '1':
+        rifa_visible = bool(pub.rifa_url)
+    elif pub.rifa_btn_activo == '0':
+        rifa_visible = False
+    else:
+        rifa_visible = bool(pub.rifa_url)
+    return render_template('evento_detalle.html', pub=pub, mostrar=mostrar, rifas=rifas, mp3_files=_mp3_list(), google_calendar_link=google_calendar_link, patros=_patros_list(pub), rifa_sel_id=rifa_sel_id, rifa_visible=rifa_visible)
 
 
 @bp.route('/eventos')
@@ -234,6 +243,22 @@ def eventos_publicos():
         item.google_calendar_link = generate_google_calendar_link_pub(item)
     
     return render_template('eventos_lista.html', items=items)
+
+
+@bp.route('/api/publicaciones/<int:pid>/rifa-boton', methods=['POST'])
+def api_pub_rifa_boton(pid):
+    # BLINDADO: solo Superusuario activa/desactiva el boton Ir a la Rifa y elige la rifa vinculada.
+    if session.get('role') != 'Superusuario': return jsonify({'error': 'No autorizado'}), 403
+    data = request.get_json() or {}
+    p = Publicacion.query.get_or_404(pid)
+    rid = data.get('rifa_id')
+    if rid:
+        rf = Raffle.query.filter_by(id=int(rid), is_active=True).first()
+        if not rf: return jsonify({'error': 'Rifa inexistente o inactiva'}), 404
+        p.rifa_url = '/rifas/%d' % rf.id
+    p.rifa_btn_activo = '1' if data.get('activo') else '0'
+    db.session.commit()
+    return jsonify({'ok': True, 'activo': p.rifa_btn_activo == '1', 'rifa_url': p.rifa_url or ''})
 
 
 @bp.route('/api/publicaciones/<int:pid>/monto-recaudado', methods=['POST'])

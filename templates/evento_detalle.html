@@ -44,9 +44,9 @@
   {% endif %}
 
   <!-- BOTONES DE RIFA + SOLO COLABORAR -->
-  {% if pub.tipo_evento == 'Rifa' and (show_all or 'rifa' in mostrar) %}
+  {% if (pub.tipo_evento == 'Rifa' or (pub.rifa_btn_activo == '1' and pub.rifa_url)) and (show_all or 'rifa' in mostrar) %}
   <div class="d-flex flex-wrap gap-3 mb-4 align-items-center">
-    {% if pub.rifa_url %}
+    {% if pub.rifa_url and pub.rifa_btn_activo != '0' %}
     {% set rifa_link = pub.rifa_url.replace('/rifa/', '/rifas/') %}
     <a href="{{ rifa_link }}" class="btn btn-orange rounded-pill px-4 py-2 fw-bold fs-5">
       <i class="bi bi-ticket-perforated me-2"></i>{% if pub.rifa_url_2 %}Primera Rifa{% else %}Ir a la Rifa{% endif %}
@@ -88,6 +88,46 @@
       <i class="bi bi-google me-2"></i>Agregar a G.Calendar
     </a>
   </div>
+  {% endif %}
+
+  {% if session.get('role') == 'Superusuario' %}
+  <!-- BLINDADO: control exclusivo Superusuario - activar/desactivar y vincular rifa del evento -->
+  <div class="mb-4 p-3 rounded-4" style="background:rgba(69,52,35,0.05);border:1px dashed rgba(69,52,35,0.4);max-width:540px;">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <i class="bi bi-ticket-perforated-fill" style="color:#453423;"></i>
+      <strong style="color:#453423;font-size:.95rem;">Botón «Ir a la Rifa» <small class="text-muted fw-normal">(solo usted ve este control)</small></strong>
+      <div class="form-check form-switch ms-auto mb-0">
+        <input class="form-check-input" type="checkbox" role="switch" id="swRifaBtn"
+               {% if rifa_visible %}checked{% endif %} onchange="rifaBotonCambiar()">
+      </div>
+    </div>
+    <select id="selRifaBtn" class="form-select form-select-sm mt-2" onchange="rifaBotonCambiar()">
+      <option value="">— Seleccione la rifa a vincular —</option>
+      {% for r in rifas %}
+      <option value="{{ r.id }}" {% if rifa_sel_id == r.id %}selected{% endif %}>{{ r.name }}{% if r.raffle_date %} · {{ r.raffle_date.strftime('%d/%m/%Y') }}{% endif %}</option>
+      {% endfor %}
+    </select>
+    {% if not rifas %}<small class="text-muted d-block mt-1">No hay rifas activas por el momento; créela en la sección de rifas y vuelva aquí.</small>{% endif %}
+  </div>
+  <script>
+  async function rifaBotonCambiar() {
+    const activo = document.getElementById('swRifaBtn').checked;
+    const rid = document.getElementById('selRifaBtn').value;
+    if (activo && !rid) {
+      alert('Seleccione primero cuál rifa activa se vincula con este evento.');
+      document.getElementById('swRifaBtn').checked = false;
+      return;
+    }
+    try {
+      const resp = await fetch('/api/publicaciones/{{ pub.id }}/rifa-boton', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({activo: activo, rifa_id: rid ? parseInt(rid) : null})
+      });
+      if (!resp.ok) { const e = await resp.json().catch(() => ({})); alert(e.error || 'Error al guardar'); return; }
+      location.reload();
+    } catch (err) { alert('Sin conexión, intente de nuevo'); }
+  }
+  </script>
   {% endif %}
 
   <div class="row g-4 mt-1">

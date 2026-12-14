@@ -17,6 +17,7 @@ class Publicacion(db.Model):
     descripcion     = db.Column(db.Text)
     tipo_evento     = db.Column(db.String(50))
     rifa_url        = db.Column(db.String(500))
+    rifa_btn_activo = db.Column(db.String(2), default='')
     rifa_url_2      = db.Column(db.String(500))
     lugar           = db.Column(db.String(200))
     punto_salida    = db.Column(db.String(200))

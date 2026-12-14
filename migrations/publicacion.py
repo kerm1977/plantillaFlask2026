@@ -22,6 +22,7 @@ def _migrate_publicacion():
             ("rifa_url_2",          "VARCHAR(500)"),
             ("colaborar_detalle",   "VARCHAR(300) DEFAULT 'Apoyo Sueños de Vida'"),
             ("patrocinadores",      "TEXT DEFAULT '[]'"),
+            ("rifa_btn_activo",     "VARCHAR(2) DEFAULT ''"),
         ]
         for col, definition in migrations:
             if col not in existing_cols:
