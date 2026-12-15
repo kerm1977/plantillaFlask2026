@@ -14,6 +14,16 @@
 </style>
 {% set show_all = not mostrar %}
 
+{% macro btn_monto() %}
+{% if session.get('role') == 'Superusuario' %}
+<button type="button" class="btn rounded-pill px-4 py-2 fw-bold fs-5"
+        style="background:rgba(69,52,35,0.1);color:#453423;border:2px solid rgba(69,52,35,0.35);"
+        onclick="abrirModalMontoRecaudado()" title="Modificar monto recaudado (solo Superusuario)">
+  <i class="bi bi-cash-coin me-2"></i>Modificar monto
+</button>
+{% endif %}
+{% endmacro %}
+
 {% if pub.audio_filename %}
 <audio id="bgAudio" src="{{ url_for('static', filename='musica/' + pub.audio_filename) }}" preload="auto"></audio>
 {% endif %}
@@ -83,6 +93,7 @@
             data-bs-toggle="modal" data-bs-target="#modalColaborar">
       <i class="bi bi-heart-fill me-2"></i>Colaborar
     </button>
+    {{ btn_monto() }}
   </div>
   {% elif (pub.sinpe_info and (show_all or 'sinpe' in mostrar)) or (pub.cuenta_info and (show_all or 'cuenta' in mostrar)) %}
   <div class="d-flex flex-wrap gap-3 mb-4 align-items-center">
@@ -95,6 +106,7 @@
             data-bs-toggle="modal" data-bs-target="#modalColaborar">
       <i class="bi bi-heart-fill me-2"></i>Colaborar
     </button>
+    {{ btn_monto() }}
   </div>
   {% else %}
   <div class="d-flex flex-wrap gap-3 mb-4 align-items-center">
@@ -102,6 +114,7 @@
        style="background:rgba(59,89,152,0.1);color:#3b5998;border:2px solid rgba(59,89,152,0.3);">
       <i class="bi bi-google me-2"></i>Agregar a G.Calendar
     </a>
+    {{ btn_monto() }}
   </div>
   {% endif %}
 
@@ -290,6 +303,27 @@
     </div>
   </div>
 </div>
+<!-- BLINDADO: modal de modificacion de monto recaudado, exclusivo Superusuario. -->
+<div class="modal fade" id="montoRecaudadoModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content rounded-4">
+      <div class="modal-header" style="background:#453423;color:#fff;border-radius:1rem 1rem 0 0;">
+        <h6 class="modal-title fw-bold"><i class="bi bi-cash-coin me-2"></i>Monto recaudado</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label fw-bold small">Monto en colones</label>
+        <input type="number" id="montoRecaudadoInput" class="form-control mb-2" min="0" step="1">
+        <label class="form-label fw-bold small">Justificación (interna)</label>
+        <input type="text" id="paymentJustificationInput" class="form-control mb-3" value="{{ pub.payment_justification or '' }}" placeholder="Opcional">
+        <button type="button" class="btn w-100 rounded-pill text-white" style="background:#453423;" onclick="guardarMontoRecaudado()">
+          <i class="bi bi-check-lg me-1"></i>Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- BLINDADO: doble confirmacion para eliminar patrocinador. -->
 <div class="modal fade" id="modalPatroDel1" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-sm">
