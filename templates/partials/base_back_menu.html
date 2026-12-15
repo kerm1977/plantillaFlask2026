@@ -47,51 +47,17 @@
             }
         } catch (e) {}
         var dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
-        // BLINDADO: fisica de bola de pool. Al soltar el icono lanzado sigue con la
-        // velocidad del arrastre, rebota en los bordes y frena gradualmente.
-        var trail = [], animando = false, svx = 0, svy = 0;
-        function guardarPos() {
-            var x = parseFloat(el.style.left), y = parseFloat(el.style.top);
-            if (isNaN(x) || isNaN(y)) { var r = el.getBoundingClientRect(); x = r.left; y = r.top; }
-            x = Math.max(0, x); y = Math.max(0, y);
-            try { localStorage.setItem(KEY, JSON.stringify({x: x, y: y})); } catch (e) {}
-        }
-        function bolaPool(vx, vy) {
-            if (animando) return;
-            animando = true;
-            var friccion = 0.988, restitucion = 0.8;
-            var r0 = el.getBoundingClientRect();
-            var px = parseFloat(el.style.left) || r0.left, py = parseFloat(el.style.top) || r0.top;
-            var w = r0.width, h = r0.height;
-            (function paso() {
-                if (dragging) { animando = false; return; }
-                px += vx; py += vy;
-                if (px <= 0) { px = 0; vx = -vx * restitucion; }
-                if (px >= window.innerWidth - w) { px = window.innerWidth - w; vx = -vx * restitucion; }
-                if (py <= 0) { py = 0; vy = -vy * restitucion; }
-                if (py >= window.innerHeight - h) { py = window.innerHeight - h; vy = -vy * restitucion; }
-                vx *= friccion; vy *= friccion;
-                el.style.left = px + 'px';
-                el.style.top = py + 'px';
-                el.style.bottom = 'auto';
-                if (Math.abs(vx) + Math.abs(vy) > 0.25) {
-                    requestAnimationFrame(paso);
-                } else {
-                    animando = false;
-                    guardarPos();
-                    setTimeout(function() { moved = false; }, 60);
-                }
-            })();
-        }
+        el.style.touchAction = 'none';
+        el.draggable = false;
+        el.addEventListener('dragstart', function(ev) { ev.preventDefault(); });
+        el.querySelectorAll('img').forEach(function(im) { im.draggable = false; im.style.pointerEvents = 'none'; });
         el.addEventListener('pointerdown', function(ev) {
             dragging = true; moved = false;
-            trail = []; svx = 0; svy = 0;
             sx = ev.clientX; sy = ev.clientY;
             var r = el.getBoundingClientRect();
             ox = r.left; oy = r.top;
-            try { el.setPointerCapture(ev.pointerId); } catch (e) {}
         });
-        el.addEventListener('pointermove', function(ev) {
+        window.addEventListener('pointermove', function(ev) {
             if (!dragging) return;
             var dx = ev.clientX - sx, dy = ev.clientY - sy;
             if (!moved && Math.abs(dx) + Math.abs(dy) < 8) return;
@@ -102,46 +68,14 @@
             el.style.left = nx + 'px';
             el.style.top = ny + 'px';
             el.style.bottom = 'auto';
-            var p = {x: ev.clientX, y: ev.clientY, t: performance.now()};
-            if (trail.length) {
-                var u = trail[trail.length - 1];
-                var dt = p.t - u.t;
-                if (dt > 0 && dt < 90) {
-                    svx = svx * 0.55 + ((p.x - u.x) / dt * 16.7) * 0.45;
-                    svy = svy * 0.55 + ((p.y - u.y) / dt * 16.7) * 0.45;
-                }
-            }
-            trail.push(p);
-            if (trail.length > 40) trail.shift();
         });
-        el.addEventListener('pointerup', function(ev) {
+        window.addEventListener('pointerup', function() {
             if (!dragging) return;
             dragging = false;
-            try { el.releasePointerCapture(ev.pointerId); } catch (e) {}
             if (moved) {
-                var vx = 0, vy = 0;
-                if (trail.length >= 2) {
-                    var ult = trail[trail.length - 1];
-                    var base = trail[0];
-                    for (var ti = trail.length - 1; ti >= 0; ti--) {
-                        if (ult.t - trail[ti].t > 250) break;
-                        base = trail[ti];
-                    }
-                    var dtT = ult.t - base.t;
-                    if (dtT > 10) {
-                        vx = (ult.x - base.x) / dtT * 16.7 * 1.5;
-                        vy = (ult.y - base.y) / dtT * 16.7 * 1.5;
-                    }
-                }
-                var vtot = Math.abs(vx) + Math.abs(vy);
-                if (vtot > 55) { vx = vx * 55 / vtot; vy = vy * 55 / vtot; }
-                window.__bolaV = [Math.round(vx * 10) / 10, Math.round(vy * 10) / 10];
-                if (Math.abs(vx) + Math.abs(vy) > 1) {
-                    bolaPool(vx, vy);
-                } else {
-                    guardarPos();
-                    setTimeout(function() { moved = false; }, 60);
-                }
+                var r = el.getBoundingClientRect();
+                try { localStorage.setItem(KEY, JSON.stringify({x: r.left, y: r.top})); } catch (e) {}
+                setTimeout(function() { moved = false; }, 60);
             }
         });
         el.addEventListener('click', function(ev) {
