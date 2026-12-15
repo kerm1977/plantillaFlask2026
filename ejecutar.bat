@@ -35,6 +35,8 @@ for /f "tokens=5" %%a in ('netstat -aon ^| findstr :5050 ^| findstr LISTENING') 
 start "TRIBU_WATCHER" cmd /c "%~f0" TRIBU_WATCHER
 start "CLOUD_WATCHER" cmd /c "%~f0" CLOUD_WATCHER
 start "PUENTE_WATCHER" cmd /c "%~f0" PUENTE_WATCHER
+:: BLINDADO: modo servidor - ni cerrar la tapa apaga el sistema (Away Mode)
+start "" /min env\Scripts\pythonw.exe mantener_despierto.py
 goto fin
 
 :limpiar_cloudflare
