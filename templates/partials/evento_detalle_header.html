@@ -4,9 +4,24 @@
 ============================================================== -->
 <div class="w-100 pt-5 pb-4 px-3 px-md-5" style="background:linear-gradient(135deg,rgba(255,140,0,0.1),rgba(255,193,7,0.06));">
   <div class="container-lg text-center">
-    {% if pub.logo_filename %}
-    <img src="{{ url_for('static', filename='uploads/publicaciones/' + pub.logo_filename) }}"
-         style="width:clamp(320px,38vw,450px);height:clamp(320px,38vw,450px);object-fit:cover;border-radius:50%;margin-bottom:1.2rem;" alt="logo">
+    {% if pub.logo_filename or session.get('role') == 'Superusuario' %}
+    <!-- BLINDADO: imagen del evento con proporciones originales, responsiva;
+         el lapiz solo lo ve el Superusuario y permite cambiarla en vivo. -->
+    <div style="position:relative;display:inline-block;margin-bottom:1.2rem;">
+      {% if pub.logo_filename %}
+      <img id="logoEventoImg" src="{{ url_for('static', filename='uploads/publicaciones/' + pub.logo_filename) }}"
+           style="max-width:min(420px,82vw);max-height:420px;width:auto;height:auto;border-radius:22px;box-shadow:0 10px 30px rgba(60,50,30,0.22);display:block;" alt="logo">
+      {% else %}
+      <div id="logoEventoVacio" style="padding:1rem 1.6rem;border:2px dashed rgba(69,52,35,0.3);border-radius:22px;color:#453423;font-size:0.9rem;">Sin imagen</div>
+      {% endif %}
+      {% if session.get('role') == 'Superusuario' %}
+      <button type="button" onclick="document.getElementById('logoEvFile').click()" title="Cambiar imagen"
+              style="position:absolute;bottom:8px;right:8px;width:38px;height:38px;border-radius:50%;border:none;background:#453423;color:#f5efe0;box-shadow:0 3px 10px rgba(0,0,0,0.3);cursor:pointer;font-size:1rem;">
+        <i class="bi bi-pencil-fill"></i>
+      </button>
+      <input type="file" id="logoEvFile" accept="image/*" style="display:none" onchange="subirLogoEvento(this)">
+      {% endif %}
+    </div>
     {% endif %}
     <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-md-end mb-3">
       {% if pub.audio_filename %}
@@ -146,3 +161,17 @@
   </div>
   {% endif %}
 </div>
+
+{% if session.get('role') == 'Superusuario' %}
+<script>
+// BLINDADO: sube la nueva imagen del evento (logo) usando el endpoint existente.
+function subirLogoEvento(input) {
+    if (!input.files || !input.files[0]) return;
+    var fd = new FormData();
+    fd.append('logo', input.files[0]);
+    fetch('/api/publicaciones/{{ pub.id }}', {method: 'PUT', body: fd})
+        .then(function(r) { if (!r.ok) throw new Error('err'); location.reload(); })
+        .catch(function() { alert('No se pudo cambiar la imagen. Intente de nuevo.'); input.value = ''; });
+}
+</script>
+{% endif %}
