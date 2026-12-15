@@ -59,6 +59,7 @@
             animando = true;
             var friccion = 0.965, restitucion = 0.72;
             (function paso() {
+                if (dragging) { animando = false; return; }
                 var r = el.getBoundingClientRect();
                 var nx = r.left + vx, ny = r.top + vy;
                 if (nx <= 0) { nx = 0; vx = -vx * restitucion; }
