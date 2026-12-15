@@ -57,7 +57,7 @@
         function bolaPool(vx, vy) {
             if (animando) return;
             animando = true;
-            var friccion = 0.965, restitucion = 0.72;
+            var friccion = 0.985, restitucion = 0.78;
             (function paso() {
                 if (dragging) { animando = false; return; }
                 var r = el.getBoundingClientRect();
@@ -70,7 +70,7 @@
                 el.style.left = nx + 'px';
                 el.style.top = ny + 'px';
                 el.style.bottom = 'auto';
-                if (Math.abs(vx) + Math.abs(vy) > 0.35) {
+                if (Math.abs(vx) + Math.abs(vy) > 0.25) {
                     requestAnimationFrame(paso);
                 } else {
                     animando = false;
@@ -105,15 +105,19 @@
             dragging = false;
             if (moved) {
                 var vx = 0, vy = 0;
-                if (trail.length >= 2) {
-                    var a = trail[0], b = trail[trail.length - 1];
-                    var dt = (b.t - a.t) / 16.7 || 1;
-                    vx = (b.x - a.x) / dt * 1.1;
-                    vy = (b.y - a.y) / dt * 1.1;
-                    var vtot = Math.abs(vx) + Math.abs(vy);
-                    if (vtot > 60) { vx = vx * 60 / vtot; vy = vy * 60 / vtot; }
+                var ahora = performance.now();
+                var recientes = trail.filter(function(p) { return ahora - p.t < 120; });
+                if (recientes.length >= 2) {
+                    var a = recientes[0], b = recientes[recientes.length - 1];
+                    var dtMs = b.t - a.t;
+                    if (dtMs > 4) {
+                        vx = (b.x - a.x) / dtMs * 16.7;
+                        vy = (b.y - a.y) / dtMs * 16.7;
+                        var vtot = Math.abs(vx) + Math.abs(vy);
+                        if (vtot > 45) { vx = vx * 45 / vtot; vy = vy * 45 / vtot; }
+                    }
                 }
-                if (Math.abs(vx) + Math.abs(vy) > 2) {
+                if (Math.abs(vx) + Math.abs(vy) > 1.5) {
                     bolaPool(vx, vy);
                 } else {
                     guardarPos();
