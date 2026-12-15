@@ -89,8 +89,9 @@
             sx = ev.clientX; sy = ev.clientY;
             var r = el.getBoundingClientRect();
             ox = r.left; oy = r.top;
+            try { el.setPointerCapture(ev.pointerId); } catch (e) {}
         });
-        window.addEventListener('pointermove', function(ev) {
+        el.addEventListener('pointermove', function(ev) {
             if (!dragging) return;
             var dx = ev.clientX - sx, dy = ev.clientY - sy;
             if (!moved && Math.abs(dx) + Math.abs(dy) < 8) return;
@@ -113,9 +114,10 @@
             trail.push(p);
             if (trail.length > 40) trail.shift();
         });
-        window.addEventListener('pointerup', function() {
+        el.addEventListener('pointerup', function(ev) {
             if (!dragging) return;
             dragging = false;
+            try { el.releasePointerCapture(ev.pointerId); } catch (e) {}
             if (moved) {
                 var vx = 0, vy = 0;
                 if (trail.length >= 2) {
