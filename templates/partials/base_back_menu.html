@@ -57,7 +57,7 @@
         function bolaPool(vx, vy) {
             if (animando) return;
             animando = true;
-            var friccion = 0.985, restitucion = 0.78;
+            var friccion = 0.988, restitucion = 0.8;
             (function paso() {
                 if (dragging) { animando = false; return; }
                 var r = el.getBoundingClientRect();
@@ -107,19 +107,30 @@
                 }
             }
             trail.push(p);
-            if (trail.length > 6) trail.shift();
+            if (trail.length > 40) trail.shift();
         });
         window.addEventListener('pointerup', function() {
             if (!dragging) return;
             dragging = false;
             if (moved) {
-                var vx = svx, vy = svy;
-                var pausa = performance.now() - (trail.length ? trail[trail.length - 1].t : 0);
-                if (pausa > 70) { var f = Math.max(0, 1 - (pausa - 70) / 130); vx *= f; vy *= f; }
+                var vx = 0, vy = 0;
+                if (trail.length >= 2) {
+                    var ult = trail[trail.length - 1];
+                    var base = trail[0];
+                    for (var ti = trail.length - 1; ti >= 0; ti--) {
+                        if (ult.t - trail[ti].t > 250) break;
+                        base = trail[ti];
+                    }
+                    var dtT = ult.t - base.t;
+                    if (dtT > 10) {
+                        vx = (ult.x - base.x) / dtT * 16.7 * 1.5;
+                        vy = (ult.y - base.y) / dtT * 16.7 * 1.5;
+                    }
+                }
                 var vtot = Math.abs(vx) + Math.abs(vy);
-                if (vtot > 45) { vx = vx * 45 / vtot; vy = vy * 45 / vtot; }
-                window.__bolaV = [Math.round(vx * 10) / 10, Math.round(vy * 10) / 10, Math.round(pausa)];
-                if (Math.abs(vx) + Math.abs(vy) > 1.5) {
+                if (vtot > 55) { vx = vx * 55 / vtot; vy = vy * 55 / vtot; }
+                window.__bolaV = [Math.round(vx * 10) / 10, Math.round(vy * 10) / 10];
+                if (Math.abs(vx) + Math.abs(vy) > 1) {
                     bolaPool(vx, vy);
                 } else {
                     guardarPos();
