@@ -47,12 +47,40 @@
             }
         } catch (e) {}
         var dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
-        el.style.touchAction = 'none';
-        el.draggable = false;
-        el.addEventListener('dragstart', function(ev) { ev.preventDefault(); });
-        el.querySelectorAll('img').forEach(function(im) { im.draggable = false; im.style.pointerEvents = 'none'; });
+        // BLINDADO: fisica de bola de pool. Al soltar el icono lanzado sigue con la
+        // velocidad del arrastre, rebota en los bordes y frena gradualmente.
+        var trail = [], animando = false;
+        function guardarPos() {
+            var r = el.getBoundingClientRect();
+            try { localStorage.setItem(KEY, JSON.stringify({x: r.left, y: r.top})); } catch (e) {}
+        }
+        function bolaPool(vx, vy) {
+            if (animando) return;
+            animando = true;
+            var friccion = 0.965, restitucion = 0.72;
+            (function paso() {
+                var r = el.getBoundingClientRect();
+                var nx = r.left + vx, ny = r.top + vy;
+                if (nx <= 0) { nx = 0; vx = -vx * restitucion; }
+                if (nx >= window.innerWidth - r.width) { nx = window.innerWidth - r.width; vx = -vx * restitucion; }
+                if (ny <= 0) { ny = 0; vy = -vy * restitucion; }
+                if (ny >= window.innerHeight - r.height) { ny = window.innerHeight - r.height; vy = -vy * restitucion; }
+                vx *= friccion; vy *= friccion;
+                el.style.left = nx + 'px';
+                el.style.top = ny + 'px';
+                el.style.bottom = 'auto';
+                if (Math.abs(vx) + Math.abs(vy) > 0.35) {
+                    requestAnimationFrame(paso);
+                } else {
+                    animando = false;
+                    guardarPos();
+                    setTimeout(function() { moved = false; }, 60);
+                }
+            })();
+        }
         el.addEventListener('pointerdown', function(ev) {
             dragging = true; moved = false;
+            trail = [];
             sx = ev.clientX; sy = ev.clientY;
             var r = el.getBoundingClientRect();
             ox = r.left; oy = r.top;
@@ -68,14 +96,28 @@
             el.style.left = nx + 'px';
             el.style.top = ny + 'px';
             el.style.bottom = 'auto';
+            trail.push({x: ev.clientX, y: ev.clientY, t: performance.now()});
+            if (trail.length > 6) trail.shift();
         });
         window.addEventListener('pointerup', function() {
             if (!dragging) return;
             dragging = false;
             if (moved) {
-                var r = el.getBoundingClientRect();
-                try { localStorage.setItem(KEY, JSON.stringify({x: r.left, y: r.top})); } catch (e) {}
-                setTimeout(function() { moved = false; }, 60);
+                var vx = 0, vy = 0;
+                if (trail.length >= 2) {
+                    var a = trail[0], b = trail[trail.length - 1];
+                    var dt = (b.t - a.t) / 16.7 || 1;
+                    vx = (b.x - a.x) / dt * 1.1;
+                    vy = (b.y - a.y) / dt * 1.1;
+                    var vtot = Math.abs(vx) + Math.abs(vy);
+                    if (vtot > 60) { vx = vx * 60 / vtot; vy = vy * 60 / vtot; }
+                }
+                if (Math.abs(vx) + Math.abs(vy) > 2) {
+                    bolaPool(vx, vy);
+                } else {
+                    guardarPos();
+                    setTimeout(function() { moved = false; }, 60);
+                }
             }
         });
         el.addEventListener('click', function(ev) {
