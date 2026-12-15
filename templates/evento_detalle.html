@@ -247,9 +247,17 @@
   <!-- FLYER COMPLETO — fuera del row, siempre debajo de todo el contenido -->
   {% if pub.flyer_filename %}
   {% set flyer_url = url_for('static', filename='uploads/publicaciones/' + pub.flyer_filename) %}
-  <div class="mt-4 flyer-shimmer" style="max-width:520px;margin-left:auto;margin-right:auto;"
+  <div class="mt-4 flyer-shimmer" style="max-width:520px;margin-left:auto;margin-right:auto;position:relative;"
        onclick="document.getElementById('flyerModal').querySelector('img').src='{{ flyer_url }}'; new bootstrap.Modal(document.getElementById('flyerModal')).show();">
     <img src="{{ flyer_url }}" alt="{{ pub.nombre }}">
+    {% if session.get('role') == 'Superusuario' %}
+    <!-- BLINDADO: lapiz para cambiar el flyer en vivo, solo Superusuario. -->
+    <button type="button" title="Cambiar flyer" onclick="event.stopPropagation();document.getElementById('flyerEvFile').click()"
+            style="position:absolute;bottom:12px;right:12px;width:42px;height:42px;border-radius:50%;border:none;background:#453423;color:#f5efe0;box-shadow:0 3px 10px rgba(0,0,0,0.35);cursor:pointer;font-size:1.05rem;z-index:5;">
+      <i class="bi bi-pencil-fill"></i>
+    </button>
+    <input type="file" id="flyerEvFile" accept="image/*" style="display:none" onchange="abrirRecorteImagen(this, 'flyer')">
+    {% endif %}
   </div>
   <p class="text-center mt-2 small text-muted"><i class="bi bi-zoom-in me-1"></i>Toca el flyer para verlo completo</p>
   {% endif %}
@@ -425,4 +433,75 @@ async function patroEvEliminarConfirmado() {
 
 
 {% include 'partials/evento_detalle_scripts.html' %}
+
+{% if session.get('role') == 'Superusuario' %}
+<!-- BLINDADO: recortador de imagen en vivo (logo y flyer del evento), solo Superusuario.
+     Permite ajustar zoom/encuadre y recortar antes de subir, sin editores externos. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.css">
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.js"></script>
+<div class="modal fade" id="modalRecorteImg" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-crop me-2"></i>Ajustar y recortar imagen</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div style="max-height:60vh;overflow:hidden;background:#222;border-radius:12px;">
+          <img id="recorteImgSrc" style="max-width:100%;display:block;">
+        </div>
+        <div class="d-flex gap-2 justify-content-center mt-3 flex-wrap">
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="recorteZoom(0.15)"><i class="bi bi-zoom-in"></i> Acercar</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="recorteZoom(-0.15)"><i class="bi bi-zoom-out"></i> Alejar</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="recorteInst.cropper && recorteInst.cropper.rotate(90)"><i class="bi bi-arrow-clockwise"></i> Rotar</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="recorteInst.cropper && recorteInst.cropper.reset()"><i class="bi bi-arrow-counterclockwise"></i> Restablecer</button>
+        </div>
+      </div>
+      <div class="modal-footer border-0 justify-content-center gap-2">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-outline-success rounded-pill px-4" onclick="subirSinRecortar()"><i class="bi bi-check2 me-1"></i>Usar completa</button>
+        <button type="button" class="btn btn-orange rounded-pill px-4 fw-bold" onclick="confirmarRecorte()"><i class="bi bi-crop me-1"></i>Recortar y guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// BLINDADO: flujo de recorte - elegir archivo, ajustar en modal, subir recortada o completa.
+var recorteInst = {cropper: null, campo: null, input: null, modal: null};
+function abrirRecorteImagen(input, campo) {
+    if (!input.files || !input.files[0]) return;
+    recorteInst.campo = campo;
+    recorteInst.input = input;
+    var img = document.getElementById('recorteImgSrc');
+    img.src = URL.createObjectURL(input.files[0]);
+    if (!recorteInst.modal) recorteInst.modal = new bootstrap.Modal(document.getElementById('modalRecorteImg'));
+    recorteInst.modal.show();
+    document.getElementById('modalRecorteImg').addEventListener('shown.bs.modal', function initCrop() {
+        if (recorteInst.cropper) { recorteInst.cropper.destroy(); recorteInst.cropper = null; }
+        recorteInst.cropper = new Cropper(img, {viewMode: 1, autoCropArea: 0.9, background: false});
+    }, {once: true});
+}
+function recorteZoom(z) { if (recorteInst.cropper) recorteInst.cropper.zoom(z); }
+function recorteEnviarBlob(blob) {
+    var fd = new FormData();
+    fd.append(recorteInst.campo, blob, 'imagen.jpg');
+    fetch('/api/publicaciones/{{ pub.id }}', {method: 'PUT', body: fd})
+        .then(function(r) { if (!r.ok) throw new Error('err'); location.reload(); })
+        .catch(function() { alert('No se pudo cambiar la imagen. Intente de nuevo.'); });
+}
+function confirmarRecorte() {
+    if (!recorteInst.cropper) return;
+    recorteInst.cropper.getCroppedCanvas({maxWidth: 1600, maxHeight: 1600, imageSmoothingQuality: 'high'})
+        .toBlob(function(blob) {
+            recorteInst.modal.hide();
+            recorteEnviarBlob(blob);
+        }, 'image/jpeg', 0.92);
+}
+function subirSinRecortar() {
+    recorteInst.modal.hide();
+    recorteEnviarBlob(recorteInst.input.files[0]);
+}
+</script>
+{% endif %}
+
 {% endblock %}

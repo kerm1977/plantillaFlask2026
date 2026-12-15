@@ -106,6 +106,19 @@
                                 <label class="text-uppercase text-secondary fw-bold mb-1 d-block" style="font-size: 0.7rem;"><i class="bi bi-info-circle-fill text-orange me-1"></i> Información adicional</label>
                                 <div class="fw-semibold text-break fs-6 ps-2 text-dark">{{ user.other_info or 'Sin información adicional' }}</div>
                             </div>
+                            <!-- BLINDADO: fila de contrasena con lapiz; abre el modal de edicion
+                                 que ya contiene Nueva Contrasena + verificacion. -->
+                            <div class="info-item w-100">
+                                <label class="text-uppercase text-secondary fw-bold mb-1 d-block" style="font-size: 0.7rem;"><i class="bi bi-key-fill text-orange me-1"></i> Contraseña</label>
+                                <div class="fw-semibold fs-6 ps-2 text-dark d-flex align-items-center gap-2">
+                                    <span style="letter-spacing:2px;">••••••••</span>
+                                    <button type="button" title="Cambiar contraseña" data-bs-toggle="modal" data-bs-target="#editProfileModal"
+                                            onclick="setTimeout(function(){var p=document.getElementById('editPass');if(p){p.focus();p.scrollIntoView({behavior:'smooth',block:'center'});}},450)"
+                                            style="width:28px;height:28px;border-radius:50%;border:none;background:#453423;color:#f5efe0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
+                                        <i class="bi bi-pencil-fill" style="font-size:0.7rem;"></i>
+                                    </button>
+                                </div>
+                            </div>
                             {% if session.get('role') == 'Superusuario' %}
                             <div class="info-item w-100">
                                 <label class="text-uppercase text-secondary fw-bold mb-1 d-block" style="font-size: 0.7rem;"><i class="bi bi-shield-lock-fill text-orange me-1"></i> Rol de seguridad</label>
