@@ -51,24 +51,28 @@
         // velocidad del arrastre, rebota en los bordes y frena gradualmente.
         var trail = [], animando = false, svx = 0, svy = 0;
         function guardarPos() {
-            var r = el.getBoundingClientRect();
-            try { localStorage.setItem(KEY, JSON.stringify({x: r.left, y: r.top})); } catch (e) {}
+            var x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+            if (isNaN(x) || isNaN(y)) { var r = el.getBoundingClientRect(); x = r.left; y = r.top; }
+            x = Math.max(0, x); y = Math.max(0, y);
+            try { localStorage.setItem(KEY, JSON.stringify({x: x, y: y})); } catch (e) {}
         }
         function bolaPool(vx, vy) {
             if (animando) return;
             animando = true;
             var friccion = 0.988, restitucion = 0.8;
+            var r0 = el.getBoundingClientRect();
+            var px = parseFloat(el.style.left) || r0.left, py = parseFloat(el.style.top) || r0.top;
+            var w = r0.width, h = r0.height;
             (function paso() {
                 if (dragging) { animando = false; return; }
-                var r = el.getBoundingClientRect();
-                var nx = r.left + vx, ny = r.top + vy;
-                if (nx <= 0) { nx = 0; vx = -vx * restitucion; }
-                if (nx >= window.innerWidth - r.width) { nx = window.innerWidth - r.width; vx = -vx * restitucion; }
-                if (ny <= 0) { ny = 0; vy = -vy * restitucion; }
-                if (ny >= window.innerHeight - r.height) { ny = window.innerHeight - r.height; vy = -vy * restitucion; }
+                px += vx; py += vy;
+                if (px <= 0) { px = 0; vx = -vx * restitucion; }
+                if (px >= window.innerWidth - w) { px = window.innerWidth - w; vx = -vx * restitucion; }
+                if (py <= 0) { py = 0; vy = -vy * restitucion; }
+                if (py >= window.innerHeight - h) { py = window.innerHeight - h; vy = -vy * restitucion; }
                 vx *= friccion; vy *= friccion;
-                el.style.left = nx + 'px';
-                el.style.top = ny + 'px';
+                el.style.left = px + 'px';
+                el.style.top = py + 'px';
                 el.style.bottom = 'auto';
                 if (Math.abs(vx) + Math.abs(vy) > 0.25) {
                     requestAnimationFrame(paso);
