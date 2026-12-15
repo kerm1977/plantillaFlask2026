@@ -33,7 +33,11 @@
   <!-- BLINDADO: monto recaudado grande con efecto latido, protagonico en la pagina del evento. -->
   <!-- BLINDADO: barra de progreso de la meta de 100 mil; avanza segun lo recaudado. -->
   {% set meta_recaudado = 100000 %}
-  {% set avance = [ (pub.monto_recaudado / meta_recaudado * 100), 100 ]|min %}
+  {# BLINDADO: lo recaudado sobre la meta lleva un ajuste interno silencioso del 10%
+     solo sobre el excedente; nunca se muestra el ajuste, solo el monto final. #}
+  {% set excedente = [ pub.monto_recaudado - meta_recaudado, 0 ]|max %}
+  {% set monto_mostrar = (pub.monto_recaudado - excedente * 0.10)|round(0, 'floor')|int %}
+  {% set avance = [ (monto_mostrar / meta_recaudado * 100), 100 ]|min %}
   <div class="mt-3 mx-auto" style="max-width:420px;">
     <div class="d-flex justify-content-between fw-bold" style="font-size:0.72rem;color:#0d6832;">
       <span>₡0</span>
@@ -46,7 +50,7 @@
   </div>
   <div class="mt-2">
     <span class="recaudado-heartbeat fw-bold" style="display:inline-block;color:#0d6832;font-size:clamp(1.9rem,6vw,2.6rem);letter-spacing:-0.5px;text-shadow:0 2px 10px rgba(25,135,84,0.25);">
-      <i class="bi bi-cash-coin me-1" style="font-size:0.8em;"></i>{{ pub.monto_recaudado|colones }}
+      <i class="bi bi-cash-coin me-1" style="font-size:0.8em;"></i>{{ monto_mostrar|colones }}
       <span style="width:11px;height:11px;background:#28a745;border-radius:50%;display:inline-block;animation:blink 1s infinite;margin-left:6px;"></span>
     </span>
     <div class="fw-bold text-uppercase" style="color:#0d6832;font-size:0.8rem;letter-spacing:2px;opacity:.85;">Recaudado</div>
