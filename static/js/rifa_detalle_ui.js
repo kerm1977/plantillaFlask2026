@@ -117,7 +117,21 @@ function updateSelectionPanel() {
     document.getElementById('totalPrice').textContent = selectedNumbers.length * price;
 }
 
+function updateFloatingSelectButton() {
+    const fab = document.getElementById('floatingSelectBtn');
+    if (!fab) return;
+    if (selectedNumbers.length > 0) {
+        const price = window.RIFA_CONFIG ? window.RIFA_CONFIG.price : 0;
+        document.getElementById('fabCount').textContent = selectedNumbers.length;
+        document.getElementById('fabTotal').textContent = (selectedNumbers.length * price).toLocaleString();
+        fab.style.display = 'flex';
+    } else {
+        fab.style.display = 'none';
+    }
+}
+
 function updateMobileSelectButton() {
+    updateFloatingSelectButton();
     const mobileBtn = document.getElementById('mobileSelectBtn');
     if (!mobileBtn) return;
     
