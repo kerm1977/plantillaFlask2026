@@ -104,6 +104,8 @@ def offline_manifest():
         return jsonify({'error': 'No autorizado'}), 403
 
     static_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'static'))
+    OFFLINE_SKIP_EXT = ('.mp4', '.mov', '.webm', '.avi', '.mkv', '.apk', '.zip', '.pdf')
+    OFFLINE_MAX_FILE = 15 * 1024 * 1024  # 15 MB por archivo
     files = []
     total_bytes = 0
     latest_mtime_ns = 0
@@ -111,7 +113,7 @@ def offline_manifest():
         for root, dirs, names in os.walk(static_root):
             dirs[:] = [name for name in dirs if name != 'downloads']
             for name in names:
-                if name.lower().endswith('.apk'):
+                if name.lower().endswith(OFFLINE_SKIP_EXT):
                     continue
                 path = os.path.join(root, name)
                 relative = os.path.relpath(path, static_root).replace(os.sep, '/')
@@ -120,6 +122,8 @@ def offline_manifest():
                 except OSError:
                     continue
                 size = stat.st_size
+                if size > OFFLINE_MAX_FILE:
+                    continue
                 total_bytes += size
                 latest_mtime_ns = max(latest_mtime_ns, stat.st_mtime_ns)
                 files.append({

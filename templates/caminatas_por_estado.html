@@ -58,7 +58,7 @@
     <div class="list-group-item bg-transparent border-bottom border-white border-opacity-25 py-3 visitada-item" data-nombre="{{ ev.nombre_lugar }}">
       <div class="vista-imagen d-flex align-items-center gap-3">
         <a href="{{ url_for('main.detalles_evento', event_id=ev.id) }}">
-          <img src="{{ url_for('static', filename='uploads/' + ev.poster) if ev.poster else url_for('static', filename='default.png') }}" class="rounded-3 caminata-thumb" alt="{{ ev.nombre_lugar }}">
+          <img src="{{ url_for('static', filename='uploads/' + ev.poster) if ev.poster else url_for('static', filename='default.png') }}" class="rounded-3 caminata-thumb" alt="{{ ev.nombre_lugar }}" loading="lazy" decoding="async">
         </a>
         <div class="flex-grow-1 min-width-0">
           <a href="{{ url_for('main.detalles_evento', event_id=ev.id) }}" class="fw-bold text-dark d-block text-decoration-none nombre-texto">{{ ev.nombre_lugar }}</a>
@@ -92,7 +92,7 @@
     </div>
     {% else %}
     <div class="list-group-item bg-transparent border-bottom border-white border-opacity-25 py-3 d-flex align-items-center flex-wrap gap-3">
-      <img src="{{ url_for('static', filename='uploads/' + ev.poster) if ev.poster else url_for('static', filename='default.png') }}" class="rounded-3 caminata-thumb" alt="{{ ev.nombre_lugar }}">
+      <img src="{{ url_for('static', filename='uploads/' + ev.poster) if ev.poster else url_for('static', filename='default.png') }}" class="rounded-3 caminata-thumb" alt="{{ ev.nombre_lugar }}" loading="lazy" decoding="async">
       <div class="flex-grow-1 min-width-0">
         <a href="{{ url_for('main.detalles_evento', event_id=ev.id) }}" class="fw-bold text-dark d-block text-decoration-none stretched-link">{{ ev.nombre_lugar }}</a>
         <small class="text-muted d-block">

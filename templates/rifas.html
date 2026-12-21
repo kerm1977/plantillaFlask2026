@@ -105,7 +105,7 @@
                     <div class="p-3">
                         <img src="{{ url_for('static', filename='uploads/rifas/' + rifa.image_filename) }}" 
                              class="rounded-3 w-100 mb-2" style="max-height: 200px; object-fit: cover;" 
-                             alt="{{ rifa.name }}">
+                             alt="{{ rifa.name }}" loading="lazy" decoding="async">
                         
                         <h5 class="fw-bold mb-1">{{ rifa.name }}</h5>
                         <div class="d-flex gap-2 mb-2">
