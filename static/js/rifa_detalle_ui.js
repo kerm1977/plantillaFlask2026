@@ -168,26 +168,12 @@ function setRfStep(input, state) {
 function rifaNombreInput(el) {
     validateNameOnly(el);
     el.value = titleCaseName(el.value);
-    var ok = el.value.trim().length >= 3;
-    setRfStep(el, ok ? 'done' : 'active');
-    var phone = document.getElementById('modalPhone');
-    if (ok && phone && phone.disabled) {
-        phone.disabled = false;
-        setRfStep(phone, 'active');
-        phone.focus();
-    }
+    setRfStep(el, el.value.trim().length >= 3 ? 'done' : 'active');
 }
 
 function rifaPhoneInput(el) {
     validatePhoneOnly(el);
-    var ok = el.value.replace(/\D/g, '').length >= 8;
-    setRfStep(el, ok ? 'done' : 'active');
-    var pin = document.getElementById('modalPin');
-    if (ok && pin && pin.disabled) {
-        pin.disabled = false;
-        setRfStep(pin, 'active');
-        pin.focus();
-    }
+    setRfStep(el, el.value.replace(/\D/g, '').length >= 8 ? 'done' : 'active');
 }
 
 function rifaPinInput(el) {
@@ -202,10 +188,10 @@ function resetRifaModalFlow() {
     if (!n || !p || !pin) return;
     n.value = ''; p.value = ''; pin.value = '';
     n.disabled = false;
-    p.disabled = true;
-    pin.disabled = true;
+    p.disabled = false;
+    pin.disabled = false;
     setRfStep(n, 'active');
-    setRfStep(p, '');
-    setRfStep(pin, '');
+    setRfStep(p, 'active');
+    setRfStep(pin, 'active');
     n.focus();
 }

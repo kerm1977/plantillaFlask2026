@@ -11,6 +11,14 @@ function openUserDataModal() {
     if (!userDataModal) userDataModal = new bootstrap.Modal(document.getElementById('userDataModal'));
     document.getElementById('modalAutocompleteResults').style.display = 'none';
     if (typeof resetRifaModalFlow === 'function') resetRifaModalFlow();
+    var fab = document.getElementById('floatingSelectBtn');
+    if (fab) fab.style.display = 'none';
+    if (!userDataModal._fabHiddenBound) {
+        userDataModal._fabHiddenBound = true;
+        document.getElementById('userDataModal').addEventListener('hidden.bs.modal', function () {
+            if (typeof updateFloatingSelectButton === 'function') updateFloatingSelectButton();
+        });
+    }
     
     const modalNumbersDiv = document.getElementById('modalSelectedNumbers');
     modalNumbersDiv.innerHTML = selectedNumbers.map(num => 
