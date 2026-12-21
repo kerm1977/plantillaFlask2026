@@ -106,6 +106,10 @@ def create_app():
             # Sobreescribe el 'no-cache' que Flask pone en modo debug:
             # permite que Cloudflare sirva los estáticos desde el edge.
             response.headers['Cache-Control'] = 'public, max-age=43200'
+            # El service worker NUNCA debe cachearse: si queda viejo,
+            # los clientes no reciben las actualizaciones del sitio.
+            if request.path == '/static/sw.js':
+                response.headers['Cache-Control'] = 'no-cache, must-revalidate'
         else:
             response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
             response.headers['Pragma'] = 'no-cache'
