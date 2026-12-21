@@ -33,7 +33,17 @@
                 </div>
                 <div class="col-12">
                     <label class="form-label fw-bold">Descripción</label>
-                    <textarea name="detail" class="form-control" rows="3" required placeholder="Detalles de la rifa..."></textarea>
+                    <div class="d-flex flex-wrap gap-1 mb-1" onmousedown="Wysiwyg.guardarSeleccion('rifaDescEditor')">
+                        <button type="button" class="btn btn-sm btn-light rounded-circle" onclick="Wysiwyg.execCmd('rifaDescEditor','bold')" title="Negrita"><i class="bi bi-type-bold"></i></button>
+                        <button type="button" class="btn btn-sm btn-light rounded-circle" onclick="Wysiwyg.execCmd('rifaDescEditor','insertOrderedList')" title="Lista numerada"><i class="bi bi-list-ol"></i></button>
+                        <button type="button" class="btn btn-sm btn-light rounded-circle" onclick="Wysiwyg.execCmd('rifaDescEditor','insertUnorderedList')" title="Viñetas"><i class="bi bi-list-ul"></i></button>
+                        <button type="button" class="btn btn-sm btn-light rounded-circle" onclick="Wysiwyg.execCmd('rifaDescEditor','underline')" title="Subrayado"><i class="bi bi-type-underline"></i></button>
+                        <button type="button" class="btn btn-sm btn-light rounded-circle" onclick="Wysiwyg.execCmd('rifaDescEditor','strikeThrough')" title="Tachado"><i class="bi bi-type-strikethrough"></i></button>
+                        <button type="button" class="btn btn-sm btn-light rounded-circle" onclick="Wysiwyg.execCmd('rifaDescEditor','removeFormat')" title="Quitar formato"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div id="rifaDescEditor" contenteditable="true" class="form-control" data-placeholder="Detalles de la rifa..." style="min-height:90px;"></div>
+                    <input type="hidden" name="detail" id="rifaDescInput">
+                    <small class="text-muted">Seleccioná texto y aplicá negrita, listas, subrayado o tachado.</small>
                 </div>
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold">Fecha del Sorteo</label>
@@ -65,4 +75,23 @@
         </form>
     </div>
 </div>
+<style>
+#rifaDescEditor:empty::before { content: attr(data-placeholder); color: #adb5bd; }
+#rifaDescEditor ul, #rifaDescEditor ol { padding-left: 1.4rem; margin-bottom: .3rem; }
+#rifaDescEditor:focus { border-color: #ff8c00; box-shadow: 0 0 0 .2rem rgba(255,140,0,.15); }
+</style>
+<script src="{{ url_for('static', filename='js/wysiwyg.js') }}"></script>
+<script>
+(function () {
+    var ed = document.getElementById('rifaDescEditor');
+    var inp = document.getElementById('rifaDescInput');
+    function sync() { inp.value = ed.innerHTML; }
+    ed.addEventListener('input', sync);
+    ed.closest('form').addEventListener('submit', function (e) {
+        sync();
+        if (!ed.innerText.trim()) { e.preventDefault(); alert('La descripción es obligatoria'); ed.focus(); }
+    });
+    sync();
+})();
+</script>
 {% endblock %}
