@@ -9,6 +9,9 @@
 let selectedNumbers = [];
 let acTimeout = null;
 let userDataModal, clearModal;
+// El boton flotante solo aparece si el usuario toco numeros en ESTA visita;
+// las selecciones restauradas de localStorage no lo disparan.
+let _rifaSelEnEstaSesion = false;
 
 document.addEventListener('DOMContentLoaded', function() {
     const rifaId = window.RIFA_CONFIG ? window.RIFA_CONFIG.id : 0;
@@ -112,6 +115,7 @@ function toggleNumber(num) {
     const btn = document.querySelector(`.number-btn[data-number="${num}"]`);
     if (index > -1) { selectedNumbers.splice(index, 1); btn.classList.remove('btn-primary'); }
     else { selectedNumbers.push(num); btn.classList.add('btn-primary'); }
+    _rifaSelEnEstaSesion = true;
     saveToLocalStorage();
     updateSelectionPanel();
     updateMobileSelectButton();
@@ -129,7 +133,7 @@ function updateSelectionPanel() {
 function updateFloatingSelectButton() {
     const fab = document.getElementById('floatingSelectBtn');
     if (!fab) return;
-    if (selectedNumbers.length > 0) {
+    if (selectedNumbers.length > 0 && _rifaSelEnEstaSesion) {
         const price = window.RIFA_CONFIG ? window.RIFA_CONFIG.price : 0;
         document.getElementById('fabCount').textContent = selectedNumbers.length;
         document.getElementById('fabTotal').textContent = (selectedNumbers.length * price).toLocaleString();
