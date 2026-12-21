@@ -21,7 +21,7 @@
          toda la informacion de Suenos de Vida (/eventos/1). Su visibilidad la
          controla el trigger de Eventos Especiales (/admin/publicaciones). -->
     <!-- ========================================== -->
-    {% if site.icono_evento and not request.path.startswith('/eventos/') %}
+    {% if site.icono_evento and not request.path.startswith('/eventos/') and not request.path.startswith('/rifas') %}
     <a id="logoSuenosFlotante" href="{{ url_for('main.evento_detalle_pub', pid=site.icono_evento.id) }}" class="icono-suenos-flotante animate-heartbeat" title="{{ site.icono_evento.nombre }}">
         <span class="brand-logo-halo icono-suenos-halo">
             {% if site.icono_evento.logo %}
