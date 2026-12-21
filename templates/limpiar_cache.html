@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1c2b25">
+<title>Limpiando caché…</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column;
+         align-items:center; justify-content:center; background:#1c2b25;
+         color:#f5efe0; font-family:system-ui,sans-serif; text-align:center; }
+  .spin { width:52px; height:52px; border:5px solid rgba(255,255,255,.2);
+          border-top-color:#ff8c00; border-radius:50%;
+          animation: r 1s linear infinite; margin-bottom:20px; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  h2 { font-size:1.2rem; font-weight:700; }
+  p { opacity:.75; font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="spin"></div>
+<h2 id="msg">Eliminando caché del sitio…</h2>
+<p>Solo tarda unos segundos.</p>
+<script>
+(async function () {
+  var msg = document.getElementById('msg');
+  try {
+    if ('serviceWorker' in navigator) {
+      var regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(function (r) { return r.unregister(); }));
+    }
+    if ('caches' in window) {
+      var keys = await caches.keys();
+      await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+    }
+    msg.textContent = '¡Listo! Recargando con versión nueva…';
+    setTimeout(function () { location.href = '/'; }, 1200);
+  } catch (e) {
+    msg.textContent = 'Error: ' + e.message;
+  }
+})();
+</script>
+</body>
+</html>

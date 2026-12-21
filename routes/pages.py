@@ -40,6 +40,14 @@ def home():
     return caminatas()
 
 
+@bp.route('/limpiar-cache')
+def limpiar_cache():
+    # Pagina utilitaria: borra service workers y CacheStorage del navegador
+    # y recarga. Se usa cuando una version vieja del SW deja contenido
+    # obsoleto pegado en el cliente.
+    return render_template('limpiar_cache.html')
+
+
 @bp.route('/inicio')
 def inicio():
     token = request.args.get('token')
