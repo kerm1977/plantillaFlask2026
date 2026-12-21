@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Limpiar selecciones guardadas que ya fueron compradas por otros:
     // los numeros vendidos no se renderizan como .number-btn
     var disponibles = {};
-    document.querySelectorAll('.number-btn[data-number]').forEach(function (b) {
+    document.querySelectorAll('.number-btn[data-number]:not([disabled])').forEach(function (b) {
         disponibles[b.getAttribute('data-number')] = true;
     });
     var antes = selectedNumbers.length;

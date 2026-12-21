@@ -131,11 +131,19 @@
         <h4 class="fw-bold mb-3">Selecciona tu Número</h4>
         
         <div id="numbersGrid">
-            {% for num in available_numbers %}
+            {% for i in range(100) %}
+            {% set num = '%02d' % i %}
+            {% if num in selected_numbers %}
+            <button class="number-btn btn-warning-orange" data-number="{{ num }}" disabled
+                    title="Vendido">
+                {{ num }}
+            </button>
+            {% else %}
             <button class="number-btn"
                     data-number="{{ num }}" onclick="toggleNumber('{{ num }}')">
                 {{ num }}
             </button>
+            {% endif %}
             {% endfor %}
         </div>
         
