@@ -23,6 +23,15 @@ document.addEventListener('DOMContentLoaded', function() {
         console.warn('Error cargando selecciones del localStorage:', e);
         selectedNumbers = [];
     }
+    // Limpiar selecciones guardadas que ya fueron compradas por otros:
+    // los numeros vendidos no se renderizan como .number-btn
+    var disponibles = {};
+    document.querySelectorAll('.number-btn[data-number]').forEach(function (b) {
+        disponibles[b.getAttribute('data-number')] = true;
+    });
+    var antes = selectedNumbers.length;
+    selectedNumbers = selectedNumbers.filter(function (n) { return disponibles[n]; });
+    if (selectedNumbers.length !== antes) saveToLocalStorage();
     // Actualizar estado visual de los botones con las selecciones cargadas
     selectedNumbers.forEach(num => {
         const btn = document.querySelector(`.number-btn[data-number="${num}"]`);

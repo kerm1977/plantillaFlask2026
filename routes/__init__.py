@@ -110,7 +110,7 @@ from routes import (        # noqa: E402, F401
     forms_public,
     forms_responses,
     forms_export,
-    rifas_admin, rifas_public, rifas_json_backup, agenda, notes,
+    rifas_admin, rifas_public, rifas_json_backup, rifas_selecciones, agenda, notes,
     admin_holidays,
     home_media,
     points,
