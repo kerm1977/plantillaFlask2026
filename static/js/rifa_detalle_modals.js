@@ -9,10 +9,8 @@
 function openUserDataModal() {
     if (selectedNumbers.length === 0) { alert('Primero selecciona números'); return; }
     if (!userDataModal) userDataModal = new bootstrap.Modal(document.getElementById('userDataModal'));
-    document.getElementById('modalCedula').value = '';
-    document.getElementById('modalPhone').value = '';
-    document.getElementById('modalPin').value = '';
     document.getElementById('modalAutocompleteResults').style.display = 'none';
+    if (typeof resetRifaModalFlow === 'function') resetRifaModalFlow();
     
     const modalNumbersDiv = document.getElementById('modalSelectedNumbers');
     modalNumbersDiv.innerHTML = selectedNumbers.map(num => 

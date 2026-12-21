@@ -147,3 +147,65 @@ function updateMobileSelectButton() {
         mobileBtn.querySelector('i').classList.remove('animate-bounce');
     }
 }
+
+// ==========================================
+// FLUJO GUIADO DEL MODAL DE DATOS (rifa)
+// Nombre (Title Case) -> Telefono -> PIN
+// ==========================================
+function titleCaseName(v) {
+    return v.toLowerCase().replace(/(^|[\s'-])([a-záéíóúñü])/g, function (m, p, c) {
+        return p + c.toUpperCase();
+    });
+}
+
+function setRfStep(input, state) {
+    if (!input) return;
+    input.classList.remove('rf-active', 'rf-done');
+    if (state === 'active') input.classList.add('rf-active');
+    else if (state === 'done') input.classList.add('rf-done');
+}
+
+function rifaNombreInput(el) {
+    validateNameOnly(el);
+    el.value = titleCaseName(el.value);
+    var ok = el.value.trim().length >= 3;
+    setRfStep(el, ok ? 'done' : 'active');
+    var phone = document.getElementById('modalPhone');
+    if (ok && phone && phone.disabled) {
+        phone.disabled = false;
+        setRfStep(phone, 'active');
+        phone.focus();
+    }
+}
+
+function rifaPhoneInput(el) {
+    validatePhoneOnly(el);
+    var ok = el.value.replace(/\D/g, '').length >= 8;
+    setRfStep(el, ok ? 'done' : 'active');
+    var pin = document.getElementById('modalPin');
+    if (ok && pin && pin.disabled) {
+        pin.disabled = false;
+        setRfStep(pin, 'active');
+        pin.focus();
+    }
+}
+
+function rifaPinInput(el) {
+    el.value = el.value.replace(/[^A-Za-z0-9]/g, '');
+    setRfStep(el, /^[A-Za-z0-9]{4}$/.test(el.value) ? 'done' : 'active');
+}
+
+function resetRifaModalFlow() {
+    var n = document.getElementById('modalCedula');
+    var p = document.getElementById('modalPhone');
+    var pin = document.getElementById('modalPin');
+    if (!n || !p || !pin) return;
+    n.value = ''; p.value = ''; pin.value = '';
+    n.disabled = false;
+    p.disabled = true;
+    pin.disabled = true;
+    setRfStep(n, 'active');
+    setRfStep(p, '');
+    setRfStep(pin, '');
+    n.focus();
+}

@@ -44,6 +44,7 @@ def admin_rifas():
         raffle_data.append({
             'id': r.id, 'raffle_number': r.raffle_number, 'name': r.name,
             'price': r.price, 'raffle_date': r.raffle_date.strftime('%Y-%m-%d') if r.raffle_date else '',
+            'raffle_time': r.raffle_time, 'prize': r.prize, 'image_filename': r.image_filename,
             'total_sold': total_sold, 'total_canceled': total_canceled, 'is_active': r.is_active
         })
     return render_template('admin_rifas.html', rifas=raffle_data)

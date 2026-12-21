@@ -13,45 +13,67 @@
                 <i class="bi bi-plus-lg me-1"></i>Nueva Rifa
             </a>
         </div>
-        
+
         {% if not rifas %}
         <div class="text-center text-muted py-5">
             <i class="bi bi-inbox fs-1 d-block mb-2"></i>No hay rifas creadas.
         </div>
         {% else %}
-        <div class="d-flex flex-column gap-3">
+        <div class="row g-4">
             {% for rifa in rifas %}
-            <div class="p-3 rounded-4" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);">
-                <div class="fw-bold text-dark mb-1 d-flex align-items-center flex-wrap gap-2">
-                    <span class="badge rounded-pill" style="background:rgba(255,140,0,0.15);border:1px solid rgba(255,140,0,0.3);color:#ff8c00;">#{{ rifa.raffle_number }}</span>
-                    {{ rifa.name }}
-                </div>
-                <div class="small text-secondary d-flex flex-wrap gap-3 align-items-center">
-                    <span><i class="bi bi-cash-coin me-1 text-success"></i>{{ rifa.price|colones }}</span>
-                    <span><i class="bi bi-calendar3 me-1 text-primary"></i>{{ rifa.raffle_date }}</span>
-                    <span><i class="bi bi-cart-check me-1 text-info"></i>{{ rifa.total_sold }} vendidos</span>
-                    <span>
-                        {% if rifa.is_active %}
-                        <span class="badge bg-success rounded-pill">Activa</span>
-                        {% else %}
-                        <span class="badge bg-secondary rounded-pill">Cerrada</span>
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="rifa-admin-card h-100 d-flex flex-column rounded-5 overflow-hidden"
+                     style="background:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.75);box-shadow:0 8px 24px rgba(28,43,37,0.10);transition:transform .25s ease,box-shadow .25s ease;">
+                    <!-- Foto de la rifa -->
+                    <div class="position-relative" style="height:160px;background:linear-gradient(135deg,#ff8c00,#ffc107);">
+                        <img src="{{ url_for('static', filename='uploads/rifas/' + rifa.image_filename) }}"
+                             class="w-100 h-100" style="object-fit:cover;" alt="{{ rifa.name }}">
+                        <div class="position-absolute top-0 start-0 m-2 d-flex gap-1">
+                            <span class="badge rounded-pill shadow-sm" style="background:rgba(255,140,0,0.92);color:#fff;border:1px solid rgba(255,255,255,0.4);">#{{ rifa.raffle_number }}</span>
+                            {% if rifa.is_active %}
+                            <span class="badge bg-success rounded-pill shadow-sm">Activa</span>
+                            {% else %}
+                            <span class="badge bg-secondary rounded-pill shadow-sm">Cerrada</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Cuerpo de la tarjeta -->
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h5 class="fw-bold mb-1 text-dark">{{ rifa.name }}</h5>
+                        <div class="small text-secondary d-flex flex-wrap gap-2 mb-2">
+                            <span><i class="bi bi-cash-coin me-1 text-success"></i>{{ rifa.price|colones }}</span>
+                            <span><i class="bi bi-calendar3 me-1 text-primary"></i>{{ rifa.raffle_date }}</span>
+                            {% if rifa.raffle_time %}<span><i class="bi bi-clock me-1 text-info"></i>{{ rifa.raffle_time }}</span>{% endif %}
+                        </div>
+                        {% if rifa.prize %}
+                        <div class="small text-secondary mb-2"><i class="bi bi-trophy me-1 text-warning"></i>{{ rifa.prize }}</div>
                         {% endif %}
-                    </span>
-                </div>
-                <hr class="my-2" style="border-top:1px solid rgba(255,255,255,0.35);opacity:0.7;">
-                <div class="d-flex justify-content-center gap-4 align-items-center">
-                    <a href="{{ url_for('main.rifa_detalle', raffle_id=rifa.id) }}" class="btn btn-link p-1 text-decoration-none" title="Ver">
-                        <i class="bi bi-eye text-info fs-4"></i>
-                    </a>
-                    <a href="{{ url_for('main.ver_selecciones', raffle_id=rifa.id) }}" class="btn btn-link p-1 text-decoration-none" title="Selecciones">
-                        <i class="bi bi-list-check text-success fs-4"></i>
-                    </a>
-                    <a href="{{ url_for('main.editar_rifa', raffle_id=rifa.id) }}" class="btn btn-link p-1 text-decoration-none" title="Editar">
-                        <i class="bi bi-pencil text-warning fs-4"></i>
-                    </a>
-                    <button onclick="eliminarRifa({{ rifa.id }})" class="btn btn-link p-1 text-decoration-none" title="Eliminar">
-                        <i class="bi bi-trash text-danger fs-4"></i>
-                    </button>
+                        <div class="d-flex gap-2 mb-3">
+                            <span class="badge rounded-pill" style="background:rgba(40,167,69,0.12);color:#198754;border:1px solid rgba(40,167,69,0.3);"><i class="bi bi-cart-check me-1"></i>{{ rifa.total_sold }} vendidos</span>
+                            {% if rifa.total_canceled %}
+                            <span class="badge rounded-pill" style="background:rgba(220,53,69,0.10);color:#dc3545;border:1px solid rgba(220,53,69,0.25);"><i class="bi bi-x-circle me-1"></i>{{ rifa.total_canceled }} anulados</span>
+                            {% endif %}
+                        </div>
+                        <div class="mt-auto d-flex justify-content-center gap-2 flex-wrap">
+                            <a href="{{ url_for('main.rifa_detalle', raffle_id=rifa.id) }}" class="btn btn-sm rounded-pill px-3"
+                               style="background:rgba(13,110,253,0.10);color:#0d6efd;border:1px solid rgba(13,110,253,0.25);" title="Ver rifa">
+                                <i class="bi bi-eye me-1"></i>Ver
+                            </a>
+                            <a href="{{ url_for('main.ver_selecciones', raffle_id=rifa.id) }}" class="btn btn-sm rounded-pill px-3"
+                               style="background:rgba(25,135,84,0.10);color:#198754;border:1px solid rgba(25,135,84,0.25);" title="Ver selecciones">
+                                <i class="bi bi-list-check me-1"></i>Selecciones
+                            </a>
+                            <a href="{{ url_for('main.editar_rifa', raffle_id=rifa.id) }}" class="btn btn-sm rounded-pill px-3"
+                               style="background:rgba(255,193,7,0.15);color:#997404;border:1px solid rgba(255,193,7,0.4);" title="Editar">
+                                <i class="bi bi-pencil me-1"></i>Editar
+                            </a>
+                            <button onclick="eliminarRifa({{ rifa.id }})" class="btn btn-sm rounded-pill px-3"
+                                    style="background:rgba(220,53,69,0.10);color:#dc3545;border:1px solid rgba(220,53,69,0.25);" title="Eliminar">
+                                <i class="bi bi-trash me-1"></i>Borrar
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
             {% endfor %}
@@ -59,6 +81,13 @@
         {% endif %}
     </div>
 </div>
+
+<style>
+.rifa-admin-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px rgba(28,43,37,0.18) !important;
+}
+</style>
 
 <script>
 function eliminarRifa(id) {
