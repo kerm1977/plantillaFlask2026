@@ -171,79 +171,76 @@
     </div>
 </div>
 
-<!-- Botón flotante parpadeante: aparece a la derecha al seleccionar números -->
+<!-- Botón flotante parpadeante: pildora centrada al seleccionar números -->
 <style>
 #floatingSelectBtn {
     position: fixed;
-    right: 14px;
-    top: 50%;
-    transform: translateY(-50%);
+    left: 50%;
+    bottom: calc(var(--nav-mobile-height, 64px) + env(safe-area-inset-bottom, 0px) + 16px);
+    transform: translateX(-50%);
     z-index: 2040;
     border: none;
     border-radius: 999px;
-    padding: 14px 18px;
+    padding: 13px 30px;
     background: linear-gradient(135deg, #28a745, #20c997);
     color: #fff;
     font-weight: 800;
     font-size: 1rem;
     box-shadow: 0 6px 20px rgba(40,167,69,.5);
     display: none;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: 2px;
+    gap: 10px;
     line-height: 1.2;
     cursor: pointer;
+    white-space: nowrap;
     animation: rifaFabBlink 1.1s ease-in-out infinite;
 }
 #floatingSelectBtn .fab-count {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     display: flex;
     align-items: center;
     gap: 5px;
 }
-#floatingSelectBtn .fab-total {
-    font-size: .78rem;
-    opacity: .95;
+#floatingSelectBtn .fab-count small {
+    font-size: .8rem;
     font-weight: 700;
+    opacity: .95;
+}
+#floatingSelectBtn .fab-sep {
+    width: 1px;
+    height: 22px;
+    background: rgba(255,255,255,.4);
+}
+#floatingSelectBtn .fab-total {
+    font-size: .95rem;
+    font-weight: 800;
+}
+#floatingSelectBtn .fab-cta {
+    font-size: .95rem;
+    font-weight: 800;
+    background: rgba(255,255,255,.22);
+    border-radius: 999px;
+    padding: 5px 14px;
 }
 @keyframes rifaFabBlink {
     0%, 100% {
         box-shadow: 0 6px 20px rgba(40,167,69,.5), 0 0 0 0 rgba(40,167,69,.65);
-        transform: translateY(-50%) scale(1);
+        transform: translateX(-50%) scale(1);
         filter: brightness(1);
     }
     50% {
         box-shadow: 0 6px 24px rgba(40,167,69,.8), 0 0 0 12px rgba(40,167,69,0);
-        transform: translateY(-50%) scale(1.08);
-        filter: brightness(1.18);
-    }
-}
-/* En móvil: flotar a la derecha pero ENCIMA de la barra de navegación inferior,
-   nunca debajo del logo central con halo */
-@media (max-width: 767.98px) {
-    #floatingSelectBtn {
-        top: auto;
-        bottom: calc(var(--nav-mobile-height, 64px) + env(safe-area-inset-bottom, 0px) + 20px);
-        animation: rifaFabBlinkMovil 1.1s ease-in-out infinite;
-    }
-}
-@keyframes rifaFabBlinkMovil {
-    0%, 100% {
-        box-shadow: 0 6px 20px rgba(40,167,69,.5), 0 0 0 0 rgba(40,167,69,.65);
-        transform: scale(1);
-        filter: brightness(1);
-    }
-    50% {
-        box-shadow: 0 6px 24px rgba(40,167,69,.8), 0 0 0 12px rgba(40,167,69,0);
-        transform: scale(1.08);
+        transform: translateX(-50%) scale(1.06);
         filter: brightness(1.18);
     }
 }
 </style>
 <button id="floatingSelectBtn" onclick="openUserDataModal()" title="Confirmar mis números">
-    <span class="fab-count"><i class="bi bi-cart-check-fill"></i><span id="fabCount">0</span></span>
+    <span class="fab-count"><i class="bi bi-cart-check-fill"></i><span id="fabCount">0</span><small>números</small></span>
+    <span class="fab-sep"></span>
     <span class="fab-total">₡<span id="fabTotal">0</span></span>
-    <span class="fab-total">¡Confirmar!</span>
+    <span class="fab-cta">¡Confirmar!</span>
 </button>
 
 {% include 'partials/rifa_detalle_modals.html' %}

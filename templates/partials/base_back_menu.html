@@ -292,7 +292,7 @@
     }
     </script>
     {% endif %}
-    {% if not request.path.startswith('/admin/rifas') %}
+    {% if not request.path.startswith('/admin/rifas') and not request.path.startswith('/rifas') %}
     <!-- BLINDADO: botón flotante de invitaciones (encima del escáner QR) -->
     <a href="#" class="btn-inv-float" id="btnInvFloat" title="Crear y enviar invitación" onclick="mostrarInvitacion(); return false;">
         <i class="bi bi-envelope-paper fs-4"></i>
