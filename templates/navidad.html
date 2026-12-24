@@ -305,6 +305,12 @@
     document.getElementById('btn-santa-mobile').addEventListener('click', () => {
         hudPanel.classList.remove('collapsed');
     });
+    // En móvil: tocar el mapa con el panel abierto lo cierra automáticamente
+    map.on('click', () => {
+        if (window.matchMedia('(max-width: 767.98px)').matches) {
+            hudPanel.classList.add('collapsed');
+        }
+    });
 
     // Marca de agua propia (sin "Leaflet" ni "OpenStreetMap contributors")
     L.control.attribution({ position: 'bottomleft', prefix: false })
@@ -584,7 +590,34 @@
     });
 
     const santaMarker = L.marker([stops[0].lat, stops[0].lng], { icon: santaIcon }).addTo(map);
-    santaMarker.bindPopup('🎅 ...', { closeButton: false, offset: [0, -18] });
+    // Popup del trineo: cuenta regresiva en vivo + video navideño en mini-modal.
+    // La cuenta se actualiza por id (sin reconstruir el popup, que reiniciaría el video)
+    const SPOP_HTML =
+        `<div style="text-align:center;font-family:'Segoe UI',system-ui,sans-serif;min-width:200px">` +
+        `<strong>🎅 Santa Claus</strong><br/>` +
+        `<span id="sp-countdown" style="font-size:.85rem">…</span>` +
+        `<div style="position:relative;width:245px;max-width:70vw;margin:8px auto 0">` +
+        `<video id="sp-video" src="{{ url_for('static', filename='videos/navidad-1.mp4') }}" autoplay muted loop playsinline ` +
+        `style="width:100%;border-radius:10px;display:block;box-shadow:0 4px 12px rgba(0,0,0,.25)"></video>` +
+        `<button id="sp-mute" type="button" style="position:absolute;left:7px;bottom:7px;border:none;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:32px;height:32px;font-size:.9rem;cursor:pointer;backdrop-filter:blur(4px)">🔇</button>` +
+        `<button id="sp-play" type="button" style="position:absolute;right:7px;bottom:7px;border:none;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:32px;height:32px;font-size:.9rem;cursor:pointer;backdrop-filter:blur(4px)">⏸️</button>` +
+        `</div></div>`;
+    santaMarker.bindPopup(SPOP_HTML, { closeButton: false, offset: [0, -18], maxWidth: 290 });
+    santaMarker.on('popupopen', () => {
+        const v = document.getElementById('sp-video');
+        const bm = document.getElementById('sp-mute');
+        const bp = document.getElementById('sp-play');
+        if (!v || !bm || !bp) return;
+        v.play().catch(() => {});
+        bm.addEventListener('click', () => {
+            v.muted = !v.muted;
+            bm.textContent = v.muted ? '🔇' : '🔊';
+        });
+        bp.addEventListener('click', () => {
+            if (v.paused) { v.play(); bp.textContent = '⏸️'; }
+            else { v.pause(); bp.textContent = '▶️'; }
+        });
+    });
 
     const completedLine = L.polyline([], { color: '#22c55e', weight: 3.5, opacity: 0.9 }).addTo(map);
     const activeLine = L.polyline([], { color: '#ff8c00', weight: 4.5, opacity: 1 }).addTo(map);
@@ -980,12 +1013,10 @@
             textoCr = `🇨🇷 Llega a CR en ${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
         }
         crEtaEl.textContent = textoCr;
-        // El popup del trineo muestra la misma cuenta regresiva en vivo
-        santaMarker.setPopupContent(
-            `<div style="text-align:center;font-family:'Segoe UI',system-ui,sans-serif">` +
-            `<strong>🎅 Santa Claus</strong><br/>` +
-            `<span style="font-size:.85rem">${textoCr}</span></div>`
-        );
+        // La cuenta del popup del trineo se actualiza por id — reconstruir
+        // todo el popup reiniciaría el video cada segundo
+        const sp = document.getElementById('sp-countdown');
+        if (sp) sp.textContent = textoCr;
     }
     tickClock();
     setInterval(tickClock, 1000);
