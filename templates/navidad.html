@@ -655,8 +655,10 @@
         particles.forEach(p => {
             p.x += p.vx; p.y += p.vy; p.rot += p.vr;
             if (p.gift) {
-                p.vy += 0.045; // gravedad: los regalos lanzados caen
-                p.w *= 0.982;  // se achican al caer: efecto de distancia al destino
+                // Sin gravedad: vuelo radial corto; se achican linealmente
+                // hasta desaparecer exactamente al segundo de salir disparados
+                p.life++;
+                p.w = p.w0 * (1 - p.life / p.maxLife);
             }
             cCtx.save();
             cCtx.translate(p.x, p.y);
@@ -673,7 +675,7 @@
             }
             cCtx.restore();
         });
-        particles = particles.filter(p => p.y < cCanvas.height + 30 && (!p.gift || p.w > 1.5));
+        particles = particles.filter(p => p.y < cCanvas.height + 30 && (!p.gift || p.life < p.maxLife));
         requestAnimationFrame(drawConfetti);
     }
     requestAnimationFrame(drawConfetti);
@@ -683,13 +685,19 @@
         if (!isPlaying || navidadShown) return;
         try {
             const pt = map.latLngToContainerPoint(santaMarker.getLatLng());
+            // Disparo radial: dirección aleatoria en 360°, velocidad corta
+            // (~1cm de recorrido en su 1 segundo de vida)
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 0.45 + Math.random() * 0.45;
+            const w0 = 11 + Math.random() * 5;
             particles.push({
                 gift: true,
                 x: pt.x + (Math.random() * 24 - 12),
                 y: pt.y + 8,
-                w: 11 + Math.random() * 5,
-                vy: -1.8 + Math.random() * 2.2,
-                vx: -2.6 + Math.random() * 5.2,
+                w: w0, w0: w0,
+                life: 0, maxLife: 60,
+                vy: Math.sin(ang) * spd,
+                vx: Math.cos(ang) * spd,
                 rot: Math.random() * 360,
                 vr: -2 + Math.random() * 4
             });
