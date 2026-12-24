@@ -543,3 +543,52 @@
     {% endif %}
     {% endif %}
 
+
+    <!-- ========================================== -->
+    <!-- ICONO FLOTANTE SANTA TRACKER (solo en home) -->
+    <!-- Acceso directo a /navidad - La Tribu Dia de Navidad -->
+    <!-- ========================================== -->
+    {% if request.path in ('/', '/caminatas') %}
+    <a id="iconoSantaFlotante" href="{{ url_for('main.navidad') }}" class="icono-santa-flotante animate-heartbeat" title="Santa Tracker - Dia de Navidad">
+        <span class="brand-logo-halo icono-santa-halo">
+            <span class="icono-santa-cara">🎅</span>
+        </span>
+    </a>
+    <style>
+        /* Flotante abajo a la derecha, sobre la barra movil; mismo lenguaje
+           visual que el icono de Suenos de Vida (halo circular con aro giratorio) */
+        .icono-santa-flotante {
+            position: fixed;
+            bottom: calc(var(--nav-mobile-height, 70px) - 15px + 84px);
+            right: 20px;
+            z-index: 1045;
+            display: flex;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.3s ease;
+            filter: drop-shadow(0 4px 12px rgba(60, 50, 30, 0.35));
+        }
+        .icono-santa-flotante:hover { transform: scale(1.08); }
+        .icono-santa-flotante .icono-santa-halo {
+            background: #fff5e6;
+            backdrop-filter: blur(12px) saturate(1.1);
+            -webkit-backdrop-filter: blur(12px) saturate(1.1);
+            border-radius: 50%;
+            padding: 7px;
+            box-shadow: 0 4px 14px rgba(60, 50, 30, 0.30);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icono-santa-flotante .icono-santa-halo::before {
+            width: 110%;
+            height: 110%;
+            animation: logo-glow 4s linear infinite, logo-color-provincias 32s linear infinite;
+        }
+        .icono-santa-flotante .icono-santa-cara {
+            font-size: 2rem;
+            line-height: 1;
+            display: block;
+        }
+    </style>
+    {% endif %}
