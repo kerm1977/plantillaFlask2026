@@ -14,9 +14,9 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}" />
 <style>
-    /* Solo en esta página: sin franjas crema — el navbar va pegado arriba
-       y el mapa llena exactamente hasta la barra móvil / borde inferior */
-    #navbar-top { margin-top: 0 !important; }
+    /* Solo en esta página: el mapa ocupa TODA la pantalla y el navbar
+       flota encima de él — imposible que queden franjas visibles */
+    #navbar-top { position: relative; z-index: 1035; margin-top: .5rem !important; }
     main.content-wrapper { margin-top: 0 !important; padding-bottom: 0 !important; }
     #logoSuenosFlotante { display: none !important; }
 
@@ -24,6 +24,11 @@
         position: fixed;
         left: 0; right: 0; top: 0; bottom: 0;
         overflow: hidden;
+        z-index: 1;
+    }
+    @media (max-width: 767.98px) {
+        /* en móvil el mapa frena sobre la barra inferior */
+        .navidad-wrap { bottom: var(--nav-mobile-height) !important; }
     }
     #map { position: absolute; inset: 0; z-index: 1; }
 
@@ -150,6 +155,12 @@
     }
     .leaflet-popup-tip { background: rgba(255, 251, 244, 0.97); }
 
+    /* En PC el navbar flota sobre el mapa: el panel baja para no quedar detrás */
+    @media (min-width: 768px) {
+        .hud-panel { top: 96px; }
+        .st-legend { bottom: 24px; }
+    }
+
     @media (max-width: 576px) {
         .hud-panel { width: 245px; padding: 9px 11px; }
         .stat-value { font-size: .78rem; }
@@ -244,24 +255,10 @@
         maxZoom: 18
     }).addTo(map);
 
-    // El mapa llena exactamente desde debajo del navbar hasta la barra
-    // móvil (o el borde inferior en PC) — sin franjas visibles
-    function fitMap() {
-        const wrap = document.querySelector('.navidad-wrap');
-        // Medir desde la píldora del navbar real (no el contenedor, que
-        // queda más alto y dejaba una franja crema bajo el navbar)
-        const nav = document.querySelector('#navbar-top .custom-navbar');
-        const bar = document.querySelector('.mobile-bottom-bar');
-        const navRect = nav ? nav.getBoundingClientRect() : null;
-        const barRect = bar ? bar.getBoundingClientRect() : null;
-        wrap.style.top = (navRect && navRect.height > 0 ? navRect.bottom : 0) + 'px';
-        wrap.style.bottom = (barRect && barRect.height > 0 ? window.innerHeight - barRect.top : 0) + 'px';
-        map.invalidateSize();
-    }
-    fitMap();
-    window.addEventListener('resize', fitMap);
-    window.addEventListener('load', fitMap);
-    setTimeout(fitMap, 600);
+    // Mapa a pantalla completa: solo hay que avisar a Leaflet cuando
+    // cambia el tamaño de la ventana
+    window.addEventListener('resize', () => map.invalidateSize());
+    window.addEventListener('load', () => { map.invalidateSize(); sizeConfetti(); });
 
     // Panel colapsable: tocar el título expande / contrae la info
     document.getElementById('hud-toggle').addEventListener('click', () => {
@@ -683,15 +680,15 @@
                 gift: true,
                 x: pt.x + (Math.random() * 24 - 12),
                 y: pt.y + 8,
-                w: 11 + Math.random() * 7,
-                vy: 1.3 + Math.random() * 1.3,
+                w: 24 + Math.random() * 10,
+                vy: 1.5 + Math.random() * 1.5,
                 vx: -0.5 + Math.random() * 0.4,
                 rot: Math.random() * 360,
                 vr: -2 + Math.random() * 4
             });
         } catch (e) { /* mapa aún no listo */ }
     }
-    setInterval(spawnGift, 380);
+    setInterval(spawnGift, 260);
 
     function triggerNavidad() {
         if (navidadShown) return;
