@@ -1,14 +1,18 @@
 <!-- ==============================================================
+     BLINDADO - NO MODIFICAR SIN PERMISO EXPLICITO DEL DUENO
+     Explicar antes de editar. Contenido sagrado protegido.
+     --------------------------------------------------------------
      NAVIDAD - Tracker de Santa Claus (La Tribu - Día de Navidad)
      Página independiente: extiende base.html, estilo claro del sitio.
      Posición de Santa calculada en tiempo real (24 dic 00:00 ->
      25 dic 00:00 hora Costa Rica UTC-6). Al terminar: Feliz Navidad.
+     Ruta curada tramo a tramo (205 paradas, orden geográfico).
+     CERO CDNs: Leaflet servido local desde /static/vendor/leaflet/.
 ============================================================== -->
 {% extends "base.html" %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}" />
 <style>
     /* Solo en esta página: sin franjas crema — el navbar va pegado arriba
        y el mapa llena exactamente hasta la barra móvil / borde inferior */
@@ -229,8 +233,7 @@
     </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
 <script>
     const map = L.map('map', {
         center: [20, 0], zoom: 2.5, minZoom: 2,
@@ -245,7 +248,9 @@
     // móvil (o el borde inferior en PC) — sin franjas visibles
     function fitMap() {
         const wrap = document.querySelector('.navidad-wrap');
-        const nav = document.getElementById('navbar-top');
+        // Medir desde la píldora del navbar real (no el contenedor, que
+        // queda más alto y dejaba una franja crema bajo el navbar)
+        const nav = document.querySelector('#navbar-top .custom-navbar');
         const bar = document.querySelector('.mobile-bottom-bar');
         const navRect = nav ? nav.getBoundingClientRect() : null;
         const barRect = bar ? bar.getBoundingClientRect() : null;
@@ -255,6 +260,8 @@
     }
     fitMap();
     window.addEventListener('resize', fitMap);
+    window.addEventListener('load', fitMap);
+    setTimeout(fitMap, 600);
 
     // Panel colapsable: tocar el título expande / contrae la info
     document.getElementById('hud-toggle').addEventListener('click', () => {
@@ -644,21 +651,47 @@
     }
 
     function drawConfetti() {
-        if (!confettiOn) { requestAnimationFrame(drawConfetti); return; }
         cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
         particles.forEach(p => {
             p.x += p.vx; p.y += p.vy; p.rot += p.vr;
             cCtx.save();
             cCtx.translate(p.x, p.y);
-            cCtx.rotate(p.rot * Math.PI / 180);
-            cCtx.fillStyle = p.color;
-            cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            if (p.gift) {
+                // Regalo cayendo del trineo: emoji con leve oscilación
+                cCtx.rotate(Math.sin(p.rot * Math.PI / 180) * 0.3);
+                cCtx.font = p.w + 'px serif';
+                cCtx.textAlign = 'center';
+                cCtx.fillText('🎁', 0, 0);
+            } else {
+                cCtx.rotate(p.rot * Math.PI / 180);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            }
             cCtx.restore();
         });
         particles = particles.filter(p => p.y < cCanvas.height + 30);
         requestAnimationFrame(drawConfetti);
     }
     requestAnimationFrame(drawConfetti);
+
+    // ── Regalos cayendo del trineo mientras Santa vuela ───────────────
+    function spawnGift() {
+        if (!isPlaying || navidadShown) return;
+        try {
+            const pt = map.latLngToContainerPoint(santaMarker.getLatLng());
+            particles.push({
+                gift: true,
+                x: pt.x + (Math.random() * 24 - 12),
+                y: pt.y + 8,
+                w: 11 + Math.random() * 7,
+                vy: 1.3 + Math.random() * 1.3,
+                vx: -0.5 + Math.random() * 0.4,
+                rot: Math.random() * 360,
+                vr: -2 + Math.random() * 4
+            });
+        } catch (e) { /* mapa aún no listo */ }
+    }
+    setInterval(spawnGift, 380);
 
     function triggerNavidad() {
         if (navidadShown) return;
