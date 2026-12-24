@@ -12,7 +12,7 @@
 <style>
     /* Solo en esta página: quita la franja superior del contenedor
        principal que dejaba ver el fondo oscuro entre navbar y mapa */
-    main.content-wrapper { margin-top: 0 !important; }
+    main.content-wrapper { margin-top: 0 !important; padding-bottom: 0 !important; }
 
     .navidad-wrap {
         position: relative;
@@ -29,11 +29,11 @@
 
     .hud-panel {
         position: absolute; top: 12px; left: 12px; z-index: 1000;
-        width: 320px; max-width: calc(100vw - 24px);
+        width: 288px; max-width: calc(100vw - 24px);
         background: rgba(255, 251, 244, 0.88);
         backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
         border: 1px solid rgba(255, 140, 0, 0.30);
-        border-radius: 18px; padding: 14px 16px;
+        border-radius: 16px; padding: 11px 13px;
         box-shadow: 0 10px 28px rgba(69, 52, 35, 0.18);
         color: #453423;
     }
@@ -42,9 +42,10 @@
         margin-bottom: 10px; padding-bottom: 9px;
         border-bottom: 1px solid rgba(255, 140, 0, 0.25);
     }
-    .hud-title { font-size: 1.02rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .hud-title small { display: block; font-size: .68rem; font-weight: 600; color: #9c8465; }
-    .st-clock { font-size: .7rem; font-weight: 700; color: #e07b00; margin-top: 2px; }
+    .hud-title { font-size: .95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .hud-title small { display: block; font-size: .66rem; font-weight: 600; color: #9c8465; }
+    .st-clock { font-size: .68rem; font-weight: 700; color: #e07b00; margin-top: 2px; }
+    .st-eta { font-size: .66rem; font-weight: 700; color: #15803d; margin-top: 1px; }
     .live-badge {
         background: rgba(239, 68, 68, 0.12); color: #b91c1c;
         border: 1px solid rgba(239, 68, 68, 0.40);
@@ -54,24 +55,24 @@
     }
     @keyframes st-pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
 
-    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
     .stat-card {
         background: rgba(255, 140, 0, 0.08);
         border: 1px solid rgba(255, 140, 0, 0.16);
-        border-radius: 12px; padding: 7px 10px;
+        border-radius: 11px; padding: 6px 9px;
     }
-    .stat-label { font-size: .66rem; color: #9c8465; text-transform: uppercase; letter-spacing: .04em; }
-    .stat-value { font-size: .88rem; font-weight: 700; margin-top: 2px; color: #453423; }
+    .stat-label { font-size: .62rem; color: #9c8465; text-transform: uppercase; letter-spacing: .04em; }
+    .stat-value { font-size: .82rem; font-weight: 700; margin-top: 1px; color: #453423; }
     .stat-value.gold { color: #e07b00; }
     .stat-value.green { color: #15803d; }
 
-    .st-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .st-controls { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 9px; }
     .st-controls button {
-        flex: 1; min-width: 86px;
+        flex: 1; min-width: 80px;
         background: rgba(255, 140, 0, 0.10); color: #453423;
         border: 1px solid rgba(255, 140, 0, 0.30);
-        border-radius: 999px; padding: 6px 10px;
-        font-size: .78rem; font-weight: 700; cursor: pointer;
+        border-radius: 999px; padding: 5px 9px;
+        font-size: .74rem; font-weight: 700; cursor: pointer;
         transition: all .2s ease;
     }
     .st-controls button:hover { background: rgba(255, 140, 0, 0.20); }
@@ -147,8 +148,8 @@
     .leaflet-popup-tip { background: rgba(255, 251, 244, 0.97); }
 
     @media (max-width: 576px) {
-        .hud-panel { width: 265px; padding: 10px 12px; }
-        .stat-value { font-size: .8rem; }
+        .hud-panel { width: 245px; padding: 9px 11px; }
+        .stat-value { font-size: .78rem; }
         .st-legend { bottom: 12px; right: 10px; font-size: .68rem; }
         .navidad-card h1 { font-size: 1.6rem; }
         .navidad-card { padding: 20px 26px; }
@@ -166,6 +167,7 @@
             <div class="hud-title">🎅 Santa Tracker
                 <small>La Tribu · Día de Navidad</small>
                 <div class="st-clock" id="cr-clock">--:-- CR</div>
+                <div class="st-eta" id="cr-eta">🇨🇷 --</div>
             </div>
             <div class="live-badge">● EN VIVO</div>
         </div>
@@ -437,9 +439,21 @@
     }
 
     // Reloj Costa Rica en el panel (prueba de que es tiempo real)
+    // + cuenta regresiva real a la llegada de Santa a CR (parada #12 de 15)
+    const CR_ETA_UTC = START_UTC + TOTAL_MS * (11 / SEGMENTS);
+    const crEtaEl = document.getElementById('cr-eta');
     function tickClock() {
         document.getElementById('cr-clock').textContent =
             new Date().toLocaleTimeString('es-CR', { timeZone: 'America/Costa_Rica', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' CR';
+        const falta = CR_ETA_UTC - Date.now();
+        if (falta <= 0) {
+            crEtaEl.textContent = '🇨🇷 ¡Ya pasó por Costa Rica!';
+        } else {
+            const h = Math.floor(falta / 3600000);
+            const m = Math.floor((falta % 3600000) / 60000);
+            const s = Math.floor((falta % 60000) / 1000);
+            crEtaEl.textContent = `🇨🇷 Llega a CR en ${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+        }
     }
     tickClock();
     setInterval(tickClock, 1000);
