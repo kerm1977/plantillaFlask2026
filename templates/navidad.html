@@ -170,9 +170,8 @@
 <script>
     const map = L.map('map', { center: [20, 0], zoom: 2.5, minZoom: 2, worldCopyJump: true });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 18
     }).addTo(map);
 
