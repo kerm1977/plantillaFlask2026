@@ -1,0 +1,316 @@
+<!-- ==============================================================
+     NAVIDAD - Tracker de Santa Claus (La Tribu - Día de Navidad)
+     Página independiente: extiende base.html, estilo claro del sitio.
+============================================================== -->
+{% extends "base.html" %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+    .navidad-wrap {
+        position: relative;
+        width: 100vw;
+        margin-left: calc(50% - 50vw);
+        height: calc(100dvh - 120px);
+        min-height: 420px;
+        overflow: hidden;
+    }
+    @media (max-width: 767.98px) {
+        .navidad-wrap { height: calc(100dvh - 96px - var(--nav-mobile-height)); }
+    }
+    #map { position: absolute; inset: 0; z-index: 1; }
+
+    .hud-panel {
+        position: absolute; top: 12px; left: 12px; z-index: 1000;
+        width: 320px; max-width: calc(100vw - 24px);
+        background: rgba(255, 251, 244, 0.88);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 140, 0, 0.30);
+        border-radius: 18px; padding: 14px 16px;
+        box-shadow: 0 10px 28px rgba(69, 52, 35, 0.18);
+        color: #453423;
+    }
+    .hud-header {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 10px; padding-bottom: 9px;
+        border-bottom: 1px solid rgba(255, 140, 0, 0.25);
+    }
+    .hud-title { font-size: 1.02rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .hud-title small { display: block; font-size: .68rem; font-weight: 600; color: #9c8465; }
+    .live-badge {
+        background: rgba(239, 68, 68, 0.12); color: #b91c1c;
+        border: 1px solid rgba(239, 68, 68, 0.40);
+        font-size: 0.68rem; font-weight: 700; padding: 3px 8px;
+        border-radius: 999px; display: inline-flex; align-items: center; gap: 5px;
+        animation: st-pulse 1.8s infinite;
+    }
+    @keyframes st-pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-card {
+        background: rgba(255, 140, 0, 0.08);
+        border: 1px solid rgba(255, 140, 0, 0.16);
+        border-radius: 12px; padding: 7px 10px;
+    }
+    .stat-label { font-size: .66rem; color: #9c8465; text-transform: uppercase; letter-spacing: .04em; }
+    .stat-value { font-size: .88rem; font-weight: 700; margin-top: 2px; color: #453423; }
+    .stat-value.gold { color: #e07b00; }
+    .stat-value.green { color: #15803d; }
+
+    .st-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .st-controls button {
+        flex: 1; min-width: 86px;
+        background: rgba(255, 140, 0, 0.10); color: #453423;
+        border: 1px solid rgba(255, 140, 0, 0.30);
+        border-radius: 999px; padding: 6px 10px;
+        font-size: .78rem; font-weight: 700; cursor: pointer;
+        transition: all .2s ease;
+    }
+    .st-controls button:hover { background: rgba(255, 140, 0, 0.20); }
+    .st-controls button.active { background: #ff8c00; border-color: #ff8c00; color: #fff; }
+
+    .slider-group { display: flex; align-items: center; gap: 10px; font-size: .75rem; color: #9c8465; font-weight: 600; }
+    .slider-group input[type="range"] { flex: 1; accent-color: #ff8c00; cursor: pointer; }
+
+    .st-legend {
+        position: absolute; bottom: 16px; right: 12px; z-index: 1000;
+        background: rgba(255, 251, 244, 0.88);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 140, 0, 0.30);
+        border-radius: 14px; padding: 9px 13px;
+        font-size: .74rem; color: #453423; font-weight: 600;
+        display: flex; flex-direction: column; gap: 6px;
+        box-shadow: 0 8px 20px rgba(69, 52, 35, 0.15);
+    }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .line-sample { width: 22px; height: 3px; border-radius: 2px; }
+
+    .santa-sticker-container { background: transparent !important; border: none !important; }
+    .santa-bob {
+        filter: drop-shadow(0 6px 10px rgba(69, 52, 35, 0.45));
+        animation: st-float 1.6s ease-in-out infinite;
+    }
+    @keyframes st-float {
+        0%, 100% { transform: translateY(0px) rotate(-2deg); }
+        50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .leaflet-popup-content-wrapper {
+        background: rgba(255, 251, 244, 0.97); color: #453423;
+        border: 1px solid rgba(255, 140, 0, 0.35); border-radius: 12px;
+    }
+    .leaflet-popup-tip { background: rgba(255, 251, 244, 0.97); }
+
+    @media (max-width: 576px) {
+        .hud-panel { width: 265px; padding: 10px 12px; }
+        .stat-value { font-size: .8rem; }
+        .st-legend { bottom: 12px; right: 10px; font-size: .68rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="navidad-wrap">
+    <div id="map"></div>
+
+    <div class="hud-panel">
+        <div class="hud-header">
+            <div class="hud-title">🎅 Santa Tracker<small>La Tribu · Día de Navidad</small></div>
+            <div class="live-badge">● EN VIVO</div>
+        </div>
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-label">Última parada</div>
+                <div class="stat-value" id="current-stop">Cargando...</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Próximo destino</div>
+                <div class="stat-value gold" id="next-stop">Cargando...</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Regalos entregados</div>
+                <div class="stat-value green" id="gifts-count">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Progreso global</div>
+                <div class="stat-value" id="progress-pct">0%</div>
+            </div>
+        </div>
+        <div class="st-controls">
+            <button id="btn-play" class="active">⏸️ Pausar</button>
+            <button id="btn-follow" class="active">🎯 Seguir</button>
+            <button id="btn-reset">↺ Reiniciar</button>
+        </div>
+        <div class="slider-group">
+            <span>Velocidad</span>
+            <input type="range" id="speed-slider" min="0.5" max="8" step="0.5" value="1.5" />
+            <span id="speed-label">1.5x</span>
+        </div>
+    </div>
+
+    <div class="st-legend">
+        <div class="legend-item">
+            <div class="line-sample" style="background: #22c55e;"></div>
+            <span>Ruta completada</span>
+        </div>
+        <div class="legend-item">
+            <div class="line-sample" style="background: #ff8c00; height: 4px;"></div>
+            <span>Tramo activo</span>
+        </div>
+        <div class="legend-item">
+            <div class="line-sample" style="border-top: 3px dashed #7cc7e8; background: transparent;"></div>
+            <span>Ruta pendiente</span>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+    const map = L.map('map', { center: [20, 0], zoom: 2.5, minZoom: 2, worldCopyJump: true });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 18
+    }).addTo(map);
+
+    const stops = [
+        { name: "Polo Norte (Salida)", lat: 85.0, lng: 0.0, gifts: 0 },
+        { name: "Tokio, Japón", lat: 35.6762, lng: 139.6503, gifts: 420000000 },
+        { name: "Sídney, Australia", lat: -33.8688, lng: 151.2093, gifts: 680000000 },
+        { name: "Pekín, China", lat: 39.9042, lng: 116.4074, gifts: 1350000000 },
+        { name: "Nueva Delhi, India", lat: 28.6139, lng: 77.2090, gifts: 2150000000 },
+        { name: "Moscú, Rusia", lat: 55.7558, lng: 37.6173, gifts: 2480000000 },
+        { name: "El Cairo, Egipto", lat: 30.0444, lng: 31.2357, gifts: 2890000000 },
+        { name: "París, Francia", lat: 48.8566, lng: 2.3522, gifts: 3250000000 },
+        { name: "Madrid, España", lat: 40.4168, lng: -3.7038, gifts: 3420000000 },
+        { name: "Río de Janeiro, Brasil", lat: -22.9068, lng: -43.1729, gifts: 3910000000 },
+        { name: "Lima, Perú", lat: -12.0464, lng: -77.0428, gifts: 4180000000 },
+        { name: "San José / Quepos, Costa Rica 🇨🇷", lat: 9.4319, lng: -84.1619, gifts: 4320000000 },
+        { name: "Ciudad de México, México", lat: 19.4326, lng: -99.1332, gifts: 4650000000 },
+        { name: "Nueva York, EE. UU.", lat: 40.7128, lng: -74.0060, gifts: 5120000000 },
+        { name: "Polo Norte (Regreso)", lat: 85.0, lng: -10.0, gifts: 5500000000 }
+    ];
+
+    stops.forEach((stop, idx) => {
+        const isCR = stop.name.includes("Costa Rica");
+        L.circleMarker([stop.lat, stop.lng], {
+            radius: isCR ? 7 : 4.5,
+            color: isCR ? '#e07b00' : '#0ea5e9',
+            fillColor: isCR ? '#ff8c00' : '#38bdf8',
+            fillOpacity: 0.9,
+            weight: 2
+        })
+        .bindPopup(`<strong>${idx + 1}. ${stop.name}</strong><br/>Regalos acumulados: ${stop.gifts.toLocaleString('es-CR')}`)
+        .addTo(map);
+    });
+
+    const santaSvg = `
+      <div class="santa-bob">
+        <svg width="58" height="44" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 38H48C53 38 56 34 56 30" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+          <path d="M18 32V38M38 32V38" stroke="#FBBF24" stroke-width="2.5"/>
+          <path d="M12 22C12 28 16 32 22 32H44C49 32 52 28 52 22H36L32 26H18L12 22Z" fill="#DC2626" stroke="#991B1B" stroke-width="1.5"/>
+          <circle cx="20" cy="18" r="7" fill="#92400E"/>
+          <path d="M16 12L20 15L24 12" stroke="#FBBF24" stroke-width="2"/>
+          <circle cx="33" cy="17" r="5" fill="#DC2626"/>
+          <circle cx="33" cy="10" r="4" fill="#FDE68A"/>
+          <path d="M29 11C29 14 37 14 37 11" fill="#FFFFFF"/>
+          <path d="M28 9L34 2L38 9H28Z" fill="#DC2626"/>
+          <circle cx="34" cy="2" r="2" fill="#FFFFFF"/>
+          <circle cx="56" cy="22" r="2.5" fill="#FDE047"/>
+        </svg>
+      </div>
+    `;
+
+    const santaIcon = L.divIcon({
+        className: 'santa-sticker-container',
+        html: santaSvg,
+        iconSize: [58, 44],
+        iconAnchor: [29, 28]
+    });
+
+    const santaMarker = L.marker([stops[0].lat, stops[0].lng], { icon: santaIcon }).addTo(map);
+
+    const completedLine = L.polyline([], { color: '#22c55e', weight: 3.5, opacity: 0.9 }).addTo(map);
+    const activeLine = L.polyline([], { color: '#ff8c00', weight: 4.5, opacity: 1 }).addTo(map);
+    const pendingLine = L.polyline([], { color: '#7cc7e8', weight: 2.5, dashArray: '6, 8', opacity: 0.7 }).addTo(map);
+
+    let segmentIndex = 0;
+    let segmentProgress = 0;
+    let isPlaying = true;
+    let followSanta = true;
+    let speedMultiplier = 1.5;
+
+    const currentStopEl = document.getElementById('current-stop');
+    const nextStopEl = document.getElementById('next-stop');
+    const giftsCountEl = document.getElementById('gifts-count');
+    const progressPctEl = document.getElementById('progress-pct');
+
+    function updateRoutesAndMarker() {
+        const from = stops[segmentIndex];
+        const to = stops[segmentIndex + 1];
+        if (!to) {
+            isPlaying = false;
+            document.getElementById('btn-play').textContent = '▶️ Reanudar';
+            return;
+        }
+        const lat = from.lat + (to.lat - from.lat) * segmentProgress;
+        const lng = from.lng + (to.lng - from.lng) * segmentProgress;
+        santaMarker.setLatLng([lat, lng]);
+
+        completedLine.setLatLngs(stops.slice(0, segmentIndex + 1).map(s => [s.lat, s.lng]));
+        activeLine.setLatLngs([[from.lat, from.lng], [lat, lng]]);
+        pendingLine.setLatLngs([[lat, lng], ...stops.slice(segmentIndex + 1).map(s => [s.lat, s.lng])]);
+
+        currentStopEl.textContent = from.name;
+        nextStopEl.textContent = to.name;
+        giftsCountEl.textContent = Math.round(from.gifts + (to.gifts - from.gifts) * segmentProgress).toLocaleString('es-CR');
+        progressPctEl.textContent = `${(((segmentIndex + segmentProgress) / (stops.length - 1)) * 100).toFixed(1)}%`;
+
+        if (followSanta) map.panTo([lat, lng], { animate: false });
+    }
+
+    function animate() {
+        if (isPlaying) {
+            segmentProgress += 0.0022 * speedMultiplier;
+            if (segmentProgress >= 1) {
+                segmentProgress = 0;
+                segmentIndex++;
+                if (segmentIndex >= stops.length - 1) {
+                    segmentIndex = stops.length - 2;
+                    segmentProgress = 1;
+                    isPlaying = false;
+                }
+            }
+            updateRoutesAndMarker();
+        }
+        requestAnimationFrame(animate);
+    }
+
+    document.getElementById('btn-play').addEventListener('click', (e) => {
+        isPlaying = !isPlaying;
+        e.target.textContent = isPlaying ? '⏸️ Pausar' : '▶️ Reanudar';
+        e.target.classList.toggle('active', isPlaying);
+    });
+    document.getElementById('btn-follow').addEventListener('click', (e) => {
+        followSanta = !followSanta;
+        e.target.classList.toggle('active', followSanta);
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+        segmentIndex = 0; segmentProgress = 0; isPlaying = true;
+        document.getElementById('btn-play').textContent = '⏸️ Pausar';
+        document.getElementById('btn-play').classList.add('active');
+        updateRoutesAndMarker();
+    });
+    document.getElementById('speed-slider').addEventListener('input', (e) => {
+        speedMultiplier = parseFloat(e.target.value);
+        document.getElementById('speed-label').textContent = `${speedMultiplier}x`;
+    });
+
+    updateRoutesAndMarker();
+    requestAnimationFrame(animate);
+</script>
+{% endblock %}

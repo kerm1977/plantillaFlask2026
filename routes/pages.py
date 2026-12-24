@@ -48,6 +48,12 @@ def limpiar_cache():
     return render_template('limpiar_cache.html')
 
 
+@bp.route('/navidad')
+def navidad():
+    # La Tribu - Dia de Navidad: mapa tracker de Santa Claus (página independiente)
+    return render_template('navidad.html')
+
+
 @bp.route('/inicio')
 def inicio():
     token = request.args.get('token')
