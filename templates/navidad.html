@@ -10,20 +10,16 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <style>
-    /* Solo en esta página: quita la franja superior del contenedor
-       principal que dejaba ver el fondo oscuro entre navbar y mapa */
+    /* Solo en esta página: sin franjas crema — el navbar va pegado arriba
+       y el mapa llena exactamente hasta la barra móvil / borde inferior */
+    #navbar-top { margin-top: 0 !important; }
     main.content-wrapper { margin-top: 0 !important; padding-bottom: 0 !important; }
+    #logoSuenosFlotante { display: none !important; }
 
     .navidad-wrap {
-        position: relative;
-        width: 100vw;
-        margin-left: calc(50% - 50vw);
-        height: calc(100dvh - 120px);
-        min-height: 420px;
+        position: fixed;
+        left: 0; right: 0; top: 0; bottom: 0;
         overflow: hidden;
-    }
-    @media (max-width: 767.98px) {
-        .navidad-wrap { height: calc(100dvh - 96px - var(--nav-mobile-height)); }
     }
     #map { position: absolute; inset: 0; z-index: 1; }
 
@@ -39,13 +35,16 @@
     }
     .hud-header {
         display: flex; align-items: center; justify-content: space-between;
-        margin-bottom: 10px; padding-bottom: 9px;
-        border-bottom: 1px solid rgba(255, 140, 0, 0.25);
+        cursor: pointer; user-select: none;
     }
     .hud-title { font-size: .95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .hud-title small { display: block; font-size: .66rem; font-weight: 600; color: #9c8465; }
-    .st-clock { font-size: .68rem; font-weight: 700; color: #e07b00; margin-top: 2px; }
-    .st-eta { font-size: .66rem; font-weight: 700; color: #15803d; margin-top: 1px; }
+    .hud-chevron { font-size: .8rem; color: #9c8465; transition: transform .25s ease; }
+    .hud-panel.collapsed .hud-chevron { transform: rotate(180deg); }
+    .hud-body { border-top: 1px solid rgba(255, 140, 0, 0.25); margin-top: 9px; padding-top: 9px; }
+    .hud-panel.collapsed .hud-body { display: none; }
+    .hud-sub { font-size: .66rem; font-weight: 600; color: #9c8465; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+    .st-clock { font-size: .68rem; font-weight: 700; color: #e07b00; }
+    .st-eta { font-size: .68rem; font-weight: 700; color: #15803d; }
     .live-badge {
         background: rgba(239, 68, 68, 0.12); color: #b91c1c;
         border: 1px solid rgba(239, 68, 68, 0.40);
@@ -162,14 +161,19 @@
     <div id="map"></div>
     <canvas id="confetti-canvas"></canvas>
 
-    <div class="hud-panel">
-        <div class="hud-header">
-            <div class="hud-title">🎅 Santa Tracker
-                <small>La Tribu · Día de Navidad</small>
-                <div class="st-clock" id="cr-clock">--:-- CR</div>
-                <div class="st-eta" id="cr-eta">🇨🇷 --</div>
+    <div class="hud-panel" id="hud-panel">
+        <div class="hud-header" id="hud-toggle" title="Tocar para colapsar / expandir">
+            <div class="hud-title">🎅 Santa Tracker</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <div class="live-badge">● EN VIVO</div>
+                <i class="bi bi-chevron-up hud-chevron"></i>
             </div>
-            <div class="live-badge">● EN VIVO</div>
+        </div>
+        <div class="hud-body" id="hud-body">
+        <div class="hud-sub">
+            <span>La Tribu · Día de Navidad</span>
+            <span class="st-clock" id="cr-clock">--:-- CR</span>
+            <span class="st-eta" id="cr-eta">🇨🇷 --</span>
         </div>
         <div class="stat-grid">
             <div class="stat-card">
@@ -198,6 +202,7 @@
             <span>Velocidad</span>
             <input type="range" id="speed-slider" min="0.5" max="8" step="0.5" value="1" />
             <span id="speed-label">1x (real)</span>
+        </div>
         </div>
     </div>
 
@@ -235,6 +240,26 @@
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18
     }).addTo(map);
+
+    // El mapa llena exactamente desde debajo del navbar hasta la barra
+    // móvil (o el borde inferior en PC) — sin franjas visibles
+    function fitMap() {
+        const wrap = document.querySelector('.navidad-wrap');
+        const nav = document.getElementById('navbar-top');
+        const bar = document.querySelector('.mobile-bottom-bar');
+        const navRect = nav ? nav.getBoundingClientRect() : null;
+        const barRect = bar ? bar.getBoundingClientRect() : null;
+        wrap.style.top = (navRect && navRect.height > 0 ? navRect.bottom : 0) + 'px';
+        wrap.style.bottom = (barRect && barRect.height > 0 ? window.innerHeight - barRect.top : 0) + 'px';
+        map.invalidateSize();
+    }
+    fitMap();
+    window.addEventListener('resize', fitMap);
+
+    // Panel colapsable: tocar el título expande / contrae la info
+    document.getElementById('hud-toggle').addEventListener('click', () => {
+        document.getElementById('hud-panel').classList.toggle('collapsed');
+    });
 
     // Marca de agua propia (sin "Leaflet" ni "OpenStreetMap contributors")
     L.control.attribution({ position: 'bottomleft', prefix: false })
