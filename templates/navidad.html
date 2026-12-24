@@ -492,13 +492,14 @@
     // Longitudes "desenrolladas" para las LÍNEAS: cada parada queda a
     // menos de 180° de la anterior, así la ruta no dibuja líneas
     // gigantes atravesando el mapa al cruzar el Pacífico.
-    const routeStops = stops.map((s, i) => {
-        if (i === 0) return { ...s };
+    const routeStops = [];
+    stops.forEach((s, i) => {
+        if (i === 0) { routeStops.push({ ...s }); return; }
         let lng = s.lng;
         const prev = routeStops[i - 1].lng;
         while (lng - prev > 180) lng -= 360;
         while (lng - prev < -180) lng += 360;
-        return { ...s, lng };
+        routeStops.push({ ...s, lng });
     });
 
     stops.forEach((stop, idx) => {
