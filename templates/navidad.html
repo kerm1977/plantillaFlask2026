@@ -266,30 +266,34 @@
         .addTo(map)
         .addAttribution('🎄 Mapa creado por La Tribu de los Libres');
 
-    // Ruta mundial: un puntito por país. Orden tipo NORAD: Pacífico ->
-    // Asia -> África -> Europa -> Tierra del Fuego -> Sudamérica ->
-    // Centroamérica -> Caribe -> Norteamérica -> Alaska -> Polo Norte.
+    // Ruta mundial: un puntito por país (~205 paradas). Santa persigue la
+    // medianoche barriendo zonas horarias de este a oeste (+13 -> -9):
+    // dateline/Pacífico -> Asia -> África -> Europa -> América de sur a
+    // norte -> Alaska -> Polo Norte. El ORDEN ES GEOGRÁFICO: cada parada
+    // conecta con la más cercana del tramo para que las líneas tengan
+    // sentido (sin saltos ni cruces largos).
     // [nombre, lat, lng, población aprox (millones) para repartir regalos]
     const RAW_STOPS = [
         ["Polo Norte (Salida)", 85.0, 0.0, 0.001],
-        // ── Oceanía ──
+        ["Kamchatka, Rusia", 56.0, 158.6, 0.3],
+        // ── Pacífico (primeros en recibir el 25: zona +13) ──
+        ["Apia, Samoa", -13.83, -171.77, 0.22],
+        ["Nukualofa, Tonga", -21.14, -175.20, 0.11],
         ["Suva, Fiyi", -18.14, 178.44, 0.9],
         ["Funafuti, Tuvalu", -8.52, 179.20, 0.01],
         ["Tarawa, Kiribati", 1.45, 172.97, 0.13],
-        ["Apia, Samoa", -13.83, -171.77, 0.22],
-        ["Nukualofa, Tonga", -21.14, -175.20, 0.11],
+        ["Majuro, Islas Marshall", 7.09, 171.38, 0.04],
+        ["Palikir, Micronesia", 6.92, 158.16, 0.11],
         ["Yaren, Nauru", -0.55, 166.92, 0.01],
         ["Honiara, Islas Salomón", -9.43, 159.95, 0.72],
         ["Port Vila, Vanuatu", -17.73, 168.32, 0.32],
-        ["Port Moresby, Papúa Nueva Guinea", -9.44, 147.18, 10.1],
-        ["Koror, Palaos", 7.34, 134.48, 0.02],
-        ["Palikir, Micronesia", 6.92, 158.16, 0.11],
-        ["Majuro, Islas Marshall", 7.09, 171.38, 0.04],
         ["Auckland, Nueva Zelanda", -36.85, 174.76, 5.1],
         ["Sídney, Australia", -33.87, 151.21, 26.4],
-        // ── Asia ──
+        ["Port Moresby, Papúa Nueva Guinea", -9.44, 147.18, 10.1],
         ["Dili, Timor Oriental", -8.56, 125.57, 1.3],
+        // ── Asia (este -> oeste) ──
         ["Yakarta, Indonesia", -6.21, 106.85, 277.5],
+        ["Koror, Palaos", 7.34, 134.48, 0.02],
         ["Manila, Filipinas", 14.60, 120.98, 115.6],
         ["Taipéi, Taiwán", 25.03, 121.57, 23.9],
         ["Tokio, Japón", 35.68, 139.65, 124.5],
@@ -338,31 +342,31 @@
         ["Ereván, Armenia", 40.18, 44.51, 2.8],
         ["Bakú, Azerbaiyán", 40.41, 49.87, 10.4],
         ["Moscú, Rusia", 55.76, 37.62, 144.2],
-        // ── África ──
+        // ── África (este -> sur -> oeste -> norte) ──
         ["El Cairo, Egipto", 30.04, 31.24, 111.0],
         ["Jartum, Sudán", 15.50, 32.53, 48.1],
-        ["Yuba, Sudán del Sur", 4.85, 31.57, 11.1],
         ["Asmara, Eritrea", 15.32, 38.93, 3.7],
         ["Yibuti", 11.59, 43.15, 1.1],
         ["Adís Abeba, Etiopía", 9.03, 38.75, 126.5],
         ["Mogadiscio, Somalia", 2.05, 45.32, 17.6],
+        ["Yuba, Sudán del Sur", 4.85, 31.57, 11.1],
         ["Nairobi, Kenia", -1.29, 36.82, 55.1],
         ["Kampala, Uganda", 0.35, 32.58, 48.6],
         ["Kigali, Ruanda", -1.94, 30.06, 14.1],
         ["Buyumbura, Burundi", -3.38, 29.36, 13.2],
         ["Dodoma, Tanzania", -6.16, 35.75, 65.5],
         ["Moroni, Comoras", -11.70, 43.25, 0.85],
+        ["Antananarivo, Madagascar", -18.91, 47.54, 30.3],
         ["Victoria, Seychelles", -4.62, 55.45, 0.12],
         ["Puerto Louis, Mauricio", -20.16, 57.50, 1.3],
-        ["Antananarivo, Madagascar", -18.91, 47.54, 30.3],
         ["Maputo, Mozambique", -25.97, 32.58, 33.9],
-        ["Lilongüe, Malaui", -13.97, 33.79, 20.9],
-        ["Lusaka, Zambia", -15.42, 28.28, 20.6],
-        ["Harare, Zimbabue", -17.83, 31.05, 16.3],
-        ["Gaborone, Botsuana", -24.65, 25.91, 2.7],
         ["Mbabane, Esuatini", -26.31, 31.14, 1.2],
         ["Maseru, Lesoto", -29.32, 27.49, 2.3],
         ["Ciudad del Cabo, Sudáfrica", -33.92, 18.42, 60.4],
+        ["Harare, Zimbabue", -17.83, 31.05, 16.3],
+        ["Gaborone, Botsuana", -24.65, 25.91, 2.7],
+        ["Lusaka, Zambia", -15.42, 28.28, 20.6],
+        ["Lilongüe, Malaui", -13.97, 33.79, 20.9],
         ["Windhoek, Namibia", -22.56, 17.08, 2.6],
         ["Luanda, Angola", -8.84, 13.23, 36.7],
         ["Kinsasa, RD del Congo", -4.44, 15.27, 102.3],
@@ -384,27 +388,20 @@
         ["Bisáu, Guinea-Bisáu", 11.86, -15.60, 2.2],
         ["Banjul, Gambia", 13.45, -16.58, 2.7],
         ["Dakar, Senegal", 14.72, -17.47, 17.9],
-        ["Praia, Cabo Verde", 14.92, -23.51, 0.59],
         ["Bamako, Malí", 12.64, -8.00, 23.3],
-        ["Nuakchot, Mauritania", 18.09, -15.95, 4.9],
         ["Uagadugú, Burkina Faso", 12.37, -1.52, 23.3],
         ["Niamey, Níger", 13.51, 2.11, 27.2],
-        ["Argel, Argelia", 36.75, 3.06, 45.6],
+        ["Nuakchot, Mauritania", 18.09, -15.95, 4.9],
+        ["Praia, Cabo Verde", 14.92, -23.51, 0.59],
         ["Rabat, Marruecos", 34.02, -6.84, 37.8],
+        ["Argel, Argelia", 36.75, 3.06, 45.6],
         ["Túnez", 36.80, 10.18, 12.4],
         ["Trípoli, Libia", 32.89, 13.19, 6.8],
-        // ── Europa ──
+        // ── Europa (sur/este -> norte -> oeste) ──
         ["La Valeta, Malta", 35.90, 14.51, 0.54],
-        ["Roma, Italia", 41.90, 12.50, 58.9],
-        ["Ciudad del Vaticano", 41.90, 12.45, 0.001],
-        ["San Marino", 43.94, 12.45, 0.03],
-        ["Liubliana, Eslovenia", 46.05, 14.51, 2.1],
-        ["Zagreb, Croacia", 45.82, 15.98, 3.9],
-        ["Sarajevo, Bosnia", 43.86, 18.41, 3.2],
-        ["Podgorica, Montenegro", 42.43, 19.26, 0.62],
+        ["Atenas, Grecia", 37.98, 23.73, 10.4],
         ["Tirana, Albania", 41.33, 19.82, 2.8],
         ["Skopie, Macedonia del Norte", 42.00, 21.43, 2.1],
-        ["Atenas, Grecia", 37.98, 23.73, 10.4],
         ["Sofía, Bulgaria", 42.70, 23.32, 6.4],
         ["Belgrado, Serbia", 44.79, 20.45, 6.6],
         ["Bucarest, Rumania", 44.43, 26.10, 19.1],
@@ -424,35 +421,42 @@
         ["Bratislava, Eslovaquia", 48.15, 17.11, 5.4],
         ["Budapest, Hungría", 47.50, 19.04, 9.6],
         ["Viena, Austria", 48.21, 16.37, 9.0],
+        ["Liubliana, Eslovenia", 46.05, 14.51, 2.1],
+        ["Zagreb, Croacia", 45.82, 15.98, 3.9],
+        ["Sarajevo, Bosnia", 43.86, 18.41, 3.2],
+        ["Podgorica, Montenegro", 42.43, 19.26, 0.62],
         ["Berna, Suiza", 46.95, 7.45, 8.8],
         ["Vaduz, Liechtenstein", 47.14, 9.52, 0.04],
+        ["Roma, Italia", 41.90, 12.50, 58.9],
+        ["Ciudad del Vaticano", 41.90, 12.45, 0.001],
+        ["San Marino", 43.94, 12.45, 0.03],
+        ["Ámsterdam, Países Bajos", 52.37, 4.90, 17.9],
+        ["Bruselas, Bélgica", 50.85, 4.35, 11.8],
+        ["Luxemburgo", 49.61, 6.13, 0.66],
         ["París, Francia", 48.86, 2.35, 68.2],
         ["Mónaco", 43.74, 7.42, 0.04],
         ["Andorra la Vella", 42.51, 1.52, 0.08],
         ["Madrid, España", 40.42, -3.70, 48.3],
         ["Lisboa, Portugal", 38.72, -9.14, 10.4],
-        ["Ámsterdam, Países Bajos", 52.37, 4.90, 17.9],
-        ["Bruselas, Bélgica", 50.85, 4.35, 11.8],
-        ["Luxemburgo", 49.61, 6.13, 0.66],
         ["Londres, Reino Unido", 51.51, -0.13, 67.7],
         ["Dublín, Irlanda", 53.35, -6.26, 5.3],
         ["Reikiavik, Islandia", 64.15, -21.94, 0.38],
-        // ── Sudamérica (desde Tierra del Fuego) ──
-        ["Ushuaia, Tierra del Fuego, Argentina", -54.80, -68.30, 0.08],
-        ["Buenos Aires, Argentina", -34.60, -58.38, 46.2],
-        ["Montevideo, Uruguay", -34.90, -56.16, 3.4],
-        ["Asunción, Paraguay", -25.30, -57.64, 6.9],
-        ["Santiago, Chile", -33.45, -70.67, 19.6],
-        ["La Paz, Bolivia", -16.50, -68.15, 12.4],
-        ["Lima, Perú", -12.05, -77.04, 34.0],
-        ["Quito, Ecuador", -0.18, -78.47, 18.0],
-        ["Bogotá, Colombia", 4.71, -74.07, 52.2],
+        // ── Sudamérica (norte -> cono sur -> Andes -> norte) ──
         ["Caracas, Venezuela", 10.48, -66.90, 28.4],
         ["Georgetown, Guyana", 6.80, -58.16, 0.82],
         ["Paramaribo, Surinam", 5.85, -55.20, 0.62],
         ["Cayena, Guayana Francesa", 4.92, -52.31, 0.30],
         ["Brasilia, Brasil", -15.79, -47.88, 216.4],
-        // ── Centroamérica ──
+        ["Asunción, Paraguay", -25.30, -57.64, 6.9],
+        ["Montevideo, Uruguay", -34.90, -56.16, 3.4],
+        ["Buenos Aires, Argentina", -34.60, -58.38, 46.2],
+        ["Ushuaia, Tierra del Fuego, Argentina", -54.80, -68.30, 0.08],
+        ["Santiago, Chile", -33.45, -70.67, 19.6],
+        ["La Paz, Bolivia", -16.50, -68.15, 12.4],
+        ["Lima, Perú", -12.05, -77.04, 34.0],
+        ["Quito, Ecuador", -0.18, -78.47, 18.0],
+        ["Bogotá, Colombia", 4.71, -74.07, 52.2],
+        // ── Centroamérica (sur -> norte) ──
         ["Ciudad de Panamá, Panamá", 8.98, -79.52, 4.4],
         ["San José / Quepos, Costa Rica 🇨🇷", 9.93, -84.08, 5.2],
         ["Managua, Nicaragua", 12.11, -86.24, 7.0],
@@ -461,7 +465,7 @@
         ["Ciudad de Guatemala, Guatemala", 14.63, -90.51, 18.1],
         ["Belmopán, Belice", 17.25, -88.77, 0.41],
         ["Ciudad de México, México", 19.43, -99.13, 129.7],
-        // ── Caribe ──
+        // ── Caribe (oeste -> este) ──
         ["Kingston, Jamaica", 17.97, -76.79, 2.8],
         ["La Habana, Cuba", 23.11, -82.37, 11.1],
         ["Nassau, Bahamas", 25.04, -77.35, 0.41],
@@ -476,11 +480,11 @@
         ["San Vicente y las Granadinas", 13.16, -61.22, 0.10],
         ["Saint George, Granada", 12.05, -61.75, 0.13],
         ["Puerto España, Trinidad y Tobago", 10.66, -61.52, 1.5],
-        // ── Norteamérica ──
+        // ── Norteamérica (este -> oeste -> Alaska) ──
         ["Miami, EE. UU.", 25.76, -80.19, 0.0],
         ["Nueva York, EE. UU.", 40.71, -74.01, 335.0],
-        ["Los Ángeles, EE. UU.", 34.05, -118.24, 0.0],
         ["Toronto, Canadá", 43.65, -79.38, 40.1],
+        ["Los Ángeles, EE. UU.", 34.05, -118.24, 0.0],
         ["Anchorage, Alaska, EE. UU.", 61.22, -149.90, 0.7],
         ["Nuuk, Groenlandia", 64.18, -51.72, 0.06],
         ["Polo Norte (Regreso)", 85.0, -10.0, 0.001]
@@ -492,6 +496,18 @@
     const stops = RAW_STOPS.map(s => {
         _g += s[3];
         return { name: s[0], lat: s[1], lng: s[2], gifts: Math.round(_g / POB_TOTAL * 5500000000) };
+    });
+
+    // Longitudes "desenrolladas" para las LÍNEAS: cada parada queda a
+    // menos de 180° de la anterior, así la ruta no dibuja líneas
+    // gigantes atravesando el mapa al cruzar el Pacífico.
+    const routeStops = stops.map((s, i) => {
+        if (i === 0) return { ...s };
+        let lng = s.lng;
+        const prev = routeStops[i - 1].lng;
+        while (lng - prev > 180) lng -= 360;
+        while (lng - prev < -180) lng += 360;
+        return { ...s, lng };
     });
 
     stops.forEach((stop, idx) => {
@@ -564,15 +580,15 @@
         const segmentIndex = Math.min(SEGMENTS - 1, Math.floor(floatSeg));
         const segmentProgress = Math.min(1, floatSeg - segmentIndex);
 
-        const from = stops[segmentIndex];
-        const to = stops[segmentIndex + 1];
+        const from = routeStops[segmentIndex];
+        const to = routeStops[segmentIndex + 1];
         const lat = from.lat + (to.lat - from.lat) * segmentProgress;
         const lng = from.lng + (to.lng - from.lng) * segmentProgress;
         santaMarker.setLatLng([lat, lng]);
 
-        completedLine.setLatLngs(stops.slice(0, segmentIndex + 1).map(s => [s.lat, s.lng]));
+        completedLine.setLatLngs(routeStops.slice(0, segmentIndex + 1).map(s => [s.lat, s.lng]));
         activeLine.setLatLngs([[from.lat, from.lng], [lat, lng]]);
-        pendingLine.setLatLngs([[lat, lng], ...stops.slice(segmentIndex + 1).map(s => [s.lat, s.lng])]);
+        pendingLine.setLatLngs([[lat, lng], ...routeStops.slice(segmentIndex + 1).map(s => [s.lat, s.lng])]);
 
         if (Date.now() < START_UTC) {
             const falta = START_UTC - Date.now();
