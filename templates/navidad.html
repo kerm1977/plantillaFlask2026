@@ -654,7 +654,10 @@
         cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
         particles.forEach(p => {
             p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-            if (p.gift) p.vy += 0.045; // gravedad: los regalos lanzados caen
+            if (p.gift) {
+                p.vy += 0.045; // gravedad: los regalos lanzados caen
+                p.w *= 0.982;  // se achican al caer: efecto de distancia al destino
+            }
             cCtx.save();
             cCtx.translate(p.x, p.y);
             if (p.gift) {
@@ -670,7 +673,7 @@
             }
             cCtx.restore();
         });
-        particles = particles.filter(p => p.y < cCanvas.height + 30);
+        particles = particles.filter(p => p.y < cCanvas.height + 30 && (!p.gift || p.w > 1.5));
         requestAnimationFrame(drawConfetti);
     }
     requestAnimationFrame(drawConfetti);
@@ -684,7 +687,7 @@
                 gift: true,
                 x: pt.x + (Math.random() * 24 - 12),
                 y: pt.y + 8,
-                w: 14 + Math.random() * 6,
+                w: 11 + Math.random() * 5,
                 vy: -1.8 + Math.random() * 2.2,
                 vx: -2.6 + Math.random() * 5.2,
                 rot: Math.random() * 360,
