@@ -548,7 +548,7 @@
     <!-- ICONO FLOTANTE SANTA TRACKER (solo en home) -->
     <!-- Acceso directo a /navidad - La Tribu Dia de Navidad -->
     <!-- ========================================== -->
-    {% if request.path in ('/', '/caminatas') %}
+    {% if request.path in ('/', '/caminatas') and site.santa_icono_visible != '0' %}
     <a id="iconoSantaFlotante" href="{{ url_for('main.navidad') }}" class="icono-santa-flotante animate-heartbeat" title="Santa Tracker - Dia de Navidad">
         <span class="brand-logo-halo icono-santa-halo">
             <span class="icono-santa-cara">🎅</span>

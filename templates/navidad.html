@@ -114,6 +114,15 @@
     .slider-group { display: flex; align-items: center; gap: 10px; font-size: .75rem; color: #9c8465; font-weight: 600; }
     .slider-group input[type="range"] { flex: 1; accent-color: #ff8c00; cursor: pointer; }
 
+    .st-share { display: flex; gap: 8px; margin-top: 9px; }
+    .st-share button {
+        flex: 1; border: 1px solid rgba(255,140,0,.35); background: rgba(255,140,0,.10);
+        color: #b25e00; border-radius: 999px; padding: 5px 10px;
+        font-size: .74rem; font-weight: 700; cursor: pointer; transition: all .2s ease;
+    }
+    .st-share button:hover { background: rgba(255,140,0,.22); }
+    .st-share button.compartido { background: #22c55e; border-color: #22c55e; color: #fff; }
+
     .st-legend {
         position: absolute; bottom: 16px; right: 12px; z-index: 1000;
         background: rgba(255, 251, 244, 0.88);
@@ -182,6 +191,8 @@
         border: 1px solid rgba(255, 140, 0, 0.35); border-radius: 12px;
     }
     .leaflet-popup-tip { background: rgba(255, 251, 244, 0.97); }
+    /* Popup del trineo: marco mínimo para que el video luzca grande */
+    .santa-popup .leaflet-popup-content { margin: 8px 10px; line-height: 1.25; }
 
     /* En PC el navbar flota sobre el mapa: el panel baja para no quedar detrás */
     @media (min-width: 768px) {
@@ -245,6 +256,10 @@
             <span>Velocidad</span>
             <input type="range" id="speed-slider" min="0.5" max="8" step="0.5" value="1" />
             <span id="speed-label">1x (real)</span>
+        </div>
+        <div class="st-share">
+            <button id="btn-copy-link" type="button"><i class="bi bi-link-45deg"></i> Copiar enlace</button>
+            <button id="btn-share" type="button"><i class="bi bi-share-fill"></i> Compartir</button>
         </div>
         </div>
     </div>
@@ -593,30 +608,54 @@
     // Popup del trineo: cuenta regresiva en vivo + video navideño en mini-modal.
     // La cuenta se actualiza por id (sin reconstruir el popup, que reiniciaría el video)
     const SPOP_HTML =
-        `<div style="text-align:center;font-family:'Segoe UI',system-ui,sans-serif;min-width:200px">` +
+        `<div style="text-align:center;font-family:'Segoe UI',system-ui,sans-serif">` +
         `<strong>🎅 Santa Claus</strong><br/>` +
         `<span id="sp-countdown" style="font-size:.85rem">…</span>` +
-        `<div style="position:relative;width:245px;max-width:70vw;margin:8px auto 0">` +
-        `<video id="sp-video" src="{{ url_for('static', filename='videos/navidad-1.mp4') }}" autoplay muted loop playsinline ` +
+        `<div style="position:relative;width:272px;max-width:74vw;margin:5px auto 0">` +
+        `<video id="sp-video" src="{{ url_for('static', filename='videos/navidad-1.mp4') }}" autoplay loop playsinline ` +
         `style="width:100%;border-radius:10px;display:block;box-shadow:0 4px 12px rgba(0,0,0,.25)"></video>` +
-        `<button id="sp-mute" type="button" style="position:absolute;left:7px;bottom:7px;border:none;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:32px;height:32px;font-size:.9rem;cursor:pointer;backdrop-filter:blur(4px)">🔇</button>` +
-        `<button id="sp-play" type="button" style="position:absolute;right:7px;bottom:7px;border:none;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:32px;height:32px;font-size:.9rem;cursor:pointer;backdrop-filter:blur(4px)">⏸️</button>` +
+        `<button id="sp-mute" type="button" style="position:absolute;left:7px;bottom:7px;border:none;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:32px;height:32px;font-size:1rem;cursor:pointer;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center"><i class="bi bi-volume-up-fill"></i></button>` +
+        `<button id="sp-play" type="button" style="position:absolute;right:7px;bottom:7px;border:none;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:32px;height:32px;font-size:1rem;cursor:pointer;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center"><i class="bi bi-pause-fill"></i></button>` +
         `</div></div>`;
-    santaMarker.bindPopup(SPOP_HTML, { closeButton: false, offset: [0, -18], maxWidth: 290 });
+    santaMarker.bindPopup(SPOP_HTML, { closeButton: false, offset: [0, -18], maxWidth: 320, className: 'santa-popup' });
+    let spVideoTime = 0; // reanudar donde quedó si el popup se cierra por accidente
     santaMarker.on('popupopen', () => {
         const v = document.getElementById('sp-video');
         const bm = document.getElementById('sp-mute');
         const bp = document.getElementById('sp-play');
         if (!v || !bm || !bp) return;
-        v.play().catch(() => {});
+        const setIcons = () => {
+            bm.querySelector('i').className = v.muted ? 'bi bi-volume-mute-fill' : 'bi bi-volume-up-fill';
+            bp.querySelector('i').className = v.paused ? 'bi bi-play-fill' : 'bi bi-pause-fill';
+        };
+        // Reanudar donde quedó (si ya terminó, vuelve al inicio)
+        if (spVideoTime > 0 && spVideoTime < (v.duration || 1e9) - 1) {
+            v.currentTime = spVideoTime;
+        }
+        // Suena apenas abre — el popup nace del toque del usuario, así que la
+        // mayoría de navegadores lo permiten; si lo bloquean, cae a mudo
+        v.muted = false;
+        v.play().catch(() => { v.muted = true; v.play().catch(() => {}); setIcons(); });
+        setIcons();
         bm.addEventListener('click', () => {
             v.muted = !v.muted;
-            bm.textContent = v.muted ? '🔇' : '🔊';
+            setIcons();
         });
         bp.addEventListener('click', () => {
-            if (v.paused) { v.play(); bp.textContent = '⏸️'; }
-            else { v.pause(); bp.textContent = '▶️'; }
+            if (v.paused) { v.play(); } else { v.pause(); }
+            setIcons();
         });
+        // Doble clic / doble toque: pantalla completa y viceversa
+        v.addEventListener('dblclick', () => {
+            if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); }
+            else if (v.requestFullscreen) { v.requestFullscreen().catch(() => {}); }
+            else if (v.webkitEnterFullscreen) { v.webkitEnterFullscreen(); }
+        });
+    });
+    // Al cerrar el popup el video se pausa y guarda su posición para reanudar
+    santaMarker.on('popupclose', () => {
+        const v = document.getElementById('sp-video');
+        if (v) { spVideoTime = v.currentTime || 0; v.pause(); }
     });
 
     const completedLine = L.polyline([], { color: '#22c55e', weight: 3.5, opacity: 0.9 }).addTo(map);
@@ -630,6 +669,8 @@
     const END_UTC   = Date.UTC(YEAR, 11, 25, 6, 0, 0);
     const TOTAL_MS  = END_UTC - START_UTC;
     const SEGMENTS  = stops.length - 1;
+    const CR_IDX = stops.findIndex(s => s.name.includes('Costa Rica'));
+    const CR_ETA_UTC = START_UTC + TOTAL_MS * (CR_IDX / SEGMENTS);
 
     // simElapsed arranca en el tiempo real ya transcurrido; el slider
     // multiplica la velocidad a partir de ahí (1x = tiempo real exacto)
@@ -673,6 +714,10 @@
 
         giftsCountEl.textContent = Math.round(from.gifts + (to.gifts - from.gifts) * segmentProgress).toLocaleString('es-CR');
         progressPctEl.textContent = `${(totalProgress * 100).toFixed(1)}%`;
+
+        // Cruce en vivo por Costa Rica: ventana estrecha para no disparar
+        // si la página se cargó cuando Santa ya iba más adelante
+        if (!crCelebrated && floatSeg >= CR_IDX && floatSeg < CR_IDX + 0.05) celebrarCR();
 
         if (followSanta) map.panTo([lat, lng], { animate: false });
     }
@@ -973,18 +1018,39 @@
     }
     setInterval(spawnGift, 260);
 
+    function setMsg(titulo, sub) {
+        msgEl.querySelector('h1').textContent = titulo;
+        msgEl.querySelector('p').textContent = sub;
+    }
+
     function triggerNavidad() {
         if (navidadShown) return;
         navidadShown = true;
         isPlaying = false;
         document.getElementById('btn-play').textContent = '▶️ Reanudar';
         document.getElementById('btn-play').classList.remove('active');
+        setMsg('🎄 ¡Feliz Navidad! 🎄', 'Santa completó su ruta mundial — La Tribu de los Libres');
         msgEl.classList.add('show');
         confettiOn = true;
         burst(160);
         // Ráfagas de celebración mientras el mensaje está visible
         const iv = setInterval(() => burst(50), 4000);
         setTimeout(() => clearInterval(iv), 60000);
+    }
+
+    // Celebración al llegar a Costa Rica: confeti + mensaje temporal (~12s),
+    // solo si el cruce sucede con la página abierta (no al cargar tarde)
+    let crCelebrated = false;
+    function celebrarCR() {
+        if (crCelebrated || navidadShown) return;
+        crCelebrated = true;
+        setMsg('🎄 ¡Feliz Navidad, Costa Rica! 🇨🇷', 'Santa acaba de llegar — La Tribu de los Libres');
+        msgEl.classList.add('show');
+        confettiOn = true;
+        burst(160);
+        const iv = setInterval(() => burst(45), 2500);
+        setTimeout(() => clearInterval(iv), 12000);
+        setTimeout(() => { if (!navidadShown) msgEl.classList.remove('show'); }, 12000);
     }
 
     // Si al cargar ya pasó la medianoche del 25 en CR, celebrar directo
@@ -995,9 +1061,7 @@
     }
 
     // Reloj Costa Rica en el panel (prueba de que es tiempo real)
-    // + cuenta regresiva real a la llegada de Santa a CR (índice dinámico)
-    const CR_IDX = stops.findIndex(s => s.name.includes('Costa Rica'));
-    const CR_ETA_UTC = START_UTC + TOTAL_MS * (CR_IDX / SEGMENTS);
+    // + cuenta regresiva real a la llegada de Santa a CR
     const crEtaEl = document.getElementById('cr-eta');
     function tickClock() {
         document.getElementById('cr-clock').textContent =
@@ -1035,12 +1099,45 @@
         simElapsed = Math.max(0, Date.now() - START_UTC);
         navidadShown = false;
         confettiOn = false;
+        crCelebrated = false;
         particles = [];
         msgEl.classList.remove('show');
         isPlaying = true;
         document.getElementById('btn-play').textContent = '⏸️ Pausar';
         document.getElementById('btn-play').classList.add('active');
         updateRoutesAndMarker();
+    });
+
+    // ── Compartir el tracker ─────────────────────────────────────────────
+    // Dominio fijo de producción (regla del sitio: nunca location.origin)
+    const SHARE_URL = 'https://www.latribu.top/navidad';
+    const SHARE_TEXT = '🎅 Seguí a Santa Claus en vivo por el mundo — ya viene camino a Costa Rica 🇨🇷';
+    function feedbackCompartido(btn, texto) {
+        const original = btn.innerHTML;
+        btn.innerHTML = texto;
+        btn.classList.add('compartido');
+        setTimeout(() => { btn.innerHTML = original; btn.classList.remove('compartido'); }, 2200);
+    }
+    function copiarEnlace(btn) {
+        const done = () => feedbackCompartido(btn, '<i class="bi bi-check-lg"></i> ¡Copiado!');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(SHARE_URL).then(done).catch(() => fallbackCopy(done));
+        } else fallbackCopy(done);
+        function fallbackCopy(cb) {
+            const ta = document.createElement('textarea');
+            ta.value = SHARE_URL;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); cb(); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+    }
+    document.getElementById('btn-copy-link').addEventListener('click', (e) => copiarEnlace(e.currentTarget));
+    document.getElementById('btn-share').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        if (navigator.share) {
+            navigator.share({ title: 'Santa Tracker — La Tribu de los Libres', text: SHARE_TEXT, url: SHARE_URL }).catch(() => {});
+        } else copiarEnlace(btn);
     });
     document.getElementById('speed-slider').addEventListener('input', (e) => {
         speedMultiplier = parseFloat(e.target.value);

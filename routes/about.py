@@ -88,7 +88,11 @@ DEFAULT_SITE_CONTENT = {
     # ORDEN BLINDADA: id de la publicacion (evento social) cuyo icono flota arriba
     # del boton volver atras para todos. Lo controla el trigger de cada tarjeta en
     # Eventos Especiales; vacio = ninguno. Activar uno apaga los demas.
-    'icono_evento_id': '1'
+    'icono_evento_id': '1',
+    # Icono flotante de Santa Tracker en el home: visible por defecto en
+    # navidad; el trigger de Herramientas de administracion lo oculta para
+    # todos fuera de temporada.
+    'santa_icono_visible': '1'
 }
 
 def inject_site_content():
