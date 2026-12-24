@@ -1,6 +1,8 @@
 <!-- ==============================================================
      NAVIDAD - Tracker de Santa Claus (La Tribu - Día de Navidad)
      Página independiente: extiende base.html, estilo claro del sitio.
+     Posición de Santa calculada en tiempo real (24 dic 00:00 ->
+     25 dic 00:00 hora Costa Rica UTC-6). Al terminar: Feliz Navidad.
 ============================================================== -->
 {% extends "base.html" %}
 
@@ -8,6 +10,10 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <style>
+    /* Solo en esta página: quita la franja superior del contenedor
+       principal que dejaba ver el fondo oscuro entre navbar y mapa */
+    main.content-wrapper { margin-top: 0 !important; }
+
     .navidad-wrap {
         position: relative;
         width: 100vw;
@@ -38,6 +44,7 @@
     }
     .hud-title { font-size: 1.02rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .hud-title small { display: block; font-size: .68rem; font-weight: 600; color: #9c8465; }
+    .st-clock { font-size: .7rem; font-weight: 700; color: #e07b00; margin-top: 2px; }
     .live-badge {
         background: rgba(239, 68, 68, 0.12); color: #b91c1c;
         border: 1px solid rgba(239, 68, 68, 0.40);
@@ -86,6 +93,43 @@
     .legend-item { display: flex; align-items: center; gap: 8px; }
     .line-sample { width: 22px; height: 3px; border-radius: 2px; }
 
+    /* Marca de agua propia (reemplaza atribución Leaflet/OSM) */
+    .leaflet-control-attribution {
+        background: rgba(255, 251, 244, 0.85) !important;
+        color: #9c8465 !important; font-size: .68rem !important;
+        font-weight: 600; border-radius: 8px 0 0 0; padding: 2px 8px;
+    }
+    .leaflet-control-attribution a { color: #e07b00 !important; }
+
+    /* Mensaje Feliz Navidad */
+    .navidad-msg {
+        position: absolute; inset: 0; z-index: 1100;
+        display: none; align-items: center; justify-content: center;
+        pointer-events: none;
+    }
+    .navidad-msg.show { display: flex; }
+    .navidad-card {
+        background: rgba(255, 251, 244, 0.92);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        border: 2px solid rgba(255, 140, 0, 0.45);
+        border-radius: 24px; padding: 28px 40px; text-align: center;
+        box-shadow: 0 20px 60px rgba(69, 52, 35, 0.30);
+        animation: st-pop .8s cubic-bezier(.2,1.4,.4,1) both;
+    }
+    .navidad-card h1 {
+        font-size: 2.2rem; font-weight: 800; color: #e07b00;
+        margin: 0 0 6px; text-shadow: 0 2px 8px rgba(255,140,0,.25);
+    }
+    .navidad-card p { margin: 0; font-weight: 700; color: #453423; font-size: .95rem; }
+    @keyframes st-pop {
+        0% { transform: scale(.6); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    #confetti-canvas {
+        position: absolute; inset: 0; z-index: 1050; pointer-events: none;
+    }
+
     .santa-sticker-container { background: transparent !important; border: none !important; }
     .santa-bob {
         filter: drop-shadow(0 6px 10px rgba(69, 52, 35, 0.45));
@@ -106,6 +150,8 @@
         .hud-panel { width: 265px; padding: 10px 12px; }
         .stat-value { font-size: .8rem; }
         .st-legend { bottom: 12px; right: 10px; font-size: .68rem; }
+        .navidad-card h1 { font-size: 1.6rem; }
+        .navidad-card { padding: 20px 26px; }
     }
 </style>
 {% endblock %}
@@ -113,10 +159,14 @@
 {% block content %}
 <div class="navidad-wrap">
     <div id="map"></div>
+    <canvas id="confetti-canvas"></canvas>
 
     <div class="hud-panel">
         <div class="hud-header">
-            <div class="hud-title">🎅 Santa Tracker<small>La Tribu · Día de Navidad</small></div>
+            <div class="hud-title">🎅 Santa Tracker
+                <small>La Tribu · Día de Navidad</small>
+                <div class="st-clock" id="cr-clock">--:-- CR</div>
+            </div>
             <div class="live-badge">● EN VIVO</div>
         </div>
         <div class="stat-grid">
@@ -144,8 +194,8 @@
         </div>
         <div class="slider-group">
             <span>Velocidad</span>
-            <input type="range" id="speed-slider" min="0.5" max="8" step="0.5" value="1.5" />
-            <span id="speed-label">1.5x</span>
+            <input type="range" id="speed-slider" min="0.5" max="8" step="0.5" value="1" />
+            <span id="speed-label">1x (real)</span>
         </div>
     </div>
 
@@ -163,17 +213,31 @@
             <span>Ruta pendiente</span>
         </div>
     </div>
+
+    <div class="navidad-msg" id="navidad-msg">
+        <div class="navidad-card">
+            <h1>🎄 ¡Feliz Navidad! 🎄</h1>
+            <p>Santa completó su ruta mundial — La Tribu de los Libres</p>
+        </div>
+    </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-    const map = L.map('map', { center: [20, 0], zoom: 2.5, minZoom: 2, worldCopyJump: true });
+    const map = L.map('map', {
+        center: [20, 0], zoom: 2.5, minZoom: 2,
+        worldCopyJump: true, attributionControl: false
+    });
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 18
     }).addTo(map);
+
+    // Marca de agua propia (sin "Leaflet" ni "OpenStreetMap contributors")
+    L.control.attribution({ position: 'bottomleft', prefix: false })
+        .addTo(map)
+        .addAttribution('🎄 Mapa creado por La Tribu de los Libres');
 
     const stops = [
         { name: "Polo Norte (Salida)", lat: 85.0, lng: 0.0, gifts: 0 },
@@ -225,10 +289,8 @@
     `;
 
     const santaIcon = L.divIcon({
-        className: 'santa-sticker-container',
-        html: santaSvg,
-        iconSize: [58, 44],
-        iconAnchor: [29, 28]
+        className: 'santa-sticker-container', html: santaSvg,
+        iconSize: [58, 44], iconAnchor: [29, 28]
     });
 
     const santaMarker = L.marker([stops[0].lat, stops[0].lng], { icon: santaIcon }).addTo(map);
@@ -237,11 +299,22 @@
     const activeLine = L.polyline([], { color: '#ff8c00', weight: 4.5, opacity: 1 }).addTo(map);
     const pendingLine = L.polyline([], { color: '#7cc7e8', weight: 2.5, dashArray: '6, 8', opacity: 0.7 }).addTo(map);
 
-    let segmentIndex = 0;
-    let segmentProgress = 0;
+    // ── Recorrido en tiempo real (hora Costa Rica = UTC-6 fijo) ──────────
+    // Despegue: 24 dic 00:00 CR  |  Llegada final: 25 dic 00:00 CR
+    const YEAR = new Date().getFullYear();
+    const START_UTC = Date.UTC(YEAR, 11, 24, 6, 0, 0);
+    const END_UTC   = Date.UTC(YEAR, 11, 25, 6, 0, 0);
+    const TOTAL_MS  = END_UTC - START_UTC;
+    const SEGMENTS  = stops.length - 1;
+
+    // simElapsed arranca en el tiempo real ya transcurrido; el slider
+    // multiplica la velocidad a partir de ahí (1x = tiempo real exacto)
+    let simElapsed = Math.max(0, Date.now() - START_UTC);
     let isPlaying = true;
     let followSanta = true;
-    let speedMultiplier = 1.5;
+    let speedMultiplier = 1;
+    let navidadShown = false;
+    let lastTick = performance.now();
 
     const currentStopEl = document.getElementById('current-stop');
     const nextStopEl = document.getElementById('next-stop');
@@ -249,13 +322,13 @@
     const progressPctEl = document.getElementById('progress-pct');
 
     function updateRoutesAndMarker() {
+        const totalProgress = Math.min(1, Math.max(0, simElapsed / TOTAL_MS));
+        const floatSeg = totalProgress * SEGMENTS;
+        const segmentIndex = Math.min(SEGMENTS - 1, Math.floor(floatSeg));
+        const segmentProgress = Math.min(1, floatSeg - segmentIndex);
+
         const from = stops[segmentIndex];
         const to = stops[segmentIndex + 1];
-        if (!to) {
-            isPlaying = false;
-            document.getElementById('btn-play').textContent = '▶️ Reanudar';
-            return;
-        }
         const lat = from.lat + (to.lat - from.lat) * segmentProgress;
         const lng = from.lng + (to.lng - from.lng) * segmentProgress;
         santaMarker.setLatLng([lat, lng]);
@@ -264,31 +337,114 @@
         activeLine.setLatLngs([[from.lat, from.lng], [lat, lng]]);
         pendingLine.setLatLngs([[lat, lng], ...stops.slice(segmentIndex + 1).map(s => [s.lat, s.lng])]);
 
-        currentStopEl.textContent = from.name;
-        nextStopEl.textContent = to.name;
+        if (Date.now() < START_UTC) {
+            const falta = START_UTC - Date.now();
+            const h = Math.floor(falta / 3600000), m = Math.floor((falta % 3600000) / 60000);
+            currentStopEl.textContent = 'Polo Norte';
+            nextStopEl.textContent = `Despega en ${h}h ${m}m`;
+        } else {
+            currentStopEl.textContent = from.name;
+            nextStopEl.textContent = to.name;
+        }
+
         giftsCountEl.textContent = Math.round(from.gifts + (to.gifts - from.gifts) * segmentProgress).toLocaleString('es-CR');
-        progressPctEl.textContent = `${(((segmentIndex + segmentProgress) / (stops.length - 1)) * 100).toFixed(1)}%`;
+        progressPctEl.textContent = `${(totalProgress * 100).toFixed(1)}%`;
 
         if (followSanta) map.panTo([lat, lng], { animate: false });
     }
 
     function animate() {
+        const now = performance.now();
+        const dt = now - lastTick;
+        lastTick = now;
         if (isPlaying) {
-            segmentProgress += 0.0022 * speedMultiplier;
-            if (segmentProgress >= 1) {
-                segmentProgress = 0;
-                segmentIndex++;
-                if (segmentIndex >= stops.length - 1) {
-                    segmentIndex = stops.length - 2;
-                    segmentProgress = 1;
-                    isPlaying = false;
-                }
-            }
+            simElapsed += dt * speedMultiplier;
             updateRoutesAndMarker();
+            // A velocidad 1x coincide exacto con las 00:00 del 25 (hora CR);
+            // a más velocidad permite previsualizar la celebración.
+            if (simElapsed >= TOTAL_MS) triggerNavidad();
         }
         requestAnimationFrame(animate);
     }
 
+    // ── Feliz Navidad + confeti ─────────────────────────────────────────
+    const msgEl = document.getElementById('navidad-msg');
+    const cCanvas = document.getElementById('confetti-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    let particles = [];
+    let confettiOn = false;
+
+    function sizeConfetti() {
+        cCanvas.width = cCanvas.offsetWidth;
+        cCanvas.height = cCanvas.offsetHeight;
+    }
+    sizeConfetti();
+    window.addEventListener('resize', sizeConfetti);
+
+    const C_COLORS = ['#ff8c00', '#ef4444', '#22c55e', '#f59e0b', '#38bdf8', '#ffffff'];
+    function burst(n) {
+        for (let i = 0; i < n; i++) {
+            particles.push({
+                x: Math.random() * cCanvas.width,
+                y: -20 - Math.random() * 80,
+                w: 6 + Math.random() * 6,
+                h: 8 + Math.random() * 8,
+                vy: 1.6 + Math.random() * 2.4,
+                vx: -1 + Math.random() * 2,
+                rot: Math.random() * 360,
+                vr: -4 + Math.random() * 8,
+                color: C_COLORS[Math.floor(Math.random() * C_COLORS.length)]
+            });
+        }
+    }
+
+    function drawConfetti() {
+        if (!confettiOn) { requestAnimationFrame(drawConfetti); return; }
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+            cCtx.save();
+            cCtx.translate(p.x, p.y);
+            cCtx.rotate(p.rot * Math.PI / 180);
+            cCtx.fillStyle = p.color;
+            cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            cCtx.restore();
+        });
+        particles = particles.filter(p => p.y < cCanvas.height + 30);
+        requestAnimationFrame(drawConfetti);
+    }
+    requestAnimationFrame(drawConfetti);
+
+    function triggerNavidad() {
+        if (navidadShown) return;
+        navidadShown = true;
+        isPlaying = false;
+        document.getElementById('btn-play').textContent = '▶️ Reanudar';
+        document.getElementById('btn-play').classList.remove('active');
+        msgEl.classList.add('show');
+        confettiOn = true;
+        burst(160);
+        // Ráfagas de celebración mientras el mensaje está visible
+        const iv = setInterval(() => burst(50), 4000);
+        setTimeout(() => clearInterval(iv), 60000);
+    }
+
+    // Si al cargar ya pasó la medianoche del 25 en CR, celebrar directo
+    if (Date.now() >= END_UTC) {
+        simElapsed = TOTAL_MS;
+        updateRoutesAndMarker();
+        triggerNavidad();
+    }
+
+    // Reloj Costa Rica en el panel (prueba de que es tiempo real)
+    function tickClock() {
+        document.getElementById('cr-clock').textContent =
+            new Date().toLocaleTimeString('es-CR', { timeZone: 'America/Costa_Rica', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' CR';
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // ── Controles ───────────────────────────────────────────────────────
     document.getElementById('btn-play').addEventListener('click', (e) => {
         isPlaying = !isPlaying;
         e.target.textContent = isPlaying ? '⏸️ Pausar' : '▶️ Reanudar';
@@ -299,14 +455,20 @@
         e.target.classList.toggle('active', followSanta);
     });
     document.getElementById('btn-reset').addEventListener('click', () => {
-        segmentIndex = 0; segmentProgress = 0; isPlaying = true;
+        simElapsed = Math.max(0, Date.now() - START_UTC);
+        navidadShown = false;
+        confettiOn = false;
+        particles = [];
+        msgEl.classList.remove('show');
+        isPlaying = true;
         document.getElementById('btn-play').textContent = '⏸️ Pausar';
         document.getElementById('btn-play').classList.add('active');
         updateRoutesAndMarker();
     });
     document.getElementById('speed-slider').addEventListener('input', (e) => {
         speedMultiplier = parseFloat(e.target.value);
-        document.getElementById('speed-label').textContent = `${speedMultiplier}x`;
+        document.getElementById('speed-label').textContent =
+            speedMultiplier === 1 ? '1x (real)' : `${speedMultiplier}x`;
     });
 
     updateRoutesAndMarker();
