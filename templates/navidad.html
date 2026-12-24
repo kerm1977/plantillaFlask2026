@@ -989,11 +989,16 @@
     }
 
     function spawnGift() {
-        // document.hidden: en segundo plano el canvas no dibuja pero el
-        // intervalo sigue — sin este freno los regalos se acumulaban y al
-        // volver a la pestaña explotaban todos de golpe
+        // REGLA DE ORO anti-acumulación: nunca jamás se acumulan regalos.
+        // - document.hidden: en segundo plano no se generan (el canvas no dibuja)
+        // - techo duro de regalos activos: cada uno vive exactamente 1 segundo,
+        //   en estado estable hay 3-5; si por cualquier razón hay 60, se frena
+        // - techo total de partículas incluyendo confeti de celebraciones
         if (!isPlaying || navidadShown || document.hidden) return;
-        if (particles.length > 500) return; // techo de seguridad
+        if (particles.length > 400) return;
+        let activos = 0;
+        for (let i = 0; i < particles.length; i++) if (particles[i].gift) activos++;
+        if (activos >= 60) return;
         try {
             const ll = santaMarker.getLatLng();
             if (!sobreTierra(ll.lat, ll.lng)) return; // sobre el océano no se entregan regalos
@@ -1017,6 +1022,11 @@
         } catch (e) { /* mapa aún no listo */ }
     }
     setInterval(spawnGift, 260);
+    // Al ocultarse la pestaña se purgan los regalos en vuelo: al volver no
+    // hay nada viejo flotando (cada regalo vive 1s, pero el rAF se congela)
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) particles = particles.filter(p => !p.gift);
+    });
 
     function setMsg(titulo, sub) {
         msgEl.querySelector('h1').textContent = titulo;
