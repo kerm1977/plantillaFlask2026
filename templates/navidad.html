@@ -654,6 +654,7 @@
         cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
         particles.forEach(p => {
             p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+            if (p.gift) p.vy += 0.045; // gravedad: los regalos lanzados caen
             cCtx.save();
             cCtx.translate(p.x, p.y);
             if (p.gift) {
@@ -683,9 +684,9 @@
                 gift: true,
                 x: pt.x + (Math.random() * 24 - 12),
                 y: pt.y + 8,
-                w: 24 + Math.random() * 10,
-                vy: 1.5 + Math.random() * 1.5,
-                vx: -0.5 + Math.random() * 0.4,
+                w: 14 + Math.random() * 6,
+                vy: -1.8 + Math.random() * 2.2,
+                vx: -2.6 + Math.random() * 5.2,
                 rot: Math.random() * 360,
                 vr: -2 + Math.random() * 4
             });
