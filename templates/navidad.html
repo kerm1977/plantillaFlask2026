@@ -340,7 +340,7 @@
     // sentido (sin saltos ni cruces largos).
     // [nombre, lat, lng, población aprox (millones) para repartir regalos]
     const RAW_STOPS = [
-        ["Polo Norte (Salida)", 85.0, 0.0, 0.001],
+        ["Casa de Santa (Salida)", 68.0, -152.0, 0.001],
         ["Kamchatka, Rusia", 56.0, 158.6, 0.3],
         ["Majuro, Islas Marshall", 7.09, 171.38, 0.04],
         ["Palikir, Micronesia", 6.92, 158.16, 0.11],
@@ -544,7 +544,8 @@
         ["Toronto, Canadá", 43.65, -79.38, 40.1],
         ["Los Ángeles, EE. UU.", 34.05, -118.24, 0.0],
         ["Anchorage, Alaska, EE. UU.", 61.22, -149.90, 0.7],
-        ["Nuuk, Groenlandia", 64.18, -51.72, 0.06]
+        ["Nuuk, Groenlandia", 64.18, -51.72, 0.06],
+        ["Casa de Santa (Regreso)", 68.0, -152.0, 0.0]
     ];
 
     // Regalos repartidos por población acumulada (total ~5.5 mil millones)
@@ -662,19 +663,73 @@
     const activeLine = L.polyline([], { color: '#ff8c00', weight: 4.5, opacity: 1 }).addTo(map);
     const pendingLine = L.polyline([], { color: '#7cc7e8', weight: 2.5, dashArray: '6, 8', opacity: 0.7 }).addTo(map);
 
-    // ── Recorrido en tiempo real (hora Costa Rica = UTC-6 fijo) ──────────
-    // Despegue: 24 dic 00:00 CR  |  Llegada final: 25 dic 00:00 CR
+    // ── Recorrido persiguiendo la medianoche real de cada país ──────────
+    // Cada parada se visita a la medianoche local de su zona: se calcula
+    // por longitud/15 redondeada, que coincide con la zona horaria política
+    // de casi todos los países (Japón +9, CR -6, etc.). Así Santa barre de
+    // este a oeste llegando a cada país justo cuando ahí caen las 12:00 am.
     const YEAR = new Date().getFullYear();
-    const START_UTC = Date.UTC(YEAR, 11, 24, 6, 0, 0);
-    const END_UTC   = Date.UTC(YEAR, 11, 25, 6, 0, 0);
-    const TOTAL_MS  = END_UTC - START_UTC;
+    const BASE_UTC = Date.UTC(YEAR, 11, 25, 0, 0, 0); // medianoche UTC del 25
     const SEGMENTS  = stops.length - 1;
     const CR_IDX = stops.findIndex(s => s.name.includes('Costa Rica'));
-    const CR_ETA_UTC = START_UTC + TOTAL_MS * (CR_IDX / SEGMENTS);
 
-    // simElapsed arranca en el tiempo real ya transcurrido; el slider
-    // multiplica la velocidad a partir de ahí (1x = tiempo real exacto)
-    let simElapsed = Math.max(0, Date.now() - START_UTC);
+    const rawTimes = stops.map(s => {
+        // La zona horaria depende de la longitud REAL (-180..180), no de la
+        // desenrollada para las líneas — un Pacífico a -201° correría el
+        // reloj del viaje casi un día entero
+        const lngReal = ((s.lng + 180) % 360 + 360) % 360 - 180;
+        const off = Math.round(lngReal / 15); // horas al este de UTC
+        return BASE_UTC - off * 3600000;
+    });
+    // Regresión isotónica (PAVA): la ruta zigzaguea geográficamente, pero
+    // Santa no puede retroceder el reloj — esto reparte el error de forma
+    // óptima para que cada país quede lo más cerca posible de su medianoche
+    function isotonizar(times) {
+        const stack = [];
+        times.forEach((t, i) => {
+            stack.push({ sum: t, n: 1, start: i, end: i, val: t });
+            while (stack.length >= 2) {
+                const top = stack[stack.length - 1], prev = stack[stack.length - 2];
+                if (prev.val >= top.val) {
+                    const m = { sum: prev.sum + top.sum, n: prev.n + top.n, start: prev.start, end: top.end };
+                    m.val = m.sum / m.n;
+                    stack.splice(stack.length - 2, 2, m);
+                } else break;
+            }
+        });
+        const out = new Array(times.length);
+        stack.forEach(b => {
+            for (let i = b.start; i <= b.end; i++) out[i] = b.val + (i - b.start) * 1000;
+        });
+        return out;
+    }
+    // Índices 1..SEGMENTS-1 son entregas reales; el Polo no tiene zona propia
+    const mid = isotonizar(rawTimes.slice(1, SEGMENTS));
+    const stopTimes = new Array(routeStops.length);
+    for (let i = 1; i < SEGMENTS; i++) stopTimes[i] = mid[i - 1];
+    // Costa Rica se clava a su medianoche EXACTA (00:00 del 25 hora CR) —
+    // es la entrega que importa; el resto del Caribe queda después porque
+    // la ruta lo visita más tarde geográficamente
+    stopTimes[CR_IDX] = rawTimes[CR_IDX];
+    for (let i = CR_IDX + 1; i < SEGMENTS; i++) {
+        // Después de CR cada país americano respeta SU medianoche real si
+        // el orden lo permite (EE.UU. oeste, Alaska exactos); solo el
+        // Caribe queda un poco tarde porque está al este — es físicamente
+        // imposible llegar antes a CR y después a su medianoche ya pasada
+        stopTimes[i] = Math.max(rawTimes[i], stopTimes[i - 1] + 45000);
+    }
+    // Sale del Polo Norte 40min ANTES de la primera medianoche del mundo y
+    // tarda 45min en volver a casa tras la última entrega
+    stopTimes[0] = stopTimes[1] - 40 * 60000;
+    stopTimes[SEGMENTS] = stopTimes[SEGMENTS - 1] + 45 * 60000;
+
+    const TRIP_START = stopTimes[0];
+    const TRIP_END   = stopTimes[SEGMENTS];
+    const CR_ETA_UTC = stopTimes[CR_IDX]; // medianoche exacta de CR (00:00 del 25)
+
+    // simNow es el reloj efectivo del viaje; arranca en la hora real y el
+    // slider multiplica su velocidad (1x = tiempo real exacto)
+    let simNow = Date.now();
     let isPlaying = true;
     let followSanta = true;
     let speedMultiplier = 1;
@@ -687,10 +742,14 @@
     const progressPctEl = document.getElementById('progress-pct');
 
     function updateRoutesAndMarker() {
-        const totalProgress = Math.min(1, Math.max(0, simElapsed / TOTAL_MS));
-        const floatSeg = totalProgress * SEGMENTS;
-        const segmentIndex = Math.min(SEGMENTS - 1, Math.floor(floatSeg));
-        const segmentProgress = Math.min(1, floatSeg - segmentIndex);
+        // Segmento actual según la hora efectiva: cada parada tiene su
+        // timestamp de medianoche; dentro del tramo se interpola por tiempo
+        let segmentIndex = 0;
+        while (segmentIndex < SEGMENTS - 1 && simNow > stopTimes[segmentIndex + 1]) segmentIndex++;
+        const span = Math.max(1, stopTimes[segmentIndex + 1] - stopTimes[segmentIndex]);
+        const segmentProgress = Math.min(1, Math.max(0, (simNow - stopTimes[segmentIndex]) / span));
+        const floatSeg = segmentIndex + segmentProgress;
+        const totalProgress = Math.min(1, Math.max(0, (simNow - TRIP_START) / (TRIP_END - TRIP_START)));
 
         const from = routeStops[segmentIndex];
         const to = routeStops[segmentIndex + 1];
@@ -702,8 +761,11 @@
         activeLine.setLatLngs([[from.lat, from.lng], [lat, lng]]);
         pendingLine.setLatLngs([[lat, lng], ...routeStops.slice(segmentIndex + 1).map(s => [s.lat, s.lng])]);
 
-        if (Date.now() < START_UTC) {
-            const falta = START_UTC - Date.now();
+        if (typeof tallerMode !== 'undefined' && tallerMode) {
+            currentStopEl.textContent = '🏠 Taller del Polo Norte';
+            nextStopEl.textContent = 'Descansando con los elfos';
+        } else if (Date.now() < TRIP_START) {
+            const falta = TRIP_START - Date.now();
             const h = Math.floor(falta / 3600000), m = Math.floor((falta % 3600000) / 60000);
             currentStopEl.textContent = 'Polo Norte';
             nextStopEl.textContent = `Despega en ${h}h ${m}m`;
@@ -727,11 +789,11 @@
         const dt = now - lastTick;
         lastTick = now;
         if (isPlaying) {
-            simElapsed += dt * speedMultiplier;
+            simNow += dt * speedMultiplier;
             updateRoutesAndMarker();
-            // A velocidad 1x coincide exacto con las 00:00 del 25 (hora CR);
+            // A velocidad 1x el reloj coincide exacto con la realidad;
             // a más velocidad permite previsualizar la celebración.
-            if (simElapsed >= TOTAL_MS) triggerNavidad();
+            if (simNow >= TRIP_END) triggerNavidad();
         }
         requestAnimationFrame(animate);
     }
@@ -793,6 +855,28 @@
             cCtx.restore();
         });
         particles = particles.filter(p => p.y < cCanvas.height + 30 && (!p.gift || p.life < p.maxLife));
+        // Modo taller: engranes girando junto a la casa de Santa todo el año
+        if (tallerMode) {
+            try {
+                const pt = map.latLngToContainerPoint(santaMarker.getLatLng());
+                const t = performance.now() / 1000;
+                const gears = [
+                    { dx: 34, dy: -14, size: 22, spd: 1.4, dir: 1 },
+                    { dx: 52, dy: 2,   size: 16, spd: 1.9, dir: -1 },
+                    { dx: 30, dy: 12,  size: 13, spd: 2.4, dir: 1 }
+                ];
+                gears.forEach(g => {
+                    cCtx.save();
+                    cCtx.translate(pt.x + g.dx, pt.y + g.dy);
+                    cCtx.rotate(t * g.spd * g.dir);
+                    cCtx.font = g.size + 'px serif';
+                    cCtx.textAlign = 'center';
+                    cCtx.textBaseline = 'middle';
+                    cCtx.fillText('⚙️', 0, 0);
+                    cCtx.restore();
+                });
+            } catch (e) {}
+        }
         requestAnimationFrame(drawConfetti);
     }
     requestAnimationFrame(drawConfetti);
@@ -1063,11 +1147,27 @@
         setTimeout(() => { if (!navidadShown) msgEl.classList.remove('show'); }, 12000);
     }
 
-    // Si al cargar ya pasó la medianoche del 25 en CR, celebrar directo
-    if (Date.now() >= END_UTC) {
-        simElapsed = TOTAL_MS;
+    // ── Modo taller: terminado el viaje, Santa descansa en el Polo Norte ─
+    // El resto del año el mapa enfoca su casa, con engranes girando y la
+    // cuenta regresiva a la próxima salida
+    const tallerMode = Date.now() >= TRIP_END;
+    const NEXT_TRIP_START = TRIP_START + 365 * 86400000;
+
+    // Si al cargar ya terminó el viaje recientemente (6h), celebrar directo
+    if (Date.now() >= TRIP_END && Date.now() < TRIP_END + 6 * 3600000) {
+        simNow = TRIP_END;
         updateRoutesAndMarker();
         triggerNavidad();
+    }
+    if (tallerMode) {
+        simNow = TRIP_END;
+        updateRoutesAndMarker();
+        // Enfoque a la casa de Santa: a 68°N el seguimiento normal centra
+        // bien sin forzar nada (el Polo a 85° quedaba en el borde del mapa)
+        followSanta = true;
+        map.setZoom(4);
+        document.getElementById('current-stop').textContent = '🏠 Taller del Polo Norte';
+        document.getElementById('next-stop').textContent = 'Descansando con los elfos';
     }
 
     // Reloj Costa Rica en el panel (prueba de que es tiempo real)
@@ -1076,15 +1176,25 @@
     function tickClock() {
         document.getElementById('cr-clock').textContent =
             new Date().toLocaleTimeString('es-CR', { timeZone: 'America/Costa_Rica', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' CR';
-        const falta = CR_ETA_UTC - Date.now();
         let textoCr;
-        if (falta <= 0) {
-            textoCr = '🇨🇷 ¡Ya pasó por Costa Rica!';
+        if (tallerMode) {
+            // Cuenta regresiva del resto del año: próxima salida a repartir
+            const faltaSalida = NEXT_TRIP_START - Date.now();
+            const d = Math.floor(faltaSalida / 86400000);
+            const hh = Math.floor((faltaSalida % 86400000) / 3600000);
+            const mm = Math.floor((faltaSalida % 3600000) / 60000);
+            const ss = Math.floor((faltaSalida % 60000) / 1000);
+            textoCr = `🎁 Sale a repartir en ${d}d ${hh}h ${String(mm).padStart(2,'0')}m ${String(ss).padStart(2,'0')}s`;
         } else {
-            const h = Math.floor(falta / 3600000);
-            const m = Math.floor((falta % 3600000) / 60000);
-            const s = Math.floor((falta % 60000) / 1000);
-            textoCr = `🇨🇷 Llega a CR en ${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+            const falta = CR_ETA_UTC - Date.now();
+            if (falta <= 0) {
+                textoCr = '🇨🇷 ¡Ya pasó por Costa Rica!';
+            } else {
+                const h = Math.floor(falta / 3600000);
+                const m = Math.floor((falta % 3600000) / 60000);
+                const s = Math.floor((falta % 60000) / 1000);
+                textoCr = `🇨🇷 Llega a CR en ${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+            }
         }
         crEtaEl.textContent = textoCr;
         // La cuenta del popup del trineo se actualiza por id — reconstruir
@@ -1106,7 +1216,7 @@
         e.target.classList.toggle('active', followSanta);
     });
     document.getElementById('btn-reset').addEventListener('click', () => {
-        simElapsed = Math.max(0, Date.now() - START_UTC);
+        simNow = Date.now();
         navidadShown = false;
         confettiOn = false;
         crCelebrated = false;
