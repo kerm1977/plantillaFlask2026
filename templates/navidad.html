@@ -31,6 +31,9 @@
         .navidad-wrap { bottom: var(--nav-mobile-height) !important; }
     }
     #map { position: absolute; inset: 0; z-index: 1; }
+    /* Segundo escudo anti-borde-blanco: si alguna rendija del fin del
+       mundo llegara a asomarse, se vería azul océano — jamás blanco */
+    .leaflet-container { background: #aad3df; }
 
     .hud-panel {
         position: absolute; top: 12px; left: 12px; z-index: 1000;
@@ -228,6 +231,7 @@
             <span>La Tribu · Día de Navidad</span>
             <span class="st-clock" id="cr-clock">--:-- CR</span>
             <span class="st-eta" id="cr-eta">🇨🇷 --</span>
+            <span class="st-eta" id="xmas-countdown" style="color:#c48a1b">🎄 --</span>
         </div>
         <div class="stat-grid">
             <div class="stat-card">
@@ -260,6 +264,9 @@
         <div class="st-share">
             <button id="btn-copy-link" type="button"><i class="bi bi-link-45deg"></i> Copiar enlace</button>
             <button id="btn-share" type="button"><i class="bi bi-share-fill"></i> Compartir</button>
+        </div>
+        <div class="st-share">
+            <button id="btn-modo" type="button" title="Cambiar entre simulación de pruebas y horario real de Navidad"></button>
         </div>
         </div>
     </div>
@@ -295,7 +302,11 @@
 <script>
     const map = L.map('map', {
         center: [20, 0], zoom: 2.5, minZoom: 2,
-        worldCopyJump: true, attributionControl: false
+        worldCopyJump: true, attributionControl: false,
+        // Candado anti-borde-blanco: el mundo Mercator acaba en ±85.05° —
+        // la vista no puede salirse de ahí jamás (viscosity 1 = límite duro)
+        maxBounds: [[-85.05, -540], [85.05, 540]],
+        maxBoundsViscosity: 1.0
     });
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -567,9 +578,17 @@
         routeStops.push({ ...s, lng });
     });
 
+    // Puntitos de cada país — al pasar Santa se convierten en manitas de
+    // oración: ya nació el Niño Jesús en ese país
+    const dotMarkers = [];
+    const prayIcon = L.divIcon({
+        className: 'pray-dot',
+        html: '<div style="font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.4);transform:translateY(-1px)">🙏</div>',
+        iconSize: [16, 16], iconAnchor: [8, 8]
+    });
     stops.forEach((stop, idx) => {
         const isCR = stop.name.includes("Costa Rica");
-        L.circleMarker([stop.lat, stop.lng], {
+        const dm = L.circleMarker([stop.lat, stop.lng], {
             radius: isCR ? 7 : 4.5,
             color: isCR ? '#e07b00' : '#0ea5e9',
             fillColor: isCR ? '#ff8c00' : '#38bdf8',
@@ -578,6 +597,7 @@
         })
         .bindPopup(`<strong>${idx + 1}. ${stop.name}</strong><br/>Regalos acumulados: ${stop.gifts.toLocaleString('es-CR')}`)
         .addTo(map);
+        dotMarkers.push(dm);
     });
 
     const santaSvg = `
@@ -716,10 +736,11 @@
     const mid = isotonizar(rawTimes.slice(1, SEGMENTS));
     const stopTimes = new Array(routeStops.length);
     for (let i = 1; i < SEGMENTS; i++) stopTimes[i] = mid[i - 1];
-    // Costa Rica se clava a su medianoche EXACTA (00:00 del 25 hora CR) —
-    // es la entrega que importa; el resto del Caribe queda después porque
-    // la ruta lo visita más tarde geográficamente
-    stopTimes[CR_IDX] = rawTimes[CR_IDX];
+    // REGLA DE ORO: Costa Rica se clava a las 12:00 am del 25 en HORA TICA
+    // sí o sí. CR es UTC-6 todo el año (sin horario de verano), así que la
+    // medianoche tica del 25 son las 06:00 UTC — anclada explícitamente,
+    // sin depender de redondeos de longitud
+    stopTimes[CR_IDX] = Date.UTC(YEAR, 11, 25, 6, 0, 0);
     for (let i = CR_IDX + 1; i < SEGMENTS; i++) {
         // Después de CR cada país americano respeta SU medianoche real si
         // el orden lo permite (EE.UU. oeste, Alaska exactos); solo el
@@ -732,12 +753,18 @@
     stopTimes[0] = stopTimes[1] - 40 * 60000;
     stopTimes[SEGMENTS] = stopTimes[SEGMENTS - 1] + 45 * 60000;
 
-    // ── TURNO ESPECIAL (temporal): Santa sale a trabajar AHORA MISMO ────
-    // Solo por esta vez, para estrenar y ver la nueva ruta completa en
-    // vivo: todo el cronograma se desplaza para que el despegue sea hace
-    // 2 minutos. Al quitar este bloque vuelve el horario real de Navidad.
-    const SHIFT_DEMO = (Date.now() - 2 * 60000) - stopTimes[0];
-    for (let i = 0; i < stopTimes.length; i++) stopTimes[i] += SHIFT_DEMO;
+    // ── MODO SIMULACIÓN / REALIDAD ─────────────────────────────────────
+    // El botón 🧪/🌍 del panel cambia de modo (persiste en este navegador):
+    //  · real (defecto, producción): horario verdadero de Navidad — Santa
+    //    trabaja solo en la víspera; el resto del año es modo taller
+    //  · sim: turno de pruebas — despegue fijo 07:54 UTC del 25 para ver
+    //    la ruta completa en vivo cualquier día
+    const MODO = localStorage.getItem('santa_modo') || 'real';
+    if (MODO === 'sim') {
+        const DEMO_START = Date.UTC(YEAR, 11, 25, 7, 54, 0);
+        const SHIFT_DEMO = DEMO_START - stopTimes[0];
+        for (let i = 0; i < stopTimes.length; i++) stopTimes[i] += SHIFT_DEMO;
+    }
 
     const TRIP_START = stopTimes[0];
     const TRIP_END   = stopTimes[SEGMENTS];
@@ -797,7 +824,31 @@
         // si la página se cargó cuando Santa ya iba más adelante
         if (!crCelebrated && floatSeg >= CR_IDX && floatSeg < CR_IDX + 0.05) celebrarCR();
 
-        if (followSanta) map.panTo([lat, lng], { animate: false });
+        // Países ya visitados: el puntito azul se convierte en manitas de
+        // oración — en ese país ya nació el Niño Jesús. Se saltan las dos
+        // paradas de la casa de Santa (índices 0 y último)
+        for (let vi = 1; vi <= Math.min(segmentIndex, SEGMENTS - 1); vi++) {
+            const dm = dotMarkers[vi];
+            if (dm && !dm._rezado) {
+                dm._rezado = true;
+                dm.setStyle({ opacity: 0, fillOpacity: 0 });
+                dm.closePopup();
+                L.marker([stops[vi].lat, stops[vi].lng], { icon: prayIcon, interactive: false, keyboard: false }).addTo(map);
+            }
+        }
+
+        // La cámara sigue a Santa pero sin asomar el borde blanco del fin
+        // del mundo Mercator (~85°N): se mide el borde norte visible real
+        // y se baja el centro lo justo — Santa siempre queda en pantalla
+        if (followSanta) {
+            let cLat = Math.min(lat, 75);
+            for (let k = 0; k < 3; k++) {
+                map.panTo([cLat, lng], { animate: false });
+                const north = map.getBounds().getNorth();
+                if (north <= 84.4) break;
+                cLat -= (north - 84.4);
+            }
+        }
     }
 
     function animate() {
@@ -877,9 +928,8 @@
                 const pt = map.latLngToContainerPoint(santaMarker.getLatLng());
                 const t = performance.now() / 1000;
                 const gears = [
-                    { dx: 34, dy: -14, size: 22, spd: 1.4, dir: 1 },
-                    { dx: 52, dy: 2,   size: 16, spd: 1.9, dir: -1 },
-                    { dx: 30, dy: 12,  size: 13, spd: 2.4, dir: 1 }
+                    { dx: 36, dy: -10, size: 24, spd: 1.4, dir: 1 },
+                    { dx: 56, dy: 8,   size: 17, spd: 2.0, dir: -1 }
                 ];
                 gears.forEach(g => {
                     cCtx.save();
@@ -1177,11 +1227,11 @@
     }
     if (tallerMode) {
         simNow = TRIP_END;
+        // Sin enfoque a la casa: queda escondida arriba en el Ártico —
+        // así la gente no sabe exactamente dónde es y nadie va a molestar
+        // a Santa. Los engranes giran junto a la casa si alguien la encuentra
+        followSanta = false;
         updateRoutesAndMarker();
-        // Enfoque a la casa de Santa: a 68°N el seguimiento normal centra
-        // bien sin forzar nada (el Polo a 85° quedaba en el borde del mapa)
-        followSanta = true;
-        map.setZoom(4);
         document.getElementById('current-stop').textContent = '🏠 Taller del Polo Norte';
         document.getElementById('next-stop').textContent = 'Descansando con los elfos';
     }
@@ -1217,6 +1267,18 @@
         // todo el popup reiniciaría el video cada segundo
         const sp = document.getElementById('sp-countdown');
         if (sp) sp.textContent = textoCr;
+        // Temporizador permanente: cuánto falta para la próxima Navidad
+        // (medianoche del 25 en hora tica = 06:00 UTC)
+        const ahoraMs = Date.now();
+        let navi = Date.UTC(YEAR, 11, 25, 6, 0, 0);
+        if (ahoraMs >= navi) navi = Date.UTC(YEAR + 1, 11, 25, 6, 0, 0);
+        const fn = navi - ahoraMs;
+        const dd = Math.floor(fn / 86400000);
+        const hh2 = Math.floor((fn % 86400000) / 3600000);
+        const mm2 = Math.floor((fn % 3600000) / 60000);
+        const ss2 = Math.floor((fn % 60000) / 1000);
+        document.getElementById('xmas-countdown').textContent =
+            `🎄 Navidad en ${dd}d ${hh2}h ${String(mm2).padStart(2,'0')}m ${String(ss2).padStart(2,'0')}s`;
     }
     tickClock();
     setInterval(tickClock, 1000);
@@ -1279,6 +1341,22 @@
         speedMultiplier = parseFloat(e.target.value);
         document.getElementById('speed-label').textContent =
             speedMultiplier === 1 ? '1x (real)' : `${speedMultiplier}x`;
+    });
+
+    // Botón de modo: simulación de pruebas (Santa trabajando ahora) o
+    // producción real (horario verdadero de Navidad). Persiste por navegador
+    const btnModo = document.getElementById('btn-modo');
+    function pintarModo() {
+        const esSim = (localStorage.getItem('santa_modo') || 'real') === 'sim';
+        btnModo.innerHTML = esSim
+            ? '<i class="bi bi-flask"></i> Simulación — pasar a realidad'
+            : '<i class="bi bi-globe-americas"></i> Realidad — pasar a simulación';
+    }
+    pintarModo();
+    btnModo.addEventListener('click', () => {
+        const esSim = (localStorage.getItem('santa_modo') || 'real') === 'sim';
+        localStorage.setItem('santa_modo', esSim ? 'real' : 'sim');
+        location.reload();
     });
 
     updateRoutesAndMarker();
