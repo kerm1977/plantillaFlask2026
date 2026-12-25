@@ -562,7 +562,7 @@
     let _g = 0;
     const stops = RAW_STOPS.map(s => {
         _g += s[3];
-        return { name: s[0], lat: s[1], lng: s[2], gifts: Math.round(_g / POB_TOTAL * 5500000000) };
+        return { name: s[0], lat: s[1], lng: s[2], gifts: Math.round(_g / POB_TOTAL * 8100000000) };
     });
 
     // Longitudes "desenrolladas" para las LÍNEAS: cada parada queda a
@@ -817,7 +817,12 @@
             nextStopEl.textContent = to.name;
         }
 
-        giftsCountEl.textContent = Math.round(from.gifts + (to.gifts - from.gifts) * segmentProgress).toLocaleString('es-CR');
+        // Contador de regalos: solo avanza sobre TIERRA — sobre el océano
+        // se congela (no se entregan regalos ficticios). Al final del viaje
+        // llega exactamente al censo mundial aproximado (8.1 mil millones)
+        const progTierra = (typeof fraccionTierraRecorrida === 'function')
+            ? fraccionTierraRecorrida(segmentIndex, segmentProgress) : segmentProgress;
+        giftsCountEl.textContent = Math.round(from.gifts + (to.gifts - from.gifts) * progTierra).toLocaleString('es-CR');
         progressPctEl.textContent = `${(totalProgress * 100).toFixed(1)}%`;
 
         // Cruce en vivo por Costa Rica: ventana estrecha para no disparar
@@ -827,13 +832,24 @@
         // Países ya visitados: el puntito azul se convierte en manitas de
         // oración — en ese país ya nació el Niño Jesús. Se saltan las dos
         // paradas de la casa de Santa (índices 0 y último)
-        for (let vi = 1; vi <= Math.min(segmentIndex, SEGMENTS - 1); vi++) {
+        // Países visitados: el puntito azul se convierte en manitas de
+        // oración. Pero al terminar la ÚLTIMA entrega Santa vuelve a casa
+        // y todas las manitas se reinician a puntos azules — el mundo
+        // queda listo para la próxima Navidad
+        const enRegreso = segmentIndex >= SEGMENTS - 1; // último tramo = vuelta a casa
+        for (let vi = 1; vi <= SEGMENTS - 1; vi++) {
             const dm = dotMarkers[vi];
-            if (dm && !dm._rezado) {
+            if (!dm) continue;
+            if (!enRegreso && vi <= segmentIndex && !dm._rezado) {
                 dm._rezado = true;
                 dm.setStyle({ opacity: 0, fillOpacity: 0 });
                 dm.closePopup();
-                L.marker([stops[vi].lat, stops[vi].lng], { icon: prayIcon, interactive: false, keyboard: false }).addTo(map);
+                dm._prayMarker = L.marker([stops[vi].lat, stops[vi].lng], { icon: prayIcon, interactive: false, keyboard: false }).addTo(map);
+            } else if (enRegreso && dm._rezado) {
+                dm._rezado = false;
+                const esCR = stops[vi].name.includes('Costa Rica');
+                dm.setStyle({ opacity: 1, fillOpacity: 0.9, color: esCR ? '#e07b00' : '#0ea5e9', fillColor: esCR ? '#ff8c00' : '#38bdf8' });
+                if (dm._prayMarker) { map.removeLayer(dm._prayMarker); dm._prayMarker = null; }
             }
         }
 
@@ -1136,6 +1152,29 @@
         const row = Math.max(0, Math.min(179, Math.floor(90 - lat)));
         const col = Math.max(0, Math.min(359, Math.floor(lng + 180)));
         return ((LAND_ROWS[row] >> BigInt(359 - col)) & 1n) === 1n;
+    }
+
+    // Perfil de tierra por tramo: el contador de regalos solo avanza cuando
+    // Santa va sobre TIERRA — sobre el océano no se entrega nada (nada de
+    // regalos ficticios). Se muestrea cada tramo una sola vez al cargar
+    const LAND_K = 60;
+    const landProfiles = [];
+    for (let si = 0; si < routeStops.length - 1; si++) {
+        const a = routeStops[si], b = routeStops[si + 1];
+        const cum = new Array(LAND_K + 1).fill(0);
+        for (let k = 1; k <= LAND_K; k++) {
+            const f = k / LAND_K;
+            const la = a.lat + (b.lat - a.lat) * f;
+            const lo = a.lng + (b.lng - a.lng) * f;
+            cum[k] = cum[k - 1] + (sobreTierra(la, lo) ? 1 : 0);
+        }
+        landProfiles.push(cum);
+    }
+    function fraccionTierraRecorrida(segIdx, progreso) {
+        const cum = landProfiles[segIdx];
+        if (!cum || cum[LAND_K] === 0) return 0;
+        const idx = Math.max(0, Math.min(LAND_K, Math.floor(progreso * LAND_K)));
+        return cum[idx] / cum[LAND_K];
     }
 
     function spawnGift() {
