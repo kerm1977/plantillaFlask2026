@@ -224,6 +224,18 @@
 
 {% block content %}
 <div class="navidad-wrap">
+    <style>
+        .pray-dot { background: none; border: none; }
+        .pray-hands {
+            font-size: 26px; line-height: 34px; text-align: center;
+            filter: drop-shadow(0 0 6px rgba(255, 200, 60, .95)) drop-shadow(0 0 14px rgba(255, 160, 20, .55));
+            animation: prayPulse 2.4s ease-in-out infinite;
+        }
+        @keyframes prayPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.22); }
+        }
+    </style>
     <div id="map"></div>
     <canvas id="confetti-canvas"></canvas>
 
@@ -610,8 +622,8 @@
     const dotMarkers = [];
     const prayIcon = L.divIcon({
         className: 'pray-dot',
-        html: '<div style="font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.4);transform:translateY(-1px)">🙏</div>',
-        iconSize: [16, 16], iconAnchor: [8, 8]
+        html: '<div class="pray-hands">🙏</div>',
+        iconSize: [34, 34], iconAnchor: [17, 17]
     });
     stops.forEach((stop, idx) => {
         const isCR = stop.name.includes("Costa Rica");
