@@ -784,16 +784,25 @@
     // El botón 🧪/🌍 del panel cambia de modo (persiste en este navegador):
     //  · real (defecto, producción): horario verdadero de Navidad — Santa
     //    trabaja solo en la víspera; el resto del año es modo taller
-    //  · sim: turno de pruebas — despegue fijo 07:54 UTC del 25 para ver
-    //    la ruta completa en vivo cualquier día
+    //  · sim: turno de pruebas — Santa despega de su casa en el momento
+    //    en que se activa la simulación, para ver la ruta completa en vivo
     // La simulación es solo para superusuarios — el público siempre ve la
     // realidad (horario verdadero de Navidad), aunque tenga algo guardado
     const ES_SUPER = {{ 'true' if session.get('role') == 'Superusuario' else 'false' }};
     let MODO = localStorage.getItem('santa_modo') || 'real';
     if (!ES_SUPER) MODO = 'real';
     if (MODO === 'sim') {
-        const DEMO_START = Date.UTC(YEAR, 11, 25, 7, 54, 0);
-        const SHIFT_DEMO = DEMO_START - stopTimes[0];
+        // El turno de pruebas arranca DESDE LA CASA: el despegue se ancla
+        // al momento en que se activo la simulacion (guardado en este
+        // navegador). Si el viaje de prueba anterior ya termino, arranca
+        // uno nuevo desde casa — nunca continua el trayecto viejo
+        const tripLen = stopTimes[SEGMENTS] - stopTimes[0];
+        let simStart = parseInt(localStorage.getItem('santa_sim_start') || '0', 10);
+        if (!simStart || Date.now() > simStart + tripLen) {
+            simStart = Date.now();
+            localStorage.setItem('santa_sim_start', String(simStart));
+        }
+        const SHIFT_DEMO = simStart - stopTimes[0];
         for (let i = 0; i < stopTimes.length; i++) stopTimes[i] += SHIFT_DEMO;
     }
 
@@ -1476,7 +1485,13 @@
             : '<i class="bi bi-globe-americas"></i> Realidad — pasar a simulación';
         btnModo.addEventListener('click', () => {
             const esSim = (localStorage.getItem('santa_modo') || 'real') === 'sim';
-            localStorage.setItem('santa_modo', esSim ? 'real' : 'sim');
+            if (esSim) {
+                localStorage.setItem('santa_modo', 'real');
+                localStorage.removeItem('santa_sim_start');
+            } else {
+                localStorage.setItem('santa_modo', 'sim');
+                localStorage.setItem('santa_sim_start', String(Date.now()));
+            }
             location.reload();
         });
     }
