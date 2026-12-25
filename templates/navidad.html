@@ -340,7 +340,7 @@
     // sentido (sin saltos ni cruces largos).
     // [nombre, lat, lng, población aprox (millones) para repartir regalos]
     const RAW_STOPS = [
-        ["Casa de Santa (Salida)", 68.0, -152.0, 0.001],
+        ["Casa de Santa, Polo Norte (Salida)", 84.0, -150.0, 0.001],
         ["Tarawa, Kiribati", 1.45, 172.97, 0.13],
         ["Nukualofa, Tonga", -21.14, -175.20, 0.11],
         ["Apia, Samoa", -13.83, -171.77, 0.22],
@@ -543,7 +543,7 @@
         ["Pago Pago, Samoa Americana", -14.27, -170.7, 0.05],
         ["Alofi, Niue", -19.05, -169.92, 0.002],
         ["Islas Baker y Howland", 0.19, -176.48, 0.0],
-        ["Casa de Santa (Regreso)", 68.0, -152.0, 0.0]
+        ["Casa de Santa, Polo Norte (Regreso)", 84.0, -150.0, 0.0]
     ];
 
     // Regalos repartidos por población acumulada (total ~5.5 mil millones)
@@ -604,6 +604,17 @@
     });
 
     const santaMarker = L.marker([stops[0].lat, stops[0].lng], { icon: santaIcon }).addTo(map);
+
+    // La casa de Santa en el Polo Norte: visible siempre en el mapa —
+    // de aquí sale en línea recta a Kiribati y aquí vuelve al terminar
+    const casaIcon = L.divIcon({
+        className: 'casa-santa-container',
+        html: '<div style="font-size:30px;text-shadow:0 2px 6px rgba(0,0,0,.45);filter:drop-shadow(0 0 6px rgba(255,200,80,.8))">🏠</div>',
+        iconSize: [34, 34], iconAnchor: [17, 22]
+    });
+    L.marker([stops[0].lat, stops[0].lng], { icon: casaIcon, interactive: false })
+        .addTo(map)
+        .bindTooltip('🎅 Casa de Santa — Polo Norte', { direction: 'top', offset: [0, -20] });
     // Popup del trineo: cuenta regresiva en vivo + video navideño en mini-modal.
     // La cuenta se actualiza por id (sin reconstruir el popup, que reiniciaría el video)
     const SPOP_HTML =
