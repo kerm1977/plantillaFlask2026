@@ -155,6 +155,9 @@
     }
     .navidad-msg.show { display: flex; }
     .navidad-card {
+        /* el overlay completo tiene pointer-events:none para no bloquear
+           el mapa — la tarjeta lo reactiva o el botón jamás recibe clics */
+        pointer-events: auto;
         background: rgba(255, 251, 244, 0.92);
         backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
         border: 2px solid rgba(255, 140, 0, 0.45);
