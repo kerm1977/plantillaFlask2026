@@ -154,6 +154,12 @@
         pointer-events: none;
     }
     .navidad-msg.show { display: flex; }
+    .taller-modal {
+        position: absolute; inset: 0; z-index: 1090;
+        display: none; align-items: center; justify-content: center;
+        pointer-events: none;
+    }
+    .taller-modal.show { display: flex; }
     .navidad-card {
         /* el overlay completo tiene pointer-events:none para no bloquear
            el mapa — la tarjeta lo reactiva o el botón jamás recibe clics */
@@ -298,6 +304,19 @@
             <button id="btn-saltar-festejo" type="button" style="margin-top:10px;border:none;border-radius:999px;padding:8px 18px;background:#e07b00;color:#fff;font-weight:700;cursor:pointer;font-size:.9rem;box-shadow:0 4px 14px rgba(224,123,0,.4)">
                 ⏭️ Quitar confeti e ir a la cuenta regresiva
             </button>
+        </div>
+    </div>
+
+    <!-- Modal modo taller: Santa descansa el resto del año — se muestra al
+         abrir la página fuera de temporada, con el conteo regresivo -->
+    <div class="taller-modal" id="taller-modal">
+        <div class="navidad-card" style="position:relative;max-width:min(420px,88vw)">
+            <button id="btn-cerrar-taller" type="button" aria-label="Cerrar"
+                style="position:absolute;top:8px;right:10px;border:none;background:rgba(69,52,35,.08);color:#453423;width:30px;height:30px;border-radius:50%;font-size:1rem;font-weight:800;cursor:pointer;line-height:1">✕</button>
+            <h1 style="font-size:1.6rem">😴 🎅</h1>
+            <p id="tm-titulo" style="font-weight:700;color:#453423;margin:0 0 4px">Santa está descansando</p>
+            <p id="tm-sub" style="color:#7a6a58;margin:0 0 10px;font-size:.95rem">El 1° de enero inicia sus labores en el taller</p>
+            <p id="taller-countdown" style="color:#c48a1b;font-weight:700;margin:0;font-size:1rem">🎄 --</p>
         </div>
     </div>
 
@@ -818,7 +837,7 @@
 
         if (typeof tallerMode !== 'undefined' && tallerMode) {
             currentStopEl.textContent = '🏠 Taller del Polo Norte';
-            nextStopEl.textContent = 'Descansando con los elfos';
+            nextStopEl.textContent = (typeof TXT_TALLER_PROXIMO !== 'undefined') ? TXT_TALLER_PROXIMO : 'Descansando con los elfos';
         } else if (Date.now() < TRIP_START) {
             const falta = TRIP_START - Date.now();
             const h = Math.floor(falta / 3600000), m = Math.floor((falta % 3600000) / 60000);
@@ -865,6 +884,16 @@
             }
         }
 
+        // Las líneas de ruta solo existen mientras Santa trabaja: antes del
+        // despegue y en modo taller (reiniciado el año) el mapa queda limpio
+        const lineasOk = !(typeof tallerMode !== 'undefined' && tallerMode) && simNow >= TRIP_START;
+        if (lineasOk !== updateRoutesAndMarker._lineas) {
+            updateRoutesAndMarker._lineas = lineasOk;
+            completedLine.setStyle({ opacity: lineasOk ? 0.9 : 0 });
+            activeLine.setStyle({ opacity: lineasOk ? 1 : 0 });
+            pendingLine.setStyle({ opacity: lineasOk ? 0.7 : 0 });
+        }
+
         // La cámara sigue a Santa pero sin asomar el borde blanco del fin
         // del mundo Mercator (~85°N): se mide el borde norte visible real
         // y se baja el centro lo justo — Santa siempre queda en pantalla
@@ -886,9 +915,10 @@
         if (isPlaying) {
             simNow += dt * speedMultiplier;
             updateRoutesAndMarker();
-            // A velocidad 1x el reloj coincide exacto con la realidad;
-            // a más velocidad permite previsualizar la celebración.
-            if (simNow >= TRIP_END) triggerNavidad();
+            // La celebración final solo explota si el cruce sucede EN VIVO
+            // (la página estaba abierta durante el viaje) — si se cargó con
+            // el viaje ya terminado, manda el modo taller con su modal
+            if (typeof cargadoAntesDelFin !== 'undefined' && cargadoAntesDelFin && simNow >= TRIP_END) triggerNavidad();
         }
         requestAnimationFrame(animate);
     }
@@ -1262,6 +1292,8 @@
             followSanta = false;
             updateRoutesAndMarker();
         }
+        // Queda el modal del taller con la cuenta regresiva de una vez
+        if (tallerMode) document.getElementById('taller-modal').classList.add('show');
     });
 
     // Celebración al llegar a Costa Rica: confeti + mensaje temporal (~12s),
@@ -1279,11 +1311,21 @@
         setTimeout(() => { if (!navidadShown) msgEl.classList.remove('show'); }, 12000);
     }
 
-    // ── Modo taller: terminado el viaje, Santa descansa en el Polo Norte ─
-    // El resto del año el mapa enfoca su casa, con engranes girando y la
-    // cuenta regresiva a la próxima salida
-    let tallerMode = Date.now() >= TRIP_END;
+    // ── Modo taller: todo el año fuera de la ventana del viaje ──────────
+    // Santa trabaja solo en la víspera; el resto del año es temporada de
+    // taller: engranes, cuentas regresivas y el modal de temporada
+    let tallerMode = Date.now() < TRIP_START || Date.now() >= TRIP_END;
     const NEXT_TRIP_START = TRIP_START + 365 * 86400000;
+    const cargadoAntesDelFin = Date.now() < TRIP_END;
+
+    // Fases del año en hora tica (UTC-6 fijo, sin horario de verano):
+    // del 25 al 31 de diciembre Santa DESCANSA; desde el 1° de enero los
+    // elfos ya iniciaron labores en el taller
+    const _ahoraTico = new Date(Date.now() - 6 * 3600000);
+    const faseDescanso = _ahoraTico.getUTCMonth() === 11 && _ahoraTico.getUTCDate() >= 25;
+    const TXT_TALLER_PROXIMO = faseDescanso ? 'Descansando con los elfos' : 'Los Elfos iniciaron labores';
+    const TXT_MODAL_TITULO = faseDescanso ? 'Santa está descansando' : 'Pórtate bien 😇';
+    const TXT_MODAL_SUB = faseDescanso ? 'El 1° de enero inicia sus labores en el taller' : 'Santa está trabajando por los nuevos regalos';
 
     // Si al cargar ya terminó el viaje recientemente (6h), celebrar directo
     if (Date.now() >= TRIP_END && Date.now() < TRIP_END + 6 * 3600000) {
@@ -1292,15 +1334,26 @@
         triggerNavidad();
     }
     if (tallerMode) {
-        simNow = TRIP_END;
+        // Post-viaje: quieto en casa; pre-viaje: el reloj real sigue y el
+        // viaje arranca solo cuando llegue su hora, sin recargar
+        if (Date.now() >= TRIP_END) simNow = TRIP_END;
         // Sin enfoque a la casa: queda escondida arriba en el Ártico —
         // así la gente no sabe exactamente dónde es y nadie va a molestar
         // a Santa. Los engranes giran junto a la casa si alguien la encuentra
         followSanta = false;
         updateRoutesAndMarker();
         document.getElementById('current-stop').textContent = '🏠 Taller del Polo Norte';
-        document.getElementById('next-stop').textContent = 'Descansando con los elfos';
+        document.getElementById('next-stop').textContent = TXT_TALLER_PROXIMO;
+        // Modal de temporada: descanso (25-31 dic) o elfos trabajando (1° ene+).
+        // Si la celebración de fin de viaje está activa, el modal espera a
+        // que la quiten — no se amontonan las tarjetas
+        document.getElementById('tm-titulo').textContent = TXT_MODAL_TITULO;
+        document.getElementById('tm-sub').textContent = TXT_MODAL_SUB;
+        if (!navidadShown) document.getElementById('taller-modal').classList.add('show');
     }
+    document.getElementById('btn-cerrar-taller').addEventListener('click', () => {
+        document.getElementById('taller-modal').classList.remove('show');
+    });
 
     // Reloj Costa Rica en el panel (prueba de que es tiempo real)
     // + cuenta regresiva real a la llegada de Santa a CR
@@ -1310,8 +1363,10 @@
             new Date().toLocaleTimeString('es-CR', { timeZone: 'America/Costa_Rica', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' CR';
         let textoCr;
         if (tallerMode) {
-            // Cuenta regresiva del resto del año: próxima salida a repartir
-            const faltaSalida = NEXT_TRIP_START - Date.now();
+            // Cuenta regresiva a la próxima salida a repartir: la de este
+            // año si aún no despega, o la del próximo si ya terminó
+            const proximaSalida = Date.now() < TRIP_START ? TRIP_START : NEXT_TRIP_START;
+            const faltaSalida = proximaSalida - Date.now();
             const d = Math.floor(faltaSalida / 86400000);
             const hh = Math.floor((faltaSalida % 86400000) / 3600000);
             const mm = Math.floor((faltaSalida % 3600000) / 60000);
@@ -1343,8 +1398,10 @@
         const hh2 = Math.floor((fn % 86400000) / 3600000);
         const mm2 = Math.floor((fn % 3600000) / 60000);
         const ss2 = Math.floor((fn % 60000) / 1000);
-        document.getElementById('xmas-countdown').textContent =
-            `🎄 Navidad en ${dd}d ${hh2}h ${String(mm2).padStart(2,'0')}m ${String(ss2).padStart(2,'0')}s`;
+        const textoXmas = `🎄 Navidad en ${dd}d ${hh2}h ${String(mm2).padStart(2,'0')}m ${String(ss2).padStart(2,'0')}s`;
+        document.getElementById('xmas-countdown').textContent = textoXmas;
+        const tc = document.getElementById('taller-countdown');
+        if (tc) tc.textContent = textoXmas;
     }
     tickClock();
     setInterval(tickClock, 1000);
