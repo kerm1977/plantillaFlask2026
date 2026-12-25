@@ -118,12 +118,12 @@
     .slider-group input[type="range"] { flex: 1; accent-color: #ff8c00; cursor: pointer; }
 
     .st-share { display: flex; gap: 8px; margin-top: 9px; }
-    .st-share button {
+    .st-share button, .st-share a {
         flex: 1; border: 1px solid rgba(255,140,0,.35); background: rgba(255,140,0,.10);
         color: #b25e00; border-radius: 999px; padding: 5px 10px;
         font-size: .74rem; font-weight: 700; cursor: pointer; transition: all .2s ease;
     }
-    .st-share button:hover { background: rgba(255,140,0,.22); }
+    .st-share button:hover, .st-share a:hover { background: rgba(255,140,0,.22); }
     .st-share button.compartido { background: #22c55e; border-color: #22c55e; color: #fff; }
 
     .st-legend {
@@ -289,6 +289,10 @@
         {% if session.get('role') == 'Superusuario' %}
         <div class="st-share">
             <button id="btn-modo" type="button" title="Cambiar entre simulación de pruebas y horario real de Navidad"></button>
+        </div>
+        <div class="st-share">
+            <a href="/limpiar-cache" title="Borrar el caché del navegador para cargar la versión más reciente del tracker — después volvé a abrir /navidad"
+               style="display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none"><i class="bi bi-arrow-clockwise"></i> Limpiar caché</a>
         </div>
         {% endif %}
         </div>
