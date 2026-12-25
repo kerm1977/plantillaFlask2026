@@ -238,41 +238,41 @@
         <div class="hud-body" id="hud-body">
         <div class="hud-sub">
             <span>La Tribu · Día de Navidad</span>
-            <span class="st-clock" id="cr-clock">--:-- CR</span>
-            <span class="st-eta" id="cr-eta">🇨🇷 --</span>
-            <span class="st-eta" id="xmas-countdown" style="color:#c48a1b">🎄 --</span>
+            <span class="st-clock" id="cr-clock" title="Hora actual en Costa Rica — todo el tracker corre en hora tica">--:-- CR</span>
+            <span class="st-eta" id="cr-eta" title="Durante el viaje: cuánto falta para que Santa llegue a Costa Rica. Fuera de temporada: cuánto falta para que salga del taller">🇨🇷 --</span>
+            <span class="st-eta" id="xmas-countdown" style="color:#c48a1b" title="Cuenta regresiva para la Navidad — medianoche del 25 de diciembre en Costa Rica">🎄 --</span>
         </div>
         <div class="stat-grid">
             <div class="stat-card">
-                <div class="stat-label">Última parada</div>
+                <div class="stat-label" title="El último país o punto donde Santa ya entregó regalos">Última parada</div>
                 <div class="stat-value" id="current-stop">Cargando...</div>
             </div>
             <div class="stat-card">
-                <div class="stat-label">Próximo destino</div>
+                <div class="stat-label" title="El próximo país donde llegará la medianoche de Navidad — Santa persigue las 12:00 am de cada país">Próximo destino</div>
                 <div class="stat-value gold" id="next-stop">Cargando...</div>
             </div>
             <div class="stat-card">
-                <div class="stat-label">Regalos entregados</div>
+                <div class="stat-label" title="Censo mundial en vivo — solo cuenta sobre tierra firme; sobre el océano se congela. Meta: 8 100 000 000 personas">Regalos entregados</div>
                 <div class="stat-value green" id="gifts-count">0</div>
             </div>
             <div class="stat-card">
-                <div class="stat-label">Progreso global</div>
+                <div class="stat-label" title="Porcentaje del viaje mundial completado — de Kiribati a las Islas Baker y de regreso a casa">Progreso global</div>
                 <div class="stat-value" id="progress-pct">0%</div>
             </div>
         </div>
         <div class="st-controls">
-            <button id="btn-play" class="active">⏸️ Pausar</button>
-            <button id="btn-follow" class="active">🎯 Seguir</button>
-            <button id="btn-reset">↺ Reiniciar</button>
+            <button id="btn-play" class="active" title="Pausar o reanudar el movimiento de Santa por la ruta">⏸️ Pausar</button>
+            <button id="btn-follow" class="active" title="La cámara sigue a Santa automáticamente — desactivala para explorar el mapa libremente">🎯 Seguir</button>
+            <button id="btn-reset" title="Volver a centrar el mapa en Santa">↺ Reiniciar</button>
         </div>
         <div class="slider-group">
             <span>Velocidad</span>
-            <input type="range" id="speed-slider" min="0.5" max="8" step="0.5" value="1" />
-            <span id="speed-label">1x (real)</span>
+            <input type="range" id="speed-slider" min="0.5" max="8" step="0.5" value="1" title="Velocidad de la simulación — solo disponible en modo simulación; en modo realidad el tiempo es exacto (1x)" />
+            <span id="speed-label" title="Velocidad actual del recorrido">1x (real)</span>
         </div>
         <div class="st-share">
-            <button id="btn-copy-link" type="button"><i class="bi bi-link-45deg"></i> Copiar enlace</button>
-            <button id="btn-share" type="button"><i class="bi bi-share-fill"></i> Compartir</button>
+            <button id="btn-copy-link" type="button" title="Copiar el enlace latribu.top/navidad para pegarlo donde querás"><i class="bi bi-link-45deg"></i> Copiar enlace</button>
+            <button id="btn-share" type="button" title="Compartir el tracker por WhatsApp y otras apps"><i class="bi bi-share-fill"></i> Compartir</button>
         </div>
         {% if session.get('role') == 'Superusuario' %}
         <div class="st-share">
@@ -301,7 +301,7 @@
         <div class="navidad-card">
             <h1>🎄 ¡Feliz Navidad! 🎄</h1>
             <p>Santa completó su ruta mundial — La Tribu de los Libres</p>
-            <button id="btn-saltar-festejo" type="button" style="margin-top:10px;border:none;border-radius:999px;padding:8px 18px;background:#e07b00;color:#fff;font-weight:700;cursor:pointer;font-size:.9rem;box-shadow:0 4px 14px rgba(224,123,0,.4)">
+            <button id="btn-saltar-festejo" type="button" title="Quitar el confeti y pasar directo a la cuenta regresiva del taller" style="margin-top:10px;border:none;border-radius:999px;padding:8px 18px;background:#e07b00;color:#fff;font-weight:700;cursor:pointer;font-size:.9rem;box-shadow:0 4px 14px rgba(224,123,0,.4)">
                 ⏭️ Quitar confeti e ir a la cuenta regresiva
             </button>
         </div>
@@ -311,7 +311,7 @@
          abrir la página fuera de temporada, con el conteo regresivo -->
     <div class="taller-modal" id="taller-modal">
         <div class="navidad-card" style="position:relative;max-width:min(420px,88vw)">
-            <button id="btn-cerrar-taller" type="button" aria-label="Cerrar"
+            <button id="btn-cerrar-taller" type="button" aria-label="Cerrar" title="Cerrar este mensaje"
                 style="position:absolute;top:8px;right:10px;border:none;background:rgba(69,52,35,.08);color:#453423;width:30px;height:30px;border-radius:50%;font-size:1rem;font-weight:800;cursor:pointer;line-height:1">✕</button>
             <h1 style="font-size:1.6rem">😴 🎅</h1>
             <p id="tm-titulo" style="font-weight:700;color:#453423;margin:0 0 4px">Santa está descansando</p>
@@ -322,7 +322,7 @@
 
     <!-- Botón flotante parpadeante (solo móvil): abre el panel del tracker
          cuando está colapsado — en pantallas chicas el panel tapa el mapa -->
-    <button id="btn-santa-mobile" type="button" aria-label="Abrir Santa Tracker">🎅</button>
+    <button id="btn-santa-mobile" type="button" aria-label="Abrir Santa Tracker" title="Abrir / cerrar el panel de Santa Tracker">🎅</button>
 </div>
 
 <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
@@ -671,8 +671,8 @@
         `<div style="position:relative;width:272px;max-width:74vw;margin:5px auto 0">` +
         `<video id="sp-video" src="{{ url_for('static', filename='videos/navidad-1.mp4') }}" autoplay loop playsinline ` +
         `style="width:100%;border-radius:10px;display:block;box-shadow:0 4px 12px rgba(0,0,0,.25)"></video>` +
-        `<button id="sp-mute" type="button" style="position:absolute;left:7px;bottom:7px;border:none;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:32px;height:32px;font-size:1rem;cursor:pointer;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center"><i class="bi bi-volume-up-fill"></i></button>` +
-        `<button id="sp-play" type="button" style="position:absolute;right:7px;bottom:7px;border:none;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:32px;height:32px;font-size:1rem;cursor:pointer;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center"><i class="bi bi-pause-fill"></i></button>` +
+        `<button id="sp-mute" type="button" title="Activar / silenciar el sonido del video" style="position:absolute;left:7px;bottom:7px;border:none;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:32px;height:32px;font-size:1rem;cursor:pointer;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center"><i class="bi bi-volume-up-fill"></i></button>` +
+        `<button id="sp-play" type="button" title="Pausar / reproducir — doble toque en el video para pantalla completa" style="position:absolute;right:7px;bottom:7px;border:none;background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:32px;height:32px;font-size:1rem;cursor:pointer;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center"><i class="bi bi-pause-fill"></i></button>` +
         `</div></div>`;
     santaMarker.bindPopup(SPOP_HTML, { closeButton: false, offset: [0, -18], maxWidth: 320, className: 'santa-popup' });
     let spVideoTime = 0; // reanudar donde quedó si el popup se cierra por accidente
