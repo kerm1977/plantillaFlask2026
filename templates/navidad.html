@@ -267,7 +267,7 @@
         </div>
         <div class="slider-group">
             <span>Velocidad</span>
-            <input type="range" id="speed-slider" min="0.5" max="8" step="0.5" value="1" title="Velocidad de la simulación — solo disponible en modo simulación; en modo realidad el tiempo es exacto (1x)" />
+            <input type="range" id="speed-slider" min="0.5" max="16" step="0.5" value="1" title="Velocidad de la simulación — solo disponible en modo simulación; en modo realidad el tiempo es exacto (1x)" />
             <span id="speed-label" title="Velocidad actual del recorrido">1x (real)</span>
         </div>
         <div class="st-share">
@@ -806,6 +806,14 @@
         for (let i = 0; i < stopTimes.length; i++) stopTimes[i] += SHIFT_DEMO;
     }
 
+    // A partir del 26 de diciembre a las 00:00 hora tica el mensaje de
+    // Feliz Navidad no vuelve a aparecer jamás (la simulación de pruebas
+    // está exenta — ahí siempre es Navidad para poder probar)
+    const CORTE_FELIZ = Date.UTC(YEAR, 11, 26, 6, 0, 0);
+    function festejoPermitido() {
+        return MODO === 'sim' || Date.now() < CORTE_FELIZ;
+    }
+
     const TRIP_START = stopTimes[0];
     const TRIP_END   = stopTimes[SEGMENTS];
     const CR_ETA_UTC = stopTimes[CR_IDX]; // medianoche exacta de CR (00:00 del 25)
@@ -817,6 +825,7 @@
     let followSanta = true;
     let speedMultiplier = 1;
     let navidadShown = false;
+    let segActual = 0;
     let lastTick = performance.now();
 
     const currentStopEl = document.getElementById('current-stop');
@@ -862,7 +871,18 @@
         // llega exactamente al censo mundial aproximado (8.1 mil millones)
         const progTierra = (typeof fraccionTierraRecorrida === 'function')
             ? fraccionTierraRecorrida(segmentIndex, segmentProgress) : segmentProgress;
-        giftsCountEl.textContent = Math.round(from.gifts + (to.gifts - from.gifts) * progTierra).toLocaleString('es-CR');
+        // Los regalos de cada país se cuentan en el tramo que SALE de él —
+        // así el tramo Casa→Kiribati no entrega nada (nada de regalos sobre
+        // Alaska antes del primer país) y no hay saltos en el contador.
+        // Baker/Howland está deshabitado (0), así que el regreso a casa
+        // queda clavado en el censo total sin moverse
+        let regalosAhora = 0;
+        if (segmentIndex >= 1) {
+            const baseGifts = routeStops[segmentIndex - 1].gifts;
+            regalosAhora = Math.round(baseGifts + (from.gifts - baseGifts) * progTierra);
+        }
+        giftsCountEl.textContent = regalosAhora.toLocaleString('es-CR');
+        segActual = segmentIndex;
         progressPctEl.textContent = `${(totalProgress * 100).toFixed(1)}%`;
 
         // Cruce en vivo por Costa Rica: ventana estrecha para no disparar
@@ -1235,6 +1255,9 @@
         //   en estado estable hay 3-5; si por cualquier razón hay 60, se frena
         // - techo total de partículas incluyendo confeti de celebraciones
         if (!isPlaying || navidadShown || document.hidden) return;
+        // Ni saliendo de casa hacia el primer país ni en el regreso final:
+        // los regalos se entregan solo entre Kiribati y Baker/Howland
+        if (segActual === 0 || segActual >= SEGMENTS - 1) return;
         if (particles.length > 400) return;
         let activos = 0;
         for (let i = 0; i < particles.length; i++) if (particles[i].gift) activos++;
@@ -1275,7 +1298,7 @@
 
     let festejoIv = null;
     function triggerNavidad() {
-        if (navidadShown) return;
+        if (navidadShown || !festejoPermitido()) return;
         navidadShown = true;
         isPlaying = false;
         document.getElementById('btn-play').textContent = '▶️ Reanudar';
@@ -1309,7 +1332,7 @@
     // solo si el cruce sucede con la página abierta (no al cargar tarde)
     let crCelebrated = false;
     function celebrarCR() {
-        if (crCelebrated || navidadShown) return;
+        if (crCelebrated || navidadShown || !festejoPermitido()) return;
         crCelebrated = true;
         setMsg('🎄 ¡Feliz Navidad, Costa Rica! 🇨🇷', 'Santa acaba de llegar — La Tribu de los Libres');
         msgEl.classList.add('show');
