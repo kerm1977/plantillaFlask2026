@@ -265,9 +265,11 @@
             <button id="btn-copy-link" type="button"><i class="bi bi-link-45deg"></i> Copiar enlace</button>
             <button id="btn-share" type="button"><i class="bi bi-share-fill"></i> Compartir</button>
         </div>
+        {% if session.get('role') == 'Superusuario' %}
         <div class="st-share">
             <button id="btn-modo" type="button" title="Cambiar entre simulación de pruebas y horario real de Navidad"></button>
         </div>
+        {% endif %}
         </div>
     </div>
 
@@ -290,6 +292,9 @@
         <div class="navidad-card">
             <h1>🎄 ¡Feliz Navidad! 🎄</h1>
             <p>Santa completó su ruta mundial — La Tribu de los Libres</p>
+            <button id="btn-saltar-festejo" type="button" style="margin-top:10px;border:none;border-radius:999px;padding:8px 18px;background:#e07b00;color:#fff;font-weight:700;cursor:pointer;font-size:.9rem;box-shadow:0 4px 14px rgba(224,123,0,.4)">
+                ⏭️ Quitar confeti e ir a la cuenta regresiva
+            </button>
         </div>
     </div>
 
@@ -759,7 +764,11 @@
     //    trabaja solo en la víspera; el resto del año es modo taller
     //  · sim: turno de pruebas — despegue fijo 07:54 UTC del 25 para ver
     //    la ruta completa en vivo cualquier día
-    const MODO = localStorage.getItem('santa_modo') || 'real';
+    // La simulación es solo para superusuarios — el público siempre ve la
+    // realidad (horario verdadero de Navidad), aunque tenga algo guardado
+    const ES_SUPER = {{ 'true' if session.get('role') == 'Superusuario' else 'false' }};
+    let MODO = localStorage.getItem('santa_modo') || 'real';
+    if (!ES_SUPER) MODO = 'real';
     if (MODO === 'sim') {
         const DEMO_START = Date.UTC(YEAR, 11, 25, 7, 54, 0);
         const SHIFT_DEMO = DEMO_START - stopTimes[0];
@@ -1222,6 +1231,7 @@
         msgEl.querySelector('p').textContent = sub;
     }
 
+    let festejoIv = null;
     function triggerNavidad() {
         if (navidadShown) return;
         navidadShown = true;
@@ -1233,9 +1243,23 @@
         confettiOn = true;
         burst(160);
         // Ráfagas de celebración mientras el mensaje está visible
-        const iv = setInterval(() => burst(50), 4000);
-        setTimeout(() => clearInterval(iv), 60000);
+        festejoIv = setInterval(() => { if (!msgEl.classList.contains('show')) { clearInterval(festejoIv); return; } burst(50); }, 4000);
+        setTimeout(() => { if (festejoIv) clearInterval(festejoIv); }, 60000);
     }
+
+    // Botón "quitar confeti e ir a la cuenta regresiva": elimina el festejo
+    // de una vez y arranca el modo taller con su cuenta regresiva ya mismo
+    document.getElementById('btn-saltar-festejo').addEventListener('click', () => {
+        msgEl.classList.remove('show');
+        particles = particles.filter(p => p.gift);
+        confettiOn = false;
+        if (festejoIv) { clearInterval(festejoIv); festejoIv = null; }
+        if (Date.now() >= TRIP_END && !tallerMode) {
+            tallerMode = true;
+            followSanta = false;
+            updateRoutesAndMarker();
+        }
+    });
 
     // Celebración al llegar a Costa Rica: confeti + mensaje temporal (~12s),
     // solo si el cruce sucede con la página abierta (no al cargar tarde)
@@ -1255,7 +1279,7 @@
     // ── Modo taller: terminado el viaje, Santa descansa en el Polo Norte ─
     // El resto del año el mapa enfoca su casa, con engranes girando y la
     // cuenta regresiva a la próxima salida
-    const tallerMode = Date.now() >= TRIP_END;
+    let tallerMode = Date.now() >= TRIP_END;
     const NEXT_TRIP_START = TRIP_START + 365 * 86400000;
 
     // Si al cargar ya terminó el viaje recientemente (6h), celebrar directo
@@ -1382,21 +1406,31 @@
             speedMultiplier === 1 ? '1x (real)' : `${speedMultiplier}x`;
     });
 
-    // Botón de modo: simulación de pruebas (Santa trabajando ahora) o
-    // producción real (horario verdadero de Navidad). Persiste por navegador
+    // Botón de modo (solo superusuarios — el elemento ni siquiera existe
+    // en el HTML para el público): simulación de pruebas o producción real
     const btnModo = document.getElementById('btn-modo');
-    function pintarModo() {
-        const esSim = (localStorage.getItem('santa_modo') || 'real') === 'sim';
-        btnModo.innerHTML = esSim
+    if (btnModo) {
+        const esSimInit = MODO === 'sim';
+        btnModo.innerHTML = esSimInit
             ? '<i class="bi bi-flask"></i> Simulación — pasar a realidad'
             : '<i class="bi bi-globe-americas"></i> Realidad — pasar a simulación';
+        btnModo.addEventListener('click', () => {
+            const esSim = (localStorage.getItem('santa_modo') || 'real') === 'sim';
+            localStorage.setItem('santa_modo', esSim ? 'real' : 'sim');
+            location.reload();
+        });
     }
-    pintarModo();
-    btnModo.addEventListener('click', () => {
-        const esSim = (localStorage.getItem('santa_modo') || 'real') === 'sim';
-        localStorage.setItem('santa_modo', esSim ? 'real' : 'sim');
-        location.reload();
-    });
+
+    // La barra de velocidad SOLO funciona en simulación — en la realidad el
+    // tiempo es sagrado: 1x exacto siempre, control deshabilitado
+    const speedSliderEl = document.getElementById('speed-slider');
+    if (MODO !== 'sim') {
+        speedMultiplier = 1;
+        speedSliderEl.disabled = true;
+        speedSliderEl.style.opacity = '0.35';
+        speedSliderEl.style.cursor = 'not-allowed';
+        document.getElementById('speed-label').textContent = '1x (real)';
+    }
 
     updateRoutesAndMarker();
     requestAnimationFrame(animate);
