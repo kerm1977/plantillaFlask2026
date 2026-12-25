@@ -7,22 +7,13 @@
 // ✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️✂️
 
 // =========================================================
-// 🚨 ELIMINACIÓN FORZADA DEL SERVICE WORKER 🚨       
+// SERVICE WORKER: ya NO se destruye en cada carga.
+// Antes este bloque desregistraba el SW y borraba todos los cachés en
+// TODA página — el SW nunca se estabilizaba y las versiones quedaban
+// congeladas de forma impredecible. Ahora el ciclo es el correcto:
+// el SW persiste, las páginas son network-first y pwa_service.js
+// recarga la pestaña solo cuando hay versión nueva.
 // =========================================================
-if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(function(registrations) {
-        for (let registration of registrations) {
-            registration.unregister();
-        }
-    });
-    if (window.caches) {
-        caches.keys().then(function(names) {
-            for (let name of names) {
-                caches.delete(name);
-            }
-        });
-    }
-}
 
 // Usamos el puente que creamos en HTML para las variables PWA/Jinja
 // Asegúrate de tener el bloque <script> window.APP_VARS... en tu base.html

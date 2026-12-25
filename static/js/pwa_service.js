@@ -10,8 +10,23 @@
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js?v=10.18')
-            .then(reg => console.log('[PWA] SW registrado:', reg.scope))
+            .then(reg => {
+                console.log('[PWA] SW registrado:', reg.scope);
+                reg.update(); // forzar chequeo de versión nueva en cada carga
+                if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            })
             .catch(err => console.warn('[PWA] SW falló:', err));
+
+        // ACTUALIZACIÓN AUTOMÁTICA: cuando una versión nueva del service
+        // worker toma el control, la pestaña se recarga sola UNA vez —
+        // nadie se vuelve a quedar con la versión vieja ni hay que
+        // limpiar el caché a mano jamás
+        let _swRecargando = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (_swRecargando) return;
+            _swRecargando = true;
+            window.location.reload();
+        });
     });
 }
 
