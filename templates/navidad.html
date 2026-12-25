@@ -753,47 +753,53 @@
         const off = Math.round(lngReal / 15); // horas al este de UTC
         return BASE_UTC - off * 3600000;
     });
-    // Regresión isotónica (PAVA): la ruta zigzaguea geográficamente, pero
-    // Santa no puede retroceder el reloj — esto reparte el error de forma
-    // óptima para que cada país quede lo más cerca posible de su medianoche
-    function isotonizar(times) {
-        const stack = [];
-        times.forEach((t, i) => {
-            stack.push({ sum: t, n: 1, start: i, end: i, val: t });
-            while (stack.length >= 2) {
-                const top = stack[stack.length - 1], prev = stack[stack.length - 2];
-                if (prev.val >= top.val) {
-                    const m = { sum: prev.sum + top.sum, n: prev.n + top.n, start: prev.start, end: top.end };
-                    m.val = m.sum / m.n;
-                    stack.splice(stack.length - 2, 2, m);
-                } else break;
-            }
-        });
-        const out = new Array(times.length);
-        stack.forEach(b => {
-            for (let i = b.start; i <= b.end; i++) out[i] = b.val + (i - b.start) * 1000;
-        });
-        return out;
+
+    // ── Tiempos FLUIDOS por distancia real de vuelo ────────────────────
+    // Cada tramo dura lo que tardaría volarse de verdad (proporcional a la
+    // distancia, mínimo 1.2min) — NADA de teletransportes: el movimiento
+    // es continuo y realista de punta a punta. La velocidad de cada gran
+    // sección se ajusta suave y uniformemente para clavar los tres anclas
+    // sagradas: Kiribati y Baker/Howland en su medianoche ideal, y Costa
+    // Rica EXACTA a las 12:00 am en hora tica. Los países intermedios
+    // caen cerca de su medianoche de forma natural — dentro de una misma
+    // zona horaria es físicamente imposible estar en todos a las 12:00 en
+    // punto sin teletransportarse, y la regla de oro es el vuelo fluido
+    function distDeg(a, b) {
+        const dLat = a.lat - b.lat, dLng = a.lng - b.lng;
+        return Math.sqrt(dLat * dLat + dLng * dLng);
     }
-    // Índices 1..SEGMENTS-1 son entregas reales; el Polo no tiene zona propia
-    const mid = isotonizar(rawTimes.slice(1, SEGMENTS));
+    // minutos de vuelo base por tramo i (entre la parada i-1 y la i)
+    const travelRaw = new Array(routeStops.length).fill(0);
+    for (let i = 1; i <= SEGMENTS; i++) {
+        const d = distDeg(routeStops[i - 1], routeStops[i]);
+        travelRaw[i] = Math.max(1.2, d * 0.22);
+    }
     const stopTimes = new Array(routeStops.length);
-    for (let i = 1; i < SEGMENTS; i++) stopTimes[i] = mid[i - 1];
-    // REGLA DE ORO: Costa Rica se clava a las 12:00 am del 25 en HORA TICA
-    // sí o sí. CR es UTC-6 todo el año (sin horario de verano), así que la
-    // medianoche tica del 25 son las 06:00 UTC — anclada explícitamente,
-    // sin depender de redondeos de longitud
-    stopTimes[CR_IDX] = Date.UTC(YEAR, 11, 25, 6, 0, 0);
-    for (let i = CR_IDX + 1; i < SEGMENTS; i++) {
-        // Después de CR cada país americano respeta SU medianoche real si
-        // el orden lo permite (EE.UU. oeste, Alaska exactos); solo el
-        // Caribe queda un poco tarde porque está al este — es físicamente
-        // imposible llegar antes a CR y después a su medianoche ya pasada
-        stopTimes[i] = Math.max(rawTimes[i], stopTimes[i - 1] + 45000);
-    }
-    // Sale del Polo Norte 40min ANTES de la primera medianoche del mundo y
-    // tarda 45min en volver a casa tras la última entrega
-    stopTimes[0] = stopTimes[1] - 40 * 60000;
+    // REGLA DE ORO: Costa Rica clavada a las 12:00 am del 25 en HORA TICA
+    // sí o sí — CR es UTC-6 todo el año, la medianoche tica son las 06:00 UTC
+    const T_CR = Date.UTC(YEAR, 11, 25, 6, 0, 0);
+    stopTimes[1] = rawTimes[1];               // Kiribati en su medianoche ideal
+    stopTimes[CR_IDX] = T_CR;                 // Costa Rica exacta
+    stopTimes[SEGMENTS - 1] = rawTimes[SEGMENTS - 1]; // Baker/Howland en la suya
+
+    // Sección Kiribati→CR: una sola escala suave para todo el tramo, así
+    // la velocidad es pareja y la llegada a CR queda exacta
+    let sumaPre = 0;
+    for (let i = 2; i <= CR_IDX; i++) sumaPre += travelRaw[i];
+    const escalaPre = Math.max(0.5, (T_CR - stopTimes[1]) / (sumaPre * 60000));
+    for (let i = 2; i <= CR_IDX; i++) stopTimes[i] = stopTimes[i - 1] + travelRaw[i] * escalaPre * 60000;
+    stopTimes[CR_IDX] = T_CR; // exacta tras el redondeo de punto flotante
+
+    // Sección CR→Baker: igual, escala suave hasta la última medianoche
+    let sumaPost = 0;
+    for (let i = CR_IDX + 1; i <= SEGMENTS - 1; i++) sumaPost += travelRaw[i];
+    const escalaPost = Math.max(0.5, (stopTimes[SEGMENTS - 1] - T_CR) / (sumaPost * 60000));
+    for (let i = CR_IDX + 1; i <= SEGMENTS - 1; i++) stopTimes[i] = stopTimes[i - 1] + travelRaw[i] * escalaPost * 60000;
+    stopTimes[SEGMENTS - 1] = rawTimes[SEGMENTS - 1]; // exacta tras redondeo
+
+    // Sale de casa el tiempo que dura el primer vuelo antes de la medianoche
+    // de Kiribati, y tarda 45min en volver a casa tras la última entrega
+    stopTimes[0] = stopTimes[1] - travelRaw[1] * 60000;
     stopTimes[SEGMENTS] = stopTimes[SEGMENTS - 1] + 45 * 60000;
 
     // ── MODO SIMULACIÓN / REALIDAD ─────────────────────────────────────
