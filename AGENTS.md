@@ -56,3 +56,20 @@ Aprobada por el dueño. En `static/js/invitacion.js`:
   activación del toque o el navegador lo rechaza y cae a descargar. Tras
   enviar, `siguiente()` limpia la persona y reabre el buscador para
   encadenar invitaciones. Cancelar el share (AbortError) no abre nada.
+
+## REGLA BLINDADA — Versionado de caché (Cloudflare congela URLs con ?v=)
+
+Aprobada por el dueño tras el incidente del 25-dic-2026. Cloudflare edge
+**congela cada URL estática incluyendo su query string** — si el archivo
+cambia pero la URL no, el contenido viejo se sirve indefinidamente.
+
+- En cada deploy que toque `static/sw.js`: bump `v10.x` en CACHE_NAME,
+  STATIC_CACHE y PAGES_CACHE **y** en las URLs de registro `/sw.js?v=10.x`
+  de `static/js/pwa_service.js` — los cuatro deben coincidir.
+- En cada deploy que toque `pwa_service.js` o `setup_global.js`: bump el
+  `?v=` de su `<script>` en `templates/partials/base_scripts.html`.
+- La auto-actualización (controllerchange en pwa_service.js) tiene candados
+  anti-bucle: no tocarlos sin entender el incidente — recarga solo si la
+  página ya estaba controlada, máximo una cada 30s por pestaña.
+- `setup_global.js` NO debe volver a desregistrar el SW ni borrar cachés:
+  eso causaba el ciclo caótico original.
