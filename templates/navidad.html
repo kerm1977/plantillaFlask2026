@@ -967,6 +967,7 @@
     // retoman cada 1° de enero. El simulacro (superusuarios) lanza uno
     // al instante en cualquier fecha para pruebas
     const renos = [];
+    var simulacroRenos = false;
     const RENO_MAX = 24;
     function temporadaRenos() {
         const tico = new Date(Date.now() - 6 * 3600000); // hora tica
@@ -1023,13 +1024,21 @@
             }
         }
         // salida automática cada 10 segundos en temporada (enero-noviembre)
-        if (temporadaRenos() && !document.hidden && now - (updateRenos._ultima || 0) >= 10000) {
+        // o con el simulacro activado — el simulacro corre en cualquier fecha
+        if ((temporadaRenos() || simulacroRenos) && !document.hidden && now - (updateRenos._ultima || 0) >= 10000) {
             updateRenos._ultima = now;
             spawnReno();
         }
     }
     const btnSimulacroRenos = document.getElementById('btn-simulacro-renos');
-    if (btnSimulacroRenos) btnSimulacroRenos.addEventListener('click', () => spawnReno());
+    if (btnSimulacroRenos) btnSimulacroRenos.addEventListener('click', () => {
+        simulacroRenos = !simulacroRenos;
+        btnSimulacroRenos.innerHTML = simulacroRenos ? '🦌 Simulacro activo — detener' : '🦌 Simulacro de renos';
+        if (simulacroRenos) {
+            spawnReno(); // el primer reno sale de una vez
+            updateRenos._ultima = performance.now();
+        }
+    });
 
     function animate() {
         const now = performance.now();
