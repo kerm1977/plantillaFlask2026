@@ -293,6 +293,7 @@
         <div class="st-share">
             <a href="/limpiar-cache" title="Borrar el caché del navegador para cargar la versión más reciente del tracker — después volvé a abrir /navidad"
                style="display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none"><i class="bi bi-arrow-clockwise"></i> Limpiar caché</a>
+            <button id="btn-simulacro-renos" type="button" title="Simulacro: lanzar un reno cartero de prueba hacia la casa de Santa en cualquier fecha">🦌 Simulacro de renos</button>
         </div>
         {% endif %}
         </div>
@@ -959,10 +960,69 @@
         }
     }
 
+    // ── Renos carteros: de enero a noviembre salen de países al azar ──
+    // hacia la casa de Santa a dejar las cartas de los niños y regresan
+    // al punto de salida — varios pueden ir de camino a la vez. En
+    // diciembre no salen (1°-31): están ocupados con el gran viaje;
+    // retoman cada 1° de enero. El simulacro (superusuarios) lanza uno
+    // al instante en cualquier fecha para pruebas
+    const renos = [];
+    const RENO_MAX = 8;
+    function temporadaRenos() {
+        const tico = new Date(Date.now() - 6 * 3600000); // hora tica
+        return tico.getUTCMonth() !== 11; // activos enero-noviembre
+    }
+    function renoIcon(conCarta, flip) {
+        return L.divIcon({
+            className: 'reno-icon',
+            html: `<div style="font-size:21px;line-height:24px;transform:scaleX(${flip ? -1 : 1});filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));white-space:nowrap">${conCarta ? '🦌💌' : '🦌'}</div>`,
+            iconSize: [40, 26], iconAnchor: [20, 13]
+        });
+    }
+    function spawnReno() {
+        if (renos.length >= RENO_MAX) return;
+        const idx = 1 + Math.floor(Math.random() * (SEGMENTS - 2)); // países, sin las casas
+        const o = stops[idx], casa = stops[0];
+        // longitud por el camino más corto (antimeridiano)
+        let dLng = casa.lng - o.lng;
+        while (dLng > 180) dLng -= 360;
+        while (dLng < -180) dLng += 360;
+        const dLat = casa.lat - o.lat;
+        const dist = Math.sqrt(dLat * dLat + dLng * dLng);
+        const dur = Math.min(75000, Math.max(30000, dist * 600)); // velocidad pareja
+        const marker = L.marker([o.lat, o.lng], { icon: renoIcon(true, dLng > 0), interactive: false, keyboard: false, zIndexOffset: 400 }).addTo(map);
+        renos.push({ marker, lat: o.lat, lng: o.lng, dLng, dLat, dur, t0: performance.now(), fase: 'ida' });
+    }
+    function updateRenos(now) {
+        for (let i = renos.length - 1; i >= 0; i--) {
+            const r = renos[i];
+            const p = Math.min(1, (now - r.t0) / r.dur);
+            if (r.fase === 'ida') {
+                r.marker.setLatLng([r.lat + r.dLat * p, r.lng + r.dLng * p]);
+                if (p >= 1) {
+                    // deja la carta en la casa y regresa sin ella
+                    r.fase = 'vuelta'; r.t0 = now;
+                    r.marker.setIcon(renoIcon(false, r.dLng < 0));
+                }
+            } else {
+                r.marker.setLatLng([(r.lat + r.dLat) - r.dLat * p, (r.lng + r.dLng) - r.dLng * p]);
+                if (p >= 1) { map.removeLayer(r.marker); renos.splice(i, 1); }
+            }
+        }
+        // salida automática cada 1 minuto en temporada (enero-noviembre)
+        if (temporadaRenos() && !document.hidden && now - (updateRenos._ultima || 0) >= 60000) {
+            updateRenos._ultima = now;
+            spawnReno();
+        }
+    }
+    const btnSimulacroRenos = document.getElementById('btn-simulacro-renos');
+    if (btnSimulacroRenos) btnSimulacroRenos.addEventListener('click', () => spawnReno());
+
     function animate() {
         const now = performance.now();
         const dt = now - lastTick;
         lastTick = now;
+        updateRenos(now);
         if (isPlaying) {
             simNow += dt * speedMultiplier;
             updateRoutesAndMarker();
