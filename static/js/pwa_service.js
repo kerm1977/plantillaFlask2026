@@ -20,10 +20,21 @@ if ('serviceWorker' in navigator) {
         // ACTUALIZACIÓN AUTOMÁTICA: cuando una versión nueva del service
         // worker toma el control, la pestaña se recarga sola UNA vez —
         // nadie se vuelve a quedar con la versión vieja ni hay que
-        // limpiar el caché a mano jamás
+        // limpiar el caché a mano jamás.
+        // Candados anti-bucle:
+        //  · solo si la página YA estaba controlada al cargar (es decir,
+        //    es una ACTUALIZACIÓN, no la primera instalación — en la
+        //    primera instalación el contenido ya es el mismo, recargar
+        //    es innecesario y puede engancharse en redes lentas)
+        //  · máximo una recarga cada 30s por pestaña — corta cualquier
+        //    ciclo extraño de raíz, pase lo que pase
+        const _swTeniaControl = !!navigator.serviceWorker.controller;
         let _swRecargando = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (_swRecargando) return;
+            if (_swRecargando || !_swTeniaControl) return;
+            const ultima = parseInt(sessionStorage.getItem('sw_reload_ts') || '0', 10);
+            if (Date.now() - ultima < 30000) return;
+            sessionStorage.setItem('sw_reload_ts', String(Date.now()));
             _swRecargando = true;
             window.location.reload();
         });
