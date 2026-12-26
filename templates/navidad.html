@@ -967,7 +967,7 @@
     // retoman cada 1° de enero. El simulacro (superusuarios) lanza uno
     // al instante en cualquier fecha para pruebas
     const renos = [];
-    const RENO_MAX = 8;
+    const RENO_MAX = 24;
     function temporadaRenos() {
         const tico = new Date(Date.now() - 6 * 3600000); // hora tica
         return tico.getUTCMonth() !== 11; // activos enero-noviembre
@@ -979,9 +979,22 @@
             iconSize: [40, 26], iconAnchor: [20, 13]
         });
     }
+    // Mazo de países barajado: cada reno sale de un punto DIFERENTE hasta
+    // agotar todos los países — entonces se rebaraja y empieza otra ronda
+    let renoMazo = [];
+    function sacarPaisDelMazo() {
+        if (!renoMazo.length) {
+            for (let i = 1; i < SEGMENTS - 1; i++) renoMazo.push(i);
+            for (let i = renoMazo.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = renoMazo[i]; renoMazo[i] = renoMazo[j]; renoMazo[j] = tmp;
+            }
+        }
+        return renoMazo.pop();
+    }
     function spawnReno() {
         if (renos.length >= RENO_MAX) return;
-        const idx = 1 + Math.floor(Math.random() * (SEGMENTS - 2)); // países, sin las casas
+        const idx = sacarPaisDelMazo();
         const o = stops[idx], casa = stops[0];
         // longitud por el camino más corto (antimeridiano)
         let dLng = casa.lng - o.lng;
@@ -1009,8 +1022,8 @@
                 if (p >= 1) { map.removeLayer(r.marker); renos.splice(i, 1); }
             }
         }
-        // salida automática cada 1 minuto en temporada (enero-noviembre)
-        if (temporadaRenos() && !document.hidden && now - (updateRenos._ultima || 0) >= 60000) {
+        // salida automática cada 10 segundos en temporada (enero-noviembre)
+        if (temporadaRenos() && !document.hidden && now - (updateRenos._ultima || 0) >= 10000) {
             updateRenos._ultima = now;
             spawnReno();
         }
