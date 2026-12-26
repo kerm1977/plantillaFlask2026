@@ -20,13 +20,13 @@
 
     <!-- MÓDULOS DE APLICACIÓN (Carga modularizada en el orden correcto) -->
     <script src="{{ url_for('static', filename='js/validaciones.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/setup_global.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/setup_global.js') }}?v=17"></script>
     <script src="{{ url_for('static', filename='js/auth_ui.js') }}?v=2"></script>
     <script src="{{ url_for('static', filename='js/calendario_motor.js') }}?v=20261103b"></script>
     <script src="{{ url_for('static', filename='js/calendario_export.js') }}"></script>
 
     <!-- PWA y Configuración del Logo -->
-    <script src="{{ url_for('static', filename='js/pwa_service.js') }}?v=16"></script>
+    <script src="{{ url_for('static', filename='js/pwa_service.js') }}?v=17"></script>
     <script src="{{ url_for('static', filename='js/pwa_offline.js') }}?v=16"></script>
     <script src="{{ url_for('static', filename='js/logo_config.js') }}?v=11"></script>
     <script src="{{ url_for('static', filename='js/agenda_search.js') }}?v=2"></script>
