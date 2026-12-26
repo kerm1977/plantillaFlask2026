@@ -1378,8 +1378,8 @@
     const _ahoraTico = new Date(Date.now() - 6 * 3600000);
     const faseDescanso = _ahoraTico.getUTCMonth() === 11 && _ahoraTico.getUTCDate() >= 25;
     const TXT_TALLER_PROXIMO = faseDescanso ? 'Descansando con los elfos' : 'Los Elfos iniciaron labores';
-    const TXT_MODAL_TITULO = faseDescanso ? 'Santa está descansando' : 'Pórtate bien 😇';
-    const TXT_MODAL_SUB = faseDescanso ? 'El 1° de enero inicia sus labores en el taller' : 'Santa está trabajando por los nuevos regalos';
+    const TXT_MODAL_TITULO = faseDescanso ? 'Santa está descansando' : 'Santa y los elfos han iniciado la recepción de las cartas';
+    const TXT_MODAL_SUB = faseDescanso ? 'El 1° de enero inicia sus labores en el taller' : 'y la recalificación para la próxima Navidad 🎄';
 
     // Si al cargar ya terminó el viaje recientemente (6h), celebrar directo
     if (Date.now() >= TRIP_END && Date.now() < TRIP_END + 6 * 3600000) {
