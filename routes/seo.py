@@ -25,21 +25,31 @@ FACETAS_SEO = [
     Facet('terreno', 'Tipo de terreno', 'terrenos'),
 ]
 
-PROVINCIAS = ['Cartago', 'San José', 'Puntarenas', 'Limón', 'Guanacaste',
-              'Heredia', 'Internacional']
-DIFICULTADES = ['Paseo', 'Básico', 'Intermedio', 'Difícil', 'Avanzado']
+# Orden preferido de visualizacion; los valores reales se derivan de la
+# BD (la tabla guarda 'Dificil' sin tilde, segun el caso).
+_ORDEN_PROV = ['Cartago', 'San José', 'Puntarenas', 'Limón', 'Guanacaste',
+               'Heredia', 'Internacional']
+_ORDEN_DIF = ['paseo', 'basico', 'intermedio', 'dificil', 'avanzado']
 
-ADJETIVO_FEM = {'Paseo': 'de paseo', 'Básico': 'básicas',
-               'Intermedio': 'intermedias', 'Difícil': 'difíciles',
-               'Avanzado': 'avanzadas'}
+ADJETIVO_FEM = {'paseo': 'de paseo', 'basico': 'básicas',
+               'intermedio': 'intermedias', 'dificil': 'difíciles',
+               'avanzado': 'avanzadas'}
 
 PALABRAS_DIFICULTAD = {
-    'Paseo': 'suaves, ideales para familias y principiantes',
-    'Básico': 'accesibles, perfectas para iniciar en el senderismo',
-    'Intermedio': 'con desniveles moderados, para caminantes con algo de experiencia',
-    'Difícil': 'exigentes, con desniveles y trayectos largos',
-    'Avanzado': 'para excursionistas experimentados, alta exigencia física',
+    'paseo': 'suaves, ideales para familias y principiantes',
+    'basico': 'accesibles, perfectas para iniciar en el senderismo',
+    'intermedio': 'con desniveles moderados, para caminantes con algo de experiencia',
+    'dificil': 'exigentes, con desniveles y trayectos largos',
+    'avanzado': 'para excursionistas experimentados, alta exigencia física',
 }
+
+
+def _ordenar(valores, orden):
+    """Ordena valores reales por su slug segun la lista preferida."""
+    def clave(v):
+        sl = slugify(v)
+        return (orden.index(sl) if sl in orden else 99, sl)
+    return sorted(valores, key=clave)
 
 _CACHE_TTL = 600  # 10 min — las caminatas cambian poco
 
@@ -177,6 +187,10 @@ class Provider:
 
     def _construir(self):
         evs = _cargar_eventos()
+        provincias = _ordenar({e['provincia'] for e in evs if e['provincia']},
+                              [slugify(p) for p in _ORDEN_PROV])
+        dificultades = _ordenar({e['dificultad'] for e in evs if e['dificultad']},
+                                _ORDEN_DIF)
         cols = []
         # hub
         cols.append(_col('/cr', 'Guías de caminatas en Costa Rica | La Tribu',
@@ -188,20 +202,19 @@ class Provider:
                          evs[:60], priority=0.9, kind='hub',
                          breadcrumbs=[('Inicio', '/'), ('Guías', '/cr')]))
         # provincias y provincia+dificultad
-        for prov in PROVINCIAS:
+        for prov in provincias:
             items = [e for e in evs if e['provincia'] == prov]
             if items:
                 cols.append(self._provincia(prov, items))
-            for dif in DIFICULTADES:
+            for dif in dificultades:
                 sub = [e for e in items if e['dificultad'] == dif]
                 if sub:
                     cols.append(self._provincia_dificultad(prov, dif, sub))
         # secciones standalone
-        cols += self._seccion('dificultades', 'Dificultad',
-                              [d for d in DIFICULTADES
-                               if any(e['dificultad'] == d for e in evs)],
+        cols += self._seccion('dificultades', 'Dificultad', dificultades,
                               lambda e, v: e['dificultad'] == v,
-                              lambda v: 'Caminatas %s en Costa Rica' % ADJETIVO_FEM.get(v, v.lower()))
+                              lambda v: 'Caminatas %s en Costa Rica'
+                              % ADJETIVO_FEM.get(slugify(v), v.lower()))
         cols += self._seccion('tipos', 'Tipo de caminata',
                               sorted({e['tipo'] for e in evs if e['tipo']}),
                               lambda e, v: e['tipo'] == v,
@@ -211,10 +224,6 @@ class Provider:
                               lambda e, v: e['terreno'] == v,
                               lambda v: 'Caminatas en %s en Costa Rica' % v.lower())
         return cols
-
-    @staticmethod
-    def _provincia_desde_slug(slug):
-        return next((p for p in PROVINCIAS if slugify(p) == slug), None)
 
     def _provincia(self, prov, items):
         slug = slugify(prov)
@@ -245,7 +254,7 @@ class Provider:
 
     def _provincia_dificultad(self, prov, dif, items):
         pslug, dslug = slugify(prov), slugify(dif)
-        nivel = PALABRAS_DIFICULTAD.get(dif, dif.lower())
+        nivel = PALABRAS_DIFICULTAD.get(slugify(dif), dif.lower())
         intro = ('Caminatas de dificultad %s en %s: %d eventos %s. '
                  'La Tribu te ayuda a elegir la ruta según tu nivel '
                  'físico y experiencia.' % (dif.lower(), prov, len(items),
@@ -254,8 +263,8 @@ class Provider:
                   (prov, '/cr/' + pslug),
                   (dif, '/cr/%s/%s' % (pslug, dslug))]
         return _col('/cr/%s/%s' % (pslug, dslug),
-                    'Caminatas %s en %s | La Tribu' % (ADJETIVO_FEM.get(dif, dif.lower()), prov),
-                    'Caminatas %s en %s' % (ADJETIVO_FEM.get(dif, dif.lower()), prov),
+                    'Caminatas %s en %s | La Tribu' % (ADJETIVO_FEM.get(slugify(dif), dif.lower()), prov),
+                    'Caminatas %s en %s' % (ADJETIVO_FEM.get(slugify(dif), dif.lower()), prov),
                     intro,
                     'Caminatas de dificultad %s en %s: %d eventos con '
                     'itinerario y puntos de recogida.' % (dif.lower(), prov,
