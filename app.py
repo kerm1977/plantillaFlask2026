@@ -27,6 +27,7 @@ from db import db, configure_db_uri
 from routes import bp, inject_site_content
 from routes.about import inject_site_context
 from routes.cotizador import bp as bp_cotizador
+from routes.seo import bp as bp_seo
 from users import inject_superusers
 from socketio_instance import socketio
 from migrations import run_migrations
@@ -95,6 +96,7 @@ def create_app():
     # Registrar las rutas
     app.register_blueprint(bp)
     app.register_blueprint(bp_cotizador)
+    app.register_blueprint(bp_seo)
 
     # Inyectar variables de tema/texto en todos los templates
     app.context_processor(inject_site_context)
@@ -110,6 +112,9 @@ def create_app():
             # los clientes no reciben las actualizaciones del sitio.
             if request.path == '/static/sw.js':
                 response.headers['Cache-Control'] = 'no-cache, must-revalidate'
+        elif request.path == '/cr' or request.path.startswith('/cr/')                 or request.path in ('/sitemap.xml', '/robots.txt'):
+            # Paginas SEO publicas y semi-estaticas: cache de borde 30 min.
+            response.headers['Cache-Control'] = 'public, max-age=1800'
         else:
             response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
             response.headers['Pragma'] = 'no-cache'

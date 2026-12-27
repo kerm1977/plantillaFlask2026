@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block meta %}
+<meta name="description" content="{{ meta_desc }}">
+<link rel="canonical" href="{{ request.url_root.rstrip('/') }}/cr">
+{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 960px;">
+  <h1 class="fw-bold mb-2">{{ title }}</h1>
+  <p class="lead text-muted mb-4">{{ meta_desc }}</p>
+
+  <h2 class="h5 fw-bold mt-4 mb-3">Por provincia</h2>
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    {% for c in collections if c.kind == 'provincia' %}
+      <a href="{{ c.path }}" class="btn btn-outline-orange rounded-pill btn-sm">{{ c.h1 }}</a>
+    {% endfor %}
+  </div>
+
+  <h2 class="h5 fw-bold mt-4 mb-3">Por dificultad</h2>
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    {% for c in collections if c.path == '/cr/dificultades' %}
+      <a href="{{ c.path }}" class="btn btn-outline-orange rounded-pill btn-sm">{{ c.h1 }}</a>
+    {% endfor %}
+  </div>
+
+  <h2 class="h5 fw-bold mt-4 mb-3">Por tipo de caminata</h2>
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    {% for c in collections if c.path == '/cr/tipos' %}
+      <a href="{{ c.path }}" class="btn btn-outline-orange rounded-pill btn-sm">{{ c.h1 }}</a>
+    {% endfor %}
+  </div>
+
+  <h2 class="h5 fw-bold mt-4 mb-3">Por tipo de terreno</h2>
+  <div class="d-flex flex-wrap gap-2">
+    {% for c in collections if c.path == '/cr/terrenos' %}
+      <a href="{{ c.path }}" class="btn btn-outline-orange rounded-pill btn-sm">{{ c.h1 }}</a>
+    {% endfor %}
+  </div>
+
+  <p class="mt-5">
+    <a href="{{ url_for('main.caminatas') }}" class="btn btn-primary rounded-pill">Ver todas las caminatas</a>
+  </p>
+</div>
+{% endblock %}
